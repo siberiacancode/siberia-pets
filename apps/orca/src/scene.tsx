@@ -5,13 +5,17 @@ import {
   BALL_RADII,
   ballGeometry,
   bodyPose,
+  canPickUp,
   cheer,
   crispSize,
+  dropPet,
   facing,
   footOffset,
   initialFrame,
+  moveHeldPet,
   MOVEMENT_SPEEDS,
   PET_SIZES,
+  pickUp,
   REDUCED_SPEED,
   SCENE_HEIGHTS,
   sceneHeight,
@@ -110,6 +114,16 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
   const ownFloor = Boolean(layers && !layers.floor);
   const sink = ownFloor ? Math.max(2, Math.round(3 * scale)) : 0;
 
+  const petDrag = useRef<{
+    id: string;
+    pointer: number;
+    x: number;
+    y: number;
+    startX: number;
+    startY: number;
+    moved: boolean;
+  } | null>(null);
+  const suppressClick = useRef<string | null>(null);
   const frames = useRef(new Map<string, Frame>());
   const nodes = useRef(new Map<string, Nodes>());
   const ball = useRef<Ball | null>(null);
@@ -136,6 +150,7 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
     if (!visible.some((p) => p.id === id)) {
       frames.current.delete(id);
       nodes.current.delete(id);
+      if (petDrag.current?.id === id) petDrag.current = null;
     }
 
   const showBall = (b: Ball | null) => {
@@ -270,6 +285,15 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
     const node = nodes.current.get(id);
     if (node) paint(node, next, species);
   };
+  const releasePet = (event: React.PointerEvent) => {
+    const d = petDrag.current;
+    if (!d || d.pointer !== event.pointerId) return;
+    const frame = frames.current.get(d.id);
+    const species = frame && byId.get(frame.species);
+    if (frame && species) frames.current.set(d.id, dropPet(frame, species));
+    suppressClick.current = d.moved ? d.id : null;
+    petDrag.current = null;
+  };
   const shadow = shadowGeometry(size);
 
   return (
@@ -363,15 +387,64 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
           aria-label={`Greet ${byId.get(p.species)!.name}`}
           className='pet'
           role='button'
-          style={{ bottom: ground - sink, width: size, height: size }}
+          style={{
+            bottom: ground - sink,
+            width: size,
+            height: size,
+            touchAction: 'none',
+            userSelect: 'none',
+            cursor: canPickUp(byId.get(p.species)!) ? 'grab' : 'pointer'
+          }}
           tabIndex={0}
-          onClick={() => greet(p.id)}
+          onClick={() => {
+            if (suppressClick.current === p.id) {
+              suppressClick.current = null;
+              return;
+            }
+            greet(p.id);
+          }}
           onKeyDown={(event) => {
             if (event.key === 'Enter' || event.key === ' ') {
               event.preventDefault();
               greet(p.id);
             }
           }}
+          onLostPointerCapture={releasePet}
+          onPointerCancel={releasePet}
+          onPointerDown={(e) => {
+            if (e.button !== 0 || petDrag.current) return;
+            const f = frames.current.get(p.id)!;
+            const species = byId.get(p.species)!;
+            if (!canPickUp(species)) return;
+            e.preventDefault();
+            e.stopPropagation();
+            e.currentTarget.setPointerCapture(e.pointerId);
+            const point = local(e);
+            petDrag.current = {
+              id: p.id,
+              pointer: e.pointerId,
+              x: point.x - f.x,
+              y: point.y + f.y,
+              startX: point.x,
+              startY: point.y,
+              moved: false
+            };
+            suppressClick.current = null;
+            frames.current.set(p.id, pickUp(f, species));
+          }}
+          onPointerMove={(e) => {
+            const d = petDrag.current;
+            if (!d || d.id !== p.id || d.pointer !== e.pointerId) return;
+            const point = local(e);
+            d.moved ||= Math.hypot(point.x - d.startX, point.y - d.startY) > 3;
+            const f = frames.current.get(p.id);
+            if (f)
+              frames.current.set(
+                p.id,
+                moveHeldPet(f, point.x - d.x, d.y - point.y, width, height - ground, size)
+              );
+          }}
+          onPointerUp={releasePet}
         >
           <img
             ref={bind(p.id, 'img')}

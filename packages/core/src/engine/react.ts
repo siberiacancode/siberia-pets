@@ -10,7 +10,13 @@ export function reactToActivity(
   activity: Activity,
   reduced: boolean
 ): Frame {
-  if (activity === 'idle' || frame.y !== 0 || frame.state === species.behavior.chase) return frame;
+  if (
+    frame.state === 'held' ||
+    activity === 'idle' ||
+    frame.y !== 0 ||
+    frame.state === species.behavior.chase
+  )
+    return frame;
   const behavior = species.behavior;
   const choices =
     activity === 'working' && reduced

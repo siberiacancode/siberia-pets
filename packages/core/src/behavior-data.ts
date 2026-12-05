@@ -77,6 +77,33 @@ const weights = (states: readonly string[]): Transition[] => {
   return [...counts].map(([state, weight]) => ({ state, weight }));
 };
 
+/** Pickup is available to every pack; dedicated sprites are optional. */
+function createPickupStates(
+  frames: Partial<Record<string, string>>,
+  initial: string
+): Partial<Record<string, BehaviorState>> {
+  return {
+    held: {
+      sprite: frames.held ? 'held' : 'idle',
+      bodyMotion: 'none',
+      motion: 'still',
+      speed: 0,
+      elevated: true,
+      duration: [Infinity, Infinity],
+      next: []
+    },
+    dropped: {
+      sprite: frames.fall ? 'fall' : 'idle',
+      bodyMotion: 'none',
+      motion: 'fall',
+      speed: 0,
+      elevated: true,
+      duration: [Infinity, Infinity],
+      next: [{ state: initial, weight: 1 }]
+    }
+  };
+}
+
 /** Import the animal transition tables into the common graph once, when loading the catalog. */
 export function createAnimalBehavior(
   name: string,
@@ -155,6 +182,7 @@ export function createAnimalBehavior(
   for (const state of Object.values(states)) {
     if (state) state.next = state.next.filter((choice) => states[choice.state]);
   }
+  Object.assign(states, createPickupStates(frames, 'sitIdle'));
   return {
     initial: 'sitIdle',
     initialHold: 5,
@@ -198,6 +226,7 @@ export function createWeightedBehavior(
   const rest: Transition[] = [{ state: 'idle', weight: 1 }];
   const states: Partial<Record<string, BehaviorState>> = {};
   for (const state of Object.keys(frames)) {
+    if (state === 'held' || state === 'fall') continue;
     const seconds = durations[state] ?? 5;
     states[state] = {
       bodyMotion:
@@ -216,6 +245,7 @@ export function createWeightedBehavior(
       reverseChance: 0.35
     };
   }
+  Object.assign(states, createPickupStates(frames, 'idle'));
   states.chase = {
     bodyMotion: 'run',
     sprite: frames.run ? 'run' : 'walk',

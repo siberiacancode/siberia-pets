@@ -22,7 +22,9 @@ export const animeCharacters = [
       walk: 'anime/naruto/walk.gif',
       run: 'anime/naruto/run.gif',
       sleep: 'anime/naruto/sleep.gif',
-      happy: 'anime/naruto/happy.gif'
+      happy: 'anime/naruto/happy.gif',
+      held: 'anime/naruto/held.gif',
+      fall: 'anime/naruto/fall.gif'
     }
   },
   {

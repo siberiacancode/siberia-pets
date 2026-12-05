@@ -1,5 +1,6 @@
 import type { PluginSidebarItemProps } from '@getpaseo/plugin/client';
 import type { Ball, Frame } from '@siberia-pets/core';
+import type { GestureResponderEvent } from 'react-native';
 
 import { Icon, SidebarRow } from '@getpaseo/plugin/client/ui';
 import {
@@ -7,13 +8,17 @@ import {
   BALL_RADII,
   ballGeometry,
   bodyPose,
+  canPickUp,
   cheer,
   crispSize as crispPixels,
+  dropPet,
   facing,
   footOffset,
   initialFrame,
+  moveHeldPet,
   MOVEMENT_SPEEDS,
   PET_SIZES,
+  pickUp,
   reactToActivity,
   REDUCED_SPEED,
   SCENE_HEIGHTS,
@@ -62,8 +67,14 @@ const Creature = memo(
     onGreet,
     name,
     anchor,
-    renderScale
+    renderScale,
+    pickup
   }: {
+    pickup?: {
+      start: (event: GestureResponderEvent) => void;
+      move: (event: GestureResponderEvent) => void;
+      end: () => void;
+    };
     name: string;
     anchor: number;
     renderScale: number;
@@ -88,12 +99,20 @@ const Creature = memo(
           bottom: ground,
           width: size,
           height: size,
-          transform: [{ translateX: visual.x }, { translateY: visual.y }]
+          transform: [{ translateX: visual.x }, { translateY: visual.y }],
+          ...(pickup ? PICKUP_GESTURE : {})
         }}
+        onResponderGrant={pickup?.start}
+        onResponderMove={pickup?.move}
+        onResponderRelease={pickup?.end}
+        onResponderTerminate={pickup?.end}
+        onResponderTerminationRequest={pickup ? () => false : undefined}
+        onStartShouldSetResponder={pickup ? () => true : undefined}
       >
         <Pressable
           accessibilityLabel={`Greet ${name}`}
           accessibilityRole='button'
+          pointerEvents={pickup ? 'none' : 'auto'}
           onPress={onGreet}
         >
           <Animated.Image
@@ -121,6 +140,7 @@ const Creature = memo(
 );
 /** Sprites are 32 px pixel art: scale them without smoothing, like VS Code Pokémon does. */
 const PIXELATED = { imageRendering: 'pixelated' } as unknown as object;
+const PICKUP_GESTURE = { touchAction: 'none', userSelect: 'none' } as unknown as object;
 /** Rounds a sprite size to whole screen pixels so pixel edges stay crisp (see crispSize in core). */
 const crispSize = (wanted: number, ratio = PixelRatio.get()) => crispPixels(wanted, ratio);
 /** Pixel steps keep the contact shadow crisp; it stays on the ground during a jump. */
@@ -163,6 +183,14 @@ export const Pets = (
   const settings = settingsStore.use();
   const roster = petsStore.use((s) => s.pets);
   const theme = themeStore.use((s) => s.theme) ?? props.theme;
+  const petDrag = useRef<{
+    id: string;
+    pageX: number;
+    pageY: number;
+    x: number;
+    y: number;
+    moved: boolean;
+  } | null>(null);
   const frames = useRef(new Map<string, Frame>());
   const visuals = useRef(new Map<string, Visual>());
   const [visible, setVisible] = useState<string[]>([]);
@@ -230,6 +258,7 @@ export const Pets = (
       if (!ids.includes(id)) {
         frames.current.delete(id);
         visuals.current.delete(id);
+        if (petDrag.current?.id === id) petDrag.current = null;
       }
     }
     setVisible(ids);
@@ -484,6 +513,51 @@ export const Pets = (
                 })()}
                 ground={
                   ground - sink - footOffset(byId.get(frames.current.get(id)!.species)!, size)
+                }
+                pickup={
+                  canPickUp(byId.get(frames.current.get(id)!.species)!)
+                    ? {
+                        start: (event) => {
+                          event.preventDefault();
+                          event.stopPropagation();
+                          if (petDrag.current) return;
+                          const frame = frames.current.get(id)!;
+                          petDrag.current = {
+                            id,
+                            pageX: event.nativeEvent.pageX,
+                            pageY: event.nativeEvent.pageY,
+                            x: frame.x,
+                            y: frame.y,
+                            moved: false
+                          };
+                          frames.current.set(id, pickUp(frame, byId.get(frame.species)!));
+                        },
+                        move: (event) => {
+                          event.preventDefault();
+                          event.stopPropagation();
+                          const d = petDrag.current;
+                          const frame = frames.current.get(id);
+                          if (!d || d.id !== id || !frame) return;
+                          const dx = event.nativeEvent.pageX - d.pageX;
+                          const dy = event.nativeEvent.pageY - d.pageY;
+                          d.moved ||= Math.hypot(dx, dy) > 3;
+                          frames.current.set(
+                            id,
+                            moveHeldPet(frame, d.x + dx, d.y - dy, width, height - ground, size)
+                          );
+                        },
+                        end: () => {
+                          const d = petDrag.current;
+                          if (!d || d.id !== id) return;
+                          petDrag.current = null;
+                          const frame = frames.current.get(id);
+                          if (!frame) return;
+                          const species = byId.get(frame.species)!;
+                          const dropped = dropPet(frame, species);
+                          frames.current.set(id, d.moved ? dropped : cheer(dropped, species));
+                        }
+                      }
+                    : undefined
                 }
                 name={byId.get(frames.current.get(id)!.species)!.name}
                 renderScale={byId.get(frames.current.get(id)!.species)!.renderScale ?? 1}

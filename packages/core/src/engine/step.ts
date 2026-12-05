@@ -6,6 +6,7 @@ export type { Activity } from '../behavior';
 
 export interface Frame {
   direction: -1 | 1;
+  fallSpeed?: number;
   id: string;
   remaining: number;
   species: string;
@@ -87,6 +88,26 @@ export function step(
 ): { frame: Frame; caught: boolean } {
   const dt = Math.min(0.1, Math.max(0, Number.isFinite(seconds) ? seconds : 0));
   if (dt === 0) return { frame, caught: false };
+  if (frame.state === 'held') return { frame, caught: false };
+  if (frame.state === 'dropped') {
+    // Match Anime Pets: gravity scales with the displayed pet size.
+    const gravity = size * 18;
+    const fallSpeed = frame.fallSpeed ?? 0;
+    const y = Math.max(
+      0,
+      Math.min(height - size, frame.y - fallSpeed * dt - (gravity * dt * dt) / 2)
+    );
+    const next = {
+      ...frame,
+      x: Math.max(0, Math.min(Math.max(0, Math.floor(width * 0.95) - size), frame.x)),
+      y,
+      fallSpeed: y > 0 ? fallSpeed + gravity * dt : 0
+    };
+    return {
+      frame: y > 0 ? next : enterState(next, species, species.behavior.initial, random),
+      caught: false
+    };
+  }
   const behavior = species.behavior;
   let next = { ...frame, remaining: frame.remaining - dt };
   let state = behavior.states[next.state];
@@ -158,12 +179,44 @@ export function step(
 }
 
 export function cheer(frame: Frame, species: Species): Frame {
-  if (frame.y > 0) return frame;
+  if (frame.y > 0 || frame.state === 'held') return frame;
   const state =
     species.behavior.cheer.find((name) => species.behavior.states[name]) ??
     species.behavior.initial;
   return {
     ...enterState(frame, species, state),
     remaining: species.behavior.states[state]?.reactionDuration ?? 3
+  };
+}
+
+/** Shared by all packs, including pets without dedicated pickup sprites. */
+export function canPickUp(species: Species): boolean {
+  return Boolean(species.behavior.states.held && species.behavior.states.dropped);
+}
+
+export function pickUp(frame: Frame, species: Species): Frame {
+  return canPickUp(species) ? { ...enterState(frame, species, 'held'), fallSpeed: 0 } : frame;
+}
+
+export function dropPet(frame: Frame, species: Species): Frame {
+  if (frame.state !== 'held') return frame;
+  return {
+    ...enterState(frame, species, frame.y > 0 ? 'dropped' : species.behavior.initial),
+    fallSpeed: 0
+  };
+}
+
+export function moveHeldPet(
+  frame: Frame,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  size: number
+): Frame {
+  return {
+    ...frame,
+    x: Math.max(0, Math.min(Math.max(0, Math.floor(width * 0.95) - size), x)),
+    y: Math.max(0, Math.min(Math.max(0, height - size), y))
   };
 }

@@ -512,3 +512,81 @@ assert.equal(core.cheer(seed, animal).remaining, 3, 'Legacy animal greeting dura
 console.log(
   'Fixed anime action timings, one-cycle gestures, no repeats and event interruptions passed.'
 );
+
+// Should hold Naruto without autonomous movement, then fall, land and resume walking.
+{
+  const naruto = catalog.find((s) => s.id === 'anime:naruto:default');
+  let frame = core.pickUp(
+    initialFrame({ id: 'pickup', species: naruto.id }, naruto, 320, 32),
+    naruto
+  );
+  frame = core.moveHeldPet(frame, 120, 80, 320, 200, 32);
+  assert.equal(sprite(frame, naruto), naruto.frames.held);
+  assert.deepEqual(
+    step(frame, naruto, 320, 200, 32, 1, { x: 120, y: 0 }, 'working', 0.1).frame,
+    frame
+  );
+  assert.deepEqual(reactToActivity(frame, naruto, 'error', false), frame);
+  assert.deepEqual(core.cheer(frame, naruto), frame);
+  frame = core.dropPet(frame, naruto);
+  assert.equal(sprite(frame, naruto), naruto.frames.fall);
+  const startY = frame.y;
+  frame = step(frame, naruto, 320, 200, 32, 1, null, 'idle', 0.1).frame;
+  assert(frame.y < startY && frame.y > 0);
+  const firstDrop = startY - frame.y;
+  const second = step(frame, naruto, 320, 200, 32, 1, null, 'idle', 0.1).frame;
+  assert(frame.y - second.y > firstDrop, 'Falling accelerates');
+  assert.equal(naruto.behavior.states.held.bodyMotion, 'none');
+  assert.equal(naruto.behavior.states.dropped.bodyMotion, 'none');
+  for (let i = 0; i < 30 && frame.y > 0; i++)
+    frame = step(frame, naruto, 320, 200, 32, 1, null, 'idle', 0.1).frame;
+  assert.equal(frame.y, 0);
+  assert.equal(sprite(frame, naruto), naruto.frames.idle);
+  for (let i = 0; i < 12; i++)
+    frame = step(frame, naruto, 320, 200, 32, 1, null, 'idle', 0.1).frame;
+  assert.notEqual(frame.state, 'dropped');
+  const held = core.pickUp(frame, naruto);
+  const clamped = core.moveHeldPet(held, -100, 500, 320, 200, 32);
+  assert.equal(clamped.x, 0);
+  assert.equal(clamped.y, 168);
+  assert.equal(core.dropPet(core.moveHeldPet(held, 100, 0, 320, 200, 32), naruto).state, 'idle');
+}
+
+// Should pick up, suspend and drop every pet without requiring new animation assets.
+for (const species of catalog) {
+  assert.equal(core.canPickUp(species), true, species.id);
+  const start = initialFrame(
+    { id: 'pickup-all', species: species.id },
+    species,
+    320,
+    32,
+    () => 0.5
+  );
+  const held = core.pickUp(start, species);
+  assert.equal(held.state, 'held', species.id);
+  assert.equal(held.y, start.y);
+  assert.equal(sprite(held, species), species.frames.held ?? species.idle);
+  assert.equal(species.behavior.states.held.bodyMotion, 'none');
+  assert.deepEqual(
+    step(held, species, 320, 200, 32, 1, { x: held.x + 16, y: 0 }, 'working', 0.1).frame,
+    held
+  );
+  assert.deepEqual(reactToActivity(held, species, 'error', false), held);
+  const lifted = core.moveHeldPet(held, 100, 80, 320, 200, 32);
+  let dropped = core.dropPet(lifted, species);
+  assert.equal(dropped.state, 'dropped');
+  assert.equal(sprite(dropped, species), species.frames.fall ?? species.idle);
+  dropped = step(dropped, species, 320, 200, 32, 1, null, 'idle', 0.1).frame;
+  assert(dropped.y < lifted.y && dropped.y > 0);
+  const caughtAgain = core.pickUp(dropped, species);
+  assert.equal(caughtAgain.y, dropped.y);
+  assert.equal(caughtAgain.fallSpeed, 0);
+  for (let i = 0; i < 30 && dropped.y > 0; i++)
+    dropped = step(dropped, species, 320, 200, 32, 1, null, 'idle', 0.1).frame;
+  assert.equal(dropped.y, 0);
+  assert.equal(dropped.state, species.behavior.initial);
+  assert.equal(core.dropPet(held, species).state, species.behavior.initial);
+}
+console.log(
+  `Pickup, idle sprite fallback, suspension, re-grabbing and landing passed for all ${catalog.length} pets.`
+);

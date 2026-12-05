@@ -1,10 +1,14 @@
+import { Buffer } from 'node:buffer';
 // Orca installs at most 2000 files per plugin, so the build packs the 2790 sprite GIFs into one file
 // per group (animals, and Pokémon by generation) with an index of where each sprite sits.
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 export async function writeSpritePacks(assetsDir, outDir) {
-  const groups = [['animals', 'animals'], ['anime', 'anime']];
+  const groups = [
+    ['animals', 'animals'],
+    ['anime', 'anime']
+  ];
   for (const gen of (await readdir(join(assetsDir, 'pokemon'))).sort())
     groups.push([`pokemon-${gen}`, `pokemon/${gen}`]);
   const index = { packs: [], files: {} };

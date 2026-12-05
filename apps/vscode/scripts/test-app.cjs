@@ -67,4 +67,5 @@ assert(
   !/!\[[^\]]*\]\((?!https:)/.test(fs.readFileSync('README.md', 'utf8')),
   'README images must use https URLs'
 );
+// eslint-disable-next-line no-console -- Report build or validation results to the terminal.
 console.log('VS Code app checks passed.');

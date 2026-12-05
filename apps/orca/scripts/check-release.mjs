@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import process from 'node:process';
 
 if (process.env.ASSET_RIGHTS_CONFIRMED !== 'true')
   throw new Error('Public redistribution rights must be confirmed by the project owner.');
@@ -14,4 +15,5 @@ for (const path of [
   manifest.contributes.panels[0].entry
 ])
   await readFile(`dist/${path}`);
+// eslint-disable-next-line no-console -- Report build or validation results to the terminal.
 console.log('Release metadata checks passed.');

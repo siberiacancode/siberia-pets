@@ -12,7 +12,7 @@ export function advanceBall(b: Ball, w: number, h: number, r: number): Ball {
   x += vx;
   y += vy;
   const right = Math.max(r, w - r);
-    const top = Math.max(r, h - r);
+  const top = Math.max(r, h - r);
   if (x < r || x > right) {
     x = Math.max(r, Math.min(right, x));
     vx *= -0.9;

@@ -33,4 +33,5 @@ for (const dir of ['animals', 'pokemon', 'anime', 'scenes'])
   await cp(`${ASSETS}/${dir}`, `dist/assets/${dir}`, { recursive: true });
 await cp(`${ASSETS}/licenses`, 'licenses', { recursive: true });
 await cp('../../LICENSE', 'LICENSE');
+// eslint-disable-next-line no-console -- Report build or validation results to the terminal.
 console.log('Built dist/.');

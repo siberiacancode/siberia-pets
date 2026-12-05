@@ -8,7 +8,7 @@ const view = await readFile('dist/webview.js', 'utf8');
 assert(view.includes('acquireVsCodeApi'), 'Webview script is incomplete');
 await stat('dist/webview.css');
 const files = (dir) =>
-  readdir(dir, { recursive: true }).then((l) => l.filter((f) => /\.(gif|webp)$/.test(f)));
+  readdir(dir, { recursive: true }).then((l) => l.filter((f) => /\.(?:gif|webp)$/.test(f)));
 for (const dir of ['animals', 'pokemon', 'anime', 'scenes']) {
   assert.equal(
     (await files(`dist/assets/${dir}`)).length,
@@ -17,6 +17,7 @@ for (const dir of ['animals', 'pokemon', 'anime', 'scenes']) {
   );
 }
 const pkg = JSON.parse(await readFile('package.json', 'utf8'));
+// eslint-disable-next-line no-console -- Report build or validation results to the terminal.
 console.log(
   `Verified Pixel Pets ${pkg.version}: extension, view and ${(await files('dist/assets')).length} images.`
 );

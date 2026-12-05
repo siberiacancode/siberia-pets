@@ -7,17 +7,18 @@ import { Image, View } from 'react-native';
  * Draws one image across the scene. With `clipTop`, only the part below that row is drawn:
  * the panorama's own floor laid over the pets' feet.
  */
-export const SceneLayer = memo(({
-  uri,
-  geometry,
-  mirror,
-  clipTop = 0
-}: {
-  uri: string;
-  geometry: ReturnType<typeof sceneLayout>;
-  mirror: boolean;
-  clipTop?: number;
-}) => (
+export const SceneLayer = memo(
+  ({
+    uri,
+    geometry,
+    mirror,
+    clipTop = 0
+  }: {
+    uri: string;
+    geometry: ReturnType<typeof sceneLayout>;
+    mirror: boolean;
+    clipTop?: number;
+  }) => (
     <View
       style={{
         position: 'absolute',
@@ -29,9 +30,9 @@ export const SceneLayer = memo(({
       }}
       pointerEvents='none'
     >
-      {geometry.drawTiles.map((tile, index) => (
+      {geometry.drawTiles.map((tile) => (
         <Image
-          key={index}
+          key={tile.left}
           style={{
             position: 'absolute',
             left: tile.left,
@@ -46,4 +47,5 @@ export const SceneLayer = memo(({
         />
       ))}
     </View>
-  ));
+  )
+);

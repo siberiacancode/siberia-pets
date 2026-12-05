@@ -2,6 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const ts = require('typescript');
 
 const cache = new Map();
@@ -13,7 +14,7 @@ function load(file) {
   const code = ts.transpileModule(fs.readFileSync(absolute, 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
   }).outputText;
-  new Function('require', 'exports', 'module', code)(
+  vm.compileFunction(code, ['require', 'exports', 'module'])(
     (id) => {
       if (!id.startsWith('.')) throw new Error(`Unexpected dependency ${id}`);
       const base = path.resolve(path.dirname(absolute), id);
@@ -47,7 +48,7 @@ assert.deepEqual(missing, [], 'Missing assets');
 const onDisk = (dir) =>
   fs
     .readdirSync(path.join(ASSETS, dir), { recursive: true })
-    .filter((file) => /\.(gif|webp)$/.test(file))
+    .filter((file) => /\.(?:gif|webp)$/.test(file))
     .map((file) => `${dir}/${file.split(path.sep).join('/')}`);
 const used = new Set([...core.spritePaths, ...core.scenePaths]);
 assert.deepEqual(
@@ -248,6 +249,7 @@ for (const ratio of [1, 1.25, 1.5, 2])
     );
   }
 
+// eslint-disable-next-line no-console -- Report build or validation results to the terminal.
 console.log(
   `Core tests passed: engine, agent reactions, ${count} scene and height pairs, ${layouts} scene layouts, ${catalog.length} species, every asset present and used.`
 );
@@ -321,6 +323,7 @@ for (const [activity, state] of [
   assert.equal(reactToActivity(animeSeed, naruto, activity, false).state, state);
 assert.equal(reactToActivity(animeSeed, naruto, 'working', true).state, 'idle');
 assert.equal(core.cheer(animeSeed, naruto).state, 'happy');
+// eslint-disable-next-line no-console -- Report build or validation results to the terminal.
 console.log('Unified catalog and elapsed-time behavior checks passed.');
 
 // Should align transparent GIF canvases by their feet and ignore unavailable weighted animations.
@@ -405,6 +408,7 @@ for (const roll of [0, 0.5, 0.99])
     'climbWallLeft'
   );
 assert.equal(facing({ ...seed, state: 'walkLeft', direction: -1 }, pokemon), 1);
+// eslint-disable-next-line no-console -- Report build or validation results to the terminal.
 console.log(`All ${catalog.length} behavior graphs and special animal abilities passed.`);
 
 // Should greet without randomly reversing and retain directional sprites while chasing.
@@ -509,6 +513,7 @@ for (const species of anime) {
   assert.deepEqual(species.behavior.states[caught.state].next, [{ state: 'idle', weight: 1 }]);
 }
 assert.equal(core.cheer(seed, animal).remaining, 3, 'Legacy animal greeting duration is preserved');
+// eslint-disable-next-line no-console -- Report build or validation results to the terminal.
 console.log(
   'Fixed anime action timings, one-cycle gestures, no repeats and event interruptions passed.'
 );
@@ -587,6 +592,7 @@ for (const species of catalog) {
   assert.equal(dropped.state, species.behavior.initial);
   assert.equal(core.dropPet(held, species).state, species.behavior.initial);
 }
+// eslint-disable-next-line no-console -- Report build or validation results to the terminal.
 console.log(
   `Pickup, idle sprite fallback, suspension, re-grabbing and landing passed for all ${catalog.length} pets.`
 );

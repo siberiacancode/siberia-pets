@@ -1,12 +1,18 @@
-packages:
-  - apps/*
-  - packages/*
+minimumReleaseAgeExcludePrune: true
+
+trustPolicy: no-downgrade
+
 publicHoistPattern:
   - '@types/*'
   - eslint
   - oxfmt
   - lefthook
   - vitest
+shellEmulator: true
+
+packages:
+  - apps/*
+  - packages/*
 allowBuilds:
   esbuild: true
   lefthook: true

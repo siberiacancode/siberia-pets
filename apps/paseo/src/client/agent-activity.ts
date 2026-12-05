@@ -10,7 +10,9 @@ interface Agent {
   id: string;
   status?: string;
 }
-interface Entry { agent: Agent }
+interface Entry {
+  agent: Agent;
+}
 interface Observation {
   release: () => Promise<void> | void;
   subscribe: (handlers: {
@@ -27,10 +29,7 @@ export function useAgentActivity(enabled: boolean): Activity {
   const paseo = usePaseo();
   const [activity, setActivity] = useState<Activity>('idle');
   useEffect(() => {
-    if (!enabled) {
-      setActivity('idle');
-      return;
-    }
+    if (!enabled) return;
     let live = true;
     let observation: Observation | undefined;
     let timer: ReturnType<typeof setInterval> | undefined;
@@ -61,14 +60,15 @@ export function useAgentActivity(enabled: boolean): Activity {
       for (const { agent } of entries) agents.set(agent.id, agent);
       publish();
     };
+    const isLive = () => live;
     const poll = async () => {
       if (!live || busy) return;
       busy = true;
       try {
         const result = await paseo.agents.list({ filter: { includeArchived: false } });
-        if (live) snapshot(result.entries);
+        if (isLive()) snapshot(result.entries);
       } catch {
-        if (live) setActivity('idle');
+        if (isLive()) setActivity('idle');
       } finally {
         busy = false;
       }

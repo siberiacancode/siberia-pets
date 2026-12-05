@@ -19,4 +19,6 @@ export type ToView =
   | { type: 'state'; settings: Settings; pets: Pet[]; assets: string }
   | { type: 'throwBall' };
 
-export interface FromView { type: 'ready' }
+export interface FromView {
+  type: 'ready';
+}

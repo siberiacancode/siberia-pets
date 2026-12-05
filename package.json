@@ -1,5 +1,6 @@
 {
   "name": "siberia-pets",
+  "type": "module",
   "private": true,
   "packageManager": "pnpm@10.32.1",
   "description": "Pixel pets for Paseo and Orca.",
@@ -16,8 +17,9 @@
     "lint": "eslint . --fix",
     "lint:check": "eslint apps packages",
     "lint-inspector": "pnpm dlx @eslint/config-inspector@latest",
-    "format": "oxfmt .",
-    "pretty": "pnpm lint && pnpm format"
+    "format": "oxfmt --config oxfmt.config.ts .",
+    "pretty": "pnpm lint && pnpm format",
+    "format:check": "oxfmt --config oxfmt.config.ts --check ."
   },
   "devDependencies": {
     "@siberiacancode/eslint": "^2.19.1",

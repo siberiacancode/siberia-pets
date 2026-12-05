@@ -59,6 +59,9 @@ interface Visual {
   y: Animated.Value;
   notify?: (uri: string) => void;
 }
+const PIXELATED = { imageRendering: 'pixelated' } as unknown as object;
+const PICKUP_GESTURE = { touchAction: 'none', userSelect: 'none' } as unknown as object;
+
 const Creature = memo(
   ({
     visual,
@@ -86,6 +89,8 @@ const Creature = memo(
     const [uri, setUri] = useState(visual.uri);
     useEffect(() => {
       visual.notify = setUri;
+      // Synchronize when the external animation object is replaced.
+      // eslint-disable-next-line react/set-state-in-effect
       setUri(visual.uri);
       return () => {
         visual.notify = undefined;
@@ -139,8 +144,6 @@ const Creature = memo(
   }
 );
 /** Sprites are 32 px pixel art: scale them without smoothing, like VS Code Pokémon does. */
-const PIXELATED = { imageRendering: 'pixelated' } as unknown as object;
-const PICKUP_GESTURE = { touchAction: 'none', userSelect: 'none' } as unknown as object;
 /** Rounds a sprite size to whole screen pixels so pixel edges stay crisp (see crispSize in core). */
 const crispSize = (wanted: number, ratio = PixelRatio.get()) => crispPixels(wanted, ratio);
 /** Pixel steps keep the contact shadow crisp; it stays on the ground during a jump. */
@@ -183,7 +186,7 @@ export const Pets = (
   const settings = settingsStore.use();
   const roster = petsStore.use((s) => s.pets);
   const theme = themeStore.use((s) => s.theme) ?? props.theme;
-  const petDrag = useRef<{
+  const petDragRef = useRef<{
     id: string;
     pageX: number;
     pageY: number;
@@ -191,11 +194,11 @@ export const Pets = (
     y: number;
     moved: boolean;
   } | null>(null);
-  const frames = useRef(new Map<string, Frame>());
-  const visuals = useRef(new Map<string, Visual>());
+  const framesRef = useRef(new Map<string, Frame>());
+  const visualsRef = useRef(new Map<string, Visual>());
   const [visible, setVisible] = useState<string[]>([]);
-  const ball = useRef<Ball | null>(null);
-  const drag = useRef<{
+  const ballRef = useRef<Ball | null>(null);
+  const dragRef = useRef<{
     pageX: number;
     pageY: number;
     x: number;
@@ -209,7 +212,7 @@ export const Pets = (
   const ballY = useRef(new Animated.Value(0)).current;
   const [ballVisible, setBallVisible] = useState(false);
   const activity = useAgentActivity(settings.reactToAgentActivity);
-  const priorActivity = useRef(activity);
+  const priorActivityRef = useRef(activity);
   const reduced = useReducedMotion();
   const [width, setWidth] = useState(160);
   const height = sceneHeight(SCENE_HEIGHTS[settings.sceneHeight], width);
@@ -234,11 +237,11 @@ export const Pets = (
     const ids = roster
       .filter((p) => byId.has(p.species))
       .map((p) => {
-        if (!frames.current.has(p.id)) {
+        if (!framesRef.current.has(p.id)) {
           const f = initialFrame(p, byId.get(p.species)!, width, size);
-          frames.current.set(p.id, f);
+          framesRef.current.set(p.id, f);
           const shadow = shadowGeometry(size, f.y);
-          visuals.current.set(p.id, {
+          visualsRef.current.set(p.id, {
             bodyY: new Animated.Value(0),
             bodyScale: new Animated.Value(1),
             bodyState: f.state,
@@ -254,31 +257,35 @@ export const Pets = (
         }
         return p.id;
       });
-    for (const id of frames.current.keys()) {
+    for (const id of framesRef.current.keys()) {
       if (!ids.includes(id)) {
-        frames.current.delete(id);
-        visuals.current.delete(id);
-        if (petDrag.current?.id === id) petDrag.current = null;
+        framesRef.current.delete(id);
+        visualsRef.current.delete(id);
+        if (petDragRef.current?.id === id) petDragRef.current = null;
       }
     }
+    // The animation registry is reconciled before publishing its visible IDs.
+    // eslint-disable-next-line react/set-state-in-effect
     setVisible(ids);
   }, [roster, width, size]);
   function hideBall() {
-    drag.current = null;
-    ball.current = null;
+    dragRef.current = null;
+    ballRef.current = null;
+    // Visibility mirrors the imperative animation state.
+    // eslint-disable-next-line react/set-state-in-effect
     setBallVisible(false);
   }
   function placeBall(x: number, y: number, vx: number, vy: number) {
     if (!settings.throwBall) return;
-    ball.current = {
+    ballRef.current = {
       x: Math.max(radius, Math.min(width - radius, x)),
       y: Math.max(radius, Math.min(height - ground - radius, height - ground - y)),
       vx,
       vy,
       age: 0
     };
-    ballX.setValue(ball.current.x - radius);
-    ballY.setValue(-ball.current.y + radius);
+    ballX.setValue(ballRef.current.x - radius);
+    ballY.setValue(-ballRef.current.y + radius);
     setBallVisible(true);
   }
   function throwBall(x: number, y: number) {
@@ -288,24 +295,24 @@ export const Pets = (
     if (!settings.throwBall) hideBall();
   }, [settings.throwBall]);
   useInterval(() => {
-    if (!ball.current || drag.current) return;
-    const b = advanceBall(ball.current, width, height - ground, radius);
+    if (!ballRef.current || dragRef.current) return;
+    const b = advanceBall(ballRef.current, width, height - ground, radius);
     if (b.age > 24 * 20) {
       hideBall();
       return;
     }
-    ball.current = b;
+    ballRef.current = b;
     ballX.setValue(b.x - radius);
     ballY.setValue(-b.y + radius);
   }, 1000 / 24);
-  const previousStep = useRef<number | null>(null);
+  const previousStepRef = useRef<number | null>(null);
   useInterval(() => {
     const now = performance.now();
-    const seconds = previousStep.current == null ? 0.1 : (now - previousStep.current) / 1000;
-    previousStep.current = now;
-    const changed = priorActivity.current !== activity;
-    priorActivity.current = activity;
-    for (const [id, old] of frames.current) {
+    const seconds = previousStepRef.current == null ? 0.1 : (now - previousStepRef.current) / 1000;
+    previousStepRef.current = now;
+    const changed = priorActivityRef.current !== activity;
+    priorActivityRef.current = activity;
+    for (const [id, old] of framesRef.current) {
       const species = byId.get(old.species)!;
       const f = changed ? reactToActivity(old, species, activity, reduced) : old;
       const next = step(
@@ -315,12 +322,12 @@ export const Pets = (
         height - ground,
         size,
         reduced ? REDUCED_SPEED : MOVEMENT_SPEEDS[settings.movementSpeed],
-        drag.current ? null : ball.current,
+        dragRef.current ? null : ballRef.current,
         reduced ? 'idle' : activity,
         seconds
       );
-      frames.current.set(id, next.frame);
-      const v = visuals.current.get(id)!;
+      framesRef.current.set(id, next.frame);
+      const v = visualsRef.current.get(id)!;
       v.bodyTime =
         v.bodyState === next.frame.state ? v.bodyTime + Math.min(0.1, Math.max(0, seconds)) : 0;
       v.bodyState = next.frame.state;
@@ -357,8 +364,8 @@ export const Pets = (
         (settings.randomSpawnPool === 'all' || s.pack === settings.randomSpawnPool) &&
         s.variant !== 'shiny'
     );
+    if (pool.length === 0) return;
     const chosen = pool[Math.floor(Math.random() * pool.length)];
-    if (!chosen) return;
     const shiny =
       chosen.pack === 'pokemon' && Math.random() < settings.shinyProbability
         ? byId.get(chosen.id.replace(/:[^:]+$/, ':shiny'))
@@ -458,17 +465,17 @@ export const Pets = (
         {settings.throwBall && (
           <View
             accessible
-            accessibilityActions={[{ name: 'activate', label: 'Throw ball' }]}
-            accessibilityLabel='Throw ball'
+            accessibilityActions={[{ name: 'activate', label: 'Throw ballRef' }]}
+            accessibilityLabel='Throw ballRef'
             style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}
             onAccessibilityAction={() => throwBall(width / 2, height / 3)}
             onResponderGrant={(e) => {
               const { pageX, pageY, locationX: x, locationY: y } = e.nativeEvent;
-              drag.current = { pageX, pageY, x, y, lastX: x, lastY: y, vx: 0, vy: 0 };
+              dragRef.current = { pageX, pageY, x, y, lastX: x, lastY: y, vx: 0, vy: 0 };
               placeBall(x, y, 0, 0);
             }}
             onResponderMove={(e) => {
-              const d = drag.current;
+              const d = dragRef.current;
               if (!d) return;
               const x = d.x + e.nativeEvent.pageX - d.pageX;
               const y = d.y + e.nativeEvent.pageY - d.pageY;
@@ -479,9 +486,9 @@ export const Pets = (
               placeBall(x, y, 0, 0);
             }}
             onResponderRelease={() => {
-              const d = drag.current;
+              const d = dragRef.current;
               if (!d) return;
-              drag.current = null;
+              dragRef.current = null;
               if (Math.abs(d.vx) + Math.abs(d.vy) < 1) throwBall(d.lastX, d.lastY);
               else
                 placeBall(
@@ -498,31 +505,31 @@ export const Pets = (
         {/* Ground shadows and pets share the foreground occlusion. */}
         {doc.status === 'ready' &&
           visible.map((id) => {
-            const visual = visuals.current.get(id);
+            const visual = visualsRef.current.get(id);
             return visual ? <Shadow key={id} ground={ground} size={size} visual={visual} /> : null;
           })}
         {doc.status === 'ready' &&
           visible.map((id) => {
-            const visual = visuals.current.get(id);
+            const visual = visualsRef.current.get(id);
             return visual ? (
               <Creature
                 key={id}
                 anchor={(() => {
-                  const geometry = byId.get(frames.current.get(id)!.species)!.geometry;
+                  const geometry = byId.get(framesRef.current.get(id)!.species)!.geometry;
                   return geometry ? geometry.footY / geometry.height : 1;
                 })()}
                 ground={
-                  ground - sink - footOffset(byId.get(frames.current.get(id)!.species)!, size)
+                  ground - sink - footOffset(byId.get(framesRef.current.get(id)!.species)!, size)
                 }
                 pickup={
-                  canPickUp(byId.get(frames.current.get(id)!.species)!)
+                  canPickUp(byId.get(framesRef.current.get(id)!.species)!)
                     ? {
                         start: (event) => {
                           event.preventDefault();
                           event.stopPropagation();
-                          if (petDrag.current) return;
-                          const frame = frames.current.get(id)!;
-                          petDrag.current = {
+                          if (petDragRef.current) return;
+                          const frame = framesRef.current.get(id)!;
+                          petDragRef.current = {
                             id,
                             pageX: event.nativeEvent.pageX,
                             pageY: event.nativeEvent.pageY,
@@ -530,42 +537,42 @@ export const Pets = (
                             y: frame.y,
                             moved: false
                           };
-                          frames.current.set(id, pickUp(frame, byId.get(frame.species)!));
+                          framesRef.current.set(id, pickUp(frame, byId.get(frame.species)!));
                         },
                         move: (event) => {
                           event.preventDefault();
                           event.stopPropagation();
-                          const d = petDrag.current;
-                          const frame = frames.current.get(id);
+                          const d = petDragRef.current;
+                          const frame = framesRef.current.get(id);
                           if (!d || d.id !== id || !frame) return;
                           const dx = event.nativeEvent.pageX - d.pageX;
                           const dy = event.nativeEvent.pageY - d.pageY;
                           d.moved ||= Math.hypot(dx, dy) > 3;
-                          frames.current.set(
+                          framesRef.current.set(
                             id,
                             moveHeldPet(frame, d.x + dx, d.y - dy, width, height - ground, size)
                           );
                         },
                         end: () => {
-                          const d = petDrag.current;
+                          const d = petDragRef.current;
                           if (!d || d.id !== id) return;
-                          petDrag.current = null;
-                          const frame = frames.current.get(id);
+                          petDragRef.current = null;
+                          const frame = framesRef.current.get(id);
                           if (!frame) return;
                           const species = byId.get(frame.species)!;
                           const dropped = dropPet(frame, species);
-                          frames.current.set(id, d.moved ? dropped : cheer(dropped, species));
+                          framesRef.current.set(id, d.moved ? dropped : cheer(dropped, species));
                         }
                       }
                     : undefined
                 }
-                name={byId.get(frames.current.get(id)!.species)!.name}
-                renderScale={byId.get(frames.current.get(id)!.species)!.renderScale ?? 1}
+                name={byId.get(framesRef.current.get(id)!.species)!.name}
+                renderScale={byId.get(framesRef.current.get(id)!.species)!.renderScale ?? 1}
                 size={size}
                 visual={visual}
                 onGreet={() => {
-                  const frame = frames.current.get(id)!;
-                  frames.current.set(id, cheer(frame, byId.get(frame.species)!));
+                  const frame = framesRef.current.get(id)!;
+                  framesRef.current.set(id, cheer(frame, byId.get(frame.species)!));
                 }}
               />
             ) : null;

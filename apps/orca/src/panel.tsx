@@ -34,7 +34,7 @@ const Section = ({
       {open && children}
     </section>
   );
-}
+};
 
 export const Panel = () => {
   const settings = useSettings();
@@ -53,8 +53,8 @@ export const Panel = () => {
         (settings.randomSpawnPool === 'all' || s.pack === settings.randomSpawnPool) &&
         s.variant !== 'shiny'
     );
+    if (pool.length === 0) return;
     const chosen = pool[Math.floor(Math.random() * pool.length)];
-    if (!chosen) return;
     const shiny =
       chosen.pack === 'pokemon' && Math.random() < settings.shinyProbability
         ? byId.get(chosen.id.replace(/:[^:]+$/, ':shiny'))
@@ -136,4 +136,4 @@ export const Panel = () => {
       </footer>
     </main>
   );
-}
+};

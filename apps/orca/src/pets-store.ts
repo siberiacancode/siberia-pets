@@ -13,7 +13,15 @@ export const newPet = (species: string): Pet => ({ id: `${Date.now()}-${counter+
 
 const isPets = (value: unknown): value is Pet[] =>
   Array.isArray(value) &&
-  value.every((p) => p && typeof p.id === 'string' && typeof p.species === 'string');
+  value.every(
+    (p: unknown) =>
+      p !== null &&
+      typeof p === 'object' &&
+      'id' in p &&
+      'species' in p &&
+      typeof p.id === 'string' &&
+      typeof p.species === 'string'
+  );
 
 /** Reads the saved pets: Orca's plugin storage, or localStorage outside Orca (the preview page). */
 async function load(): Promise<Pet[]> {
@@ -22,7 +30,7 @@ async function load(): Promise<Pet[]> {
     return isPets(stored?.value) ? stored.value : [];
   }
   try {
-    const local = JSON.parse(localStorage.getItem(KEY) ?? '[]');
+    const local: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]');
     return isPets(local) ? local : [];
   } catch {
     return [];
@@ -44,12 +52,12 @@ async function save(pets: Pet[]) {
 export function usePets() {
   const [pets, setPets] = useState<Pet[]>([]);
   const [ready, setReady] = useState(false);
-  const current = useRef(pets);
+  const currentRef = useRef(pets);
   useEffect(() => {
     let live = true;
     void load().then((saved) => {
       if (!live) return;
-      current.current = saved;
+      currentRef.current = saved;
       setPets(saved);
       setReady(true);
     });
@@ -58,8 +66,8 @@ export function usePets() {
     };
   }, []);
   const change = useCallback((next: (pets: Pet[]) => Pet[]) => {
-    const value = next(current.current);
-    current.current = value;
+    const value = next(currentRef.current);
+    currentRef.current = value;
     setPets(value);
     void save(value);
   }, []);

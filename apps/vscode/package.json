@@ -1,39 +1,35 @@
 {
+  "publisher": "siberiacancode",
   "name": "vscode-pixel-pets",
   "displayName": "VSCode Pixel Pets",
-  "publisher": "siberiacancode",
   "version": "1.0.0",
-  "description": "Pixel pets that walk and play in a tiny world in your VS Code sidebar.",
   "private": true,
+  "description": "Pixel pets that walk and play in a tiny world in your VS Code sidebar.",
   "license": "MIT",
-  "icon": "images/icon.png",
-  "galleryBanner": {
-    "color": "#120b10",
-    "theme": "dark"
-  },
+  "homepage": "https://github.com/siberiacancode/siberia-pets/tree/main/apps/vscode",
   "repository": {
     "type": "git",
     "url": "https://github.com/siberiacancode/siberia-pets",
     "directory": "apps/vscode"
   },
-  "homepage": "https://github.com/siberiacancode/siberia-pets/tree/main/apps/vscode",
   "bugs": {
     "url": "https://github.com/siberiacancode/siberia-pets/issues"
   },
-  "engines": {
-    "vscode": "^1.90.0"
-  },
+  "keywords": [
+    "fun",
+    "pets",
+    "pixel art",
+    "sidebar",
+    "virtual pet"
+  ],
   "categories": [
     "Other"
   ],
-  "keywords": [
-    "pets",
-    "pixel art",
-    "virtual pet",
-    "sidebar",
-    "fun"
-  ],
   "main": "./dist/extension.js",
+  "icon": "images/icon.png",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
   "activationEvents": [],
   "contributes": {
     "views": {
@@ -219,7 +215,7 @@
           "enumItemLabels": [
             "All",
             "Animals",
-            "Pok\u00e9mon",
+            "Pokémon",
             "Anime"
           ],
           "default": "all",
@@ -253,7 +249,7 @@
             "Always"
           ],
           "default": 0.0001220703125,
-          "description": "Chance that a random Pok\u00e9mon is shiny.",
+          "description": "Chance that a random Pokémon is shiny.",
           "order": 7
         }
       }
@@ -281,5 +277,9 @@
     "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.2",
     "typescript": "^5.9.3"
+  },
+  "galleryBanner": {
+    "color": "#120b10",
+    "theme": "dark"
   }
 }

@@ -20,7 +20,7 @@ export default defineConfig({
     },
     rollupOptions: {
       external: (id) =>
-        /^(react|react-native|@getpaseo\/plugin|@tanstack\/react-query|zod)(\/|$)/.test(id),
+        /^(?:react|react-native|@getpaseo\/plugin|@tanstack\/react-query|zod)(?:\/|$)/.test(id),
       output: { inlineDynamicImports: true }
     }
   },

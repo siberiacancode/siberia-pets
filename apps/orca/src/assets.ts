@@ -1,6 +1,6 @@
-import type {Species} from '@siberia-pets/core';
+import type { Species } from '@siberia-pets/core';
 
-import { createCatalog, createScenes  } from '@siberia-pets/core';
+import { createCatalog, createScenes } from '@siberia-pets/core';
 
 // Orca serves the plugin folder to its panel. Scene images are plain files next to panel.html;
 // sprites come packed in a few files (see sprite-packs.mjs), because Orca installs at most 2000
@@ -8,11 +8,11 @@ import { createCatalog, createScenes  } from '@siberia-pets/core';
 const BASE = 'assets/';
 
 export const scenes = createScenes((path) => BASE + path);
-export let catalog: Species[] = [];
-export let byId = new Map<string, Species>();
+export const catalog: Species[] = [];
+export const byId = new Map<string, Species>();
 
 interface SpriteIndex {
-  files: Record<string, [pack: number, offset: number, length: number]>;
+  files: Record<string, [pack: number, offset: number, length: number] | undefined>;
   packs: string[];
 }
 
@@ -35,5 +35,8 @@ export async function loadSprites(): Promise<void> {
     }
     return url;
   };
-  ({ catalog, byId } = createCatalog(resolve));
+  const loaded = createCatalog(resolve);
+  catalog.splice(0, catalog.length, ...loaded.catalog);
+  byId.clear();
+  for (const [id, species] of loaded.byId) byId.set(id, species);
 }

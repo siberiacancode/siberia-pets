@@ -9,11 +9,11 @@ import {
 } from '@getpaseo/plugin/client/ui';
 import { Text, View } from 'react-native';
 
-import type {Settings} from '../shared/preferences';
+import type { Settings } from '../shared/preferences';
 
 import { backgrounds } from '../client/backgrounds';
 import { useSurface } from '../client/use-surface';
-import { defaults  } from '../shared/preferences';
+import { defaults } from '../shared/preferences';
 import { VERSION } from '../version';
 
 const options = (values: string[]) =>
@@ -160,4 +160,4 @@ export const SettingsScreen = ({ theme }: PluginSurfaceProps) => {
       </Text>
     </View>
   );
-}
+};

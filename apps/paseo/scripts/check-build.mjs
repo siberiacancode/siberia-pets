@@ -17,8 +17,9 @@ await writeFile(
     { version: pkg.version, sha256: createHash('sha256').update(bundle).digest('hex') },
     null,
     2
-  )  }\n`
+  )}\n`
 );
+// eslint-disable-next-line no-console -- Report build or validation results to the terminal.
 console.log(
   `Verified Paseo Pets ${pkg.version}: popover, no legacy catalog, correct client entry.`
 );

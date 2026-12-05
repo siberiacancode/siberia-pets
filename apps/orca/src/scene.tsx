@@ -48,9 +48,9 @@ const Layer = memo(
     clipTop?: number;
   }) => (
     <div className='layer' style={{ top: clipTop }}>
-      {geometry.drawTiles.map((tile, i) => (
+      {geometry.drawTiles.map((tile) => (
         <img
-          key={i}
+          key={tile.left}
           style={{
             left: tile.left,
             top: -clipTop,
@@ -85,10 +85,10 @@ interface Nodes {
 }
 
 export const Scene = ({ settings, pets, mode, reduced }: Props) => {
-  const box = useRef<HTMLDivElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(240);
   useLayoutEffect(() => {
-    const el = box.current;
+    const el = boxRef.current;
     if (!el) return;
     const observer = new ResizeObserver(() => {
       if (el.clientWidth > 0) setWidth(el.clientWidth);
@@ -114,7 +114,7 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
   const ownFloor = Boolean(layers && !layers.floor);
   const sink = ownFloor ? Math.max(2, Math.round(3 * scale)) : 0;
 
-  const petDrag = useRef<{
+  const petDragRef = useRef<{
     id: string;
     pointer: number;
     x: number;
@@ -123,12 +123,12 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
     startY: number;
     moved: boolean;
   } | null>(null);
-  const suppressClick = useRef<string | null>(null);
-  const frames = useRef(new Map<string, Frame>());
-  const nodes = useRef(new Map<string, Nodes>());
-  const ball = useRef<Ball | null>(null);
-  const ballNode = useRef<HTMLDivElement>(null);
-  const drag = useRef<{
+  const suppressClickRef = useRef<string | null>(null);
+  const framesRef = useRef(new Map<string, Frame>());
+  const nodesRef = useRef(new Map<string, Nodes>());
+  const ballRef = useRef<Ball | null>(null);
+  const ballNodeRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{
     x: number;
     y: number;
     lastX: number;
@@ -138,31 +138,31 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
   } | null>(null);
 
   // Values the timers read without restarting.
-  const live = useRef({ width, height, ground, size, radius, settings, reduced });
-  live.current = { width, height, ground, size, radius, settings, reduced };
+  const liveRef = useRef({ width, height, ground, size, radius, settings, reduced });
+  liveRef.current = { width, height, ground, size, radius, settings, reduced };
 
   const visible = pets.filter((p) => byId.has(p.species));
   for (const p of visible) {
-    if (!frames.current.has(p.id))
-      frames.current.set(p.id, initialFrame(p, byId.get(p.species)!, width, size));
+    if (!framesRef.current.has(p.id))
+      framesRef.current.set(p.id, initialFrame(p, byId.get(p.species)!, width, size));
   }
-  for (const id of frames.current.keys())
+  for (const id of framesRef.current.keys())
     if (!visible.some((p) => p.id === id)) {
-      frames.current.delete(id);
-      nodes.current.delete(id);
-      if (petDrag.current?.id === id) petDrag.current = null;
+      framesRef.current.delete(id);
+      nodesRef.current.delete(id);
+      if (petDragRef.current?.id === id) petDragRef.current = null;
     }
 
   const showBall = (b: Ball | null) => {
-    ball.current = b;
-    const el = ballNode.current;
+    ballRef.current = b;
+    const el = ballNodeRef.current;
     if (!el) return;
     el.style.display = b ? 'block' : 'none';
     if (b)
-      el.style.transform = `translate(${b.x - live.current.radius}px, ${-b.y + live.current.radius}px)`;
+      el.style.transform = `translate(${b.x - liveRef.current.radius}px, ${-b.y + liveRef.current.radius}px)`;
   };
   const placeBall = (x: number, y: number, vx: number, vy: number) => {
-    const { width: w, height: h, ground: g, radius: r, settings: s } = live.current;
+    const { width: w, height: h, ground: g, radius: r, settings: s } = liveRef.current;
     if (!s.throwBall) return;
     showBall({
       x: Math.max(r, Math.min(w - r, x)),
@@ -173,7 +173,7 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
     });
   };
   const throwBall = (x: number, y: number) =>
-    placeBall(x, y, x < live.current.width / 2 ? 4 : -4, 5);
+    placeBall(x, y, x < liveRef.current.width / 2 ? 4 : -4, 5);
 
   useEffect(() => {
     if (!settings.throwBall) showBall(null);
@@ -182,44 +182,11 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
   // Ball physics at 24 fps.
   useEffect(() => {
     const timer = setInterval(() => {
-      if (document.hidden || !ball.current || drag.current) return;
-      const { width: w, height: h, ground: g, radius: r } = live.current;
-      const b = advanceBall(ball.current, w, h - g, r);
+      if (document.hidden || !ballRef.current || dragRef.current) return;
+      const { width: w, height: h, ground: g, radius: r } = liveRef.current;
+      const b = advanceBall(ballRef.current, w, h - g, r);
       showBall(b.age > 24 * 20 ? null : b);
     }, 1000 / 24);
-    return () => clearInterval(timer);
-  }, []);
-
-  // Pets step using elapsed time; positions and sprites are written to the DOM directly.
-  useEffect(() => {
-    let previous = performance.now();
-    const timer = setInterval(() => {
-      const now = performance.now();
-      const seconds = (now - previous) / 1000;
-      previous = now;
-      if (document.hidden) return;
-      const { width: w, height: h, ground: g, size: sz, settings: s, reduced: calm } = live.current;
-      const speed = calm ? REDUCED_SPEED : MOVEMENT_SPEEDS[s.movementSpeed];
-      for (const [id, f] of frames.current) {
-        const species = byId.get(f.species);
-        if (!species) continue;
-        const next = step(
-          f,
-          species,
-          w,
-          h - g,
-          sz,
-          speed,
-          drag.current ? null : ball.current,
-          'idle',
-          seconds
-        );
-        frames.current.set(id, next.frame);
-        const n = nodes.current.get(id);
-        if (n) paint(n, next.frame, species, seconds);
-        if (next.caught) showBall(null);
-      }
-    }, 1000 / 30);
     return () => clearInterval(timer);
   }, []);
 
@@ -235,15 +202,15 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
     const pose = bodyPose(
       species.behavior.states[f.state]?.bodyMotion ?? 'none',
       n.bodyTime,
-      live.current.size * renderScale,
-      live.current.reduced
+      liveRef.current.size * renderScale,
+      liveRef.current.reduced
     );
     if (n.root) n.root.style.transform = `translate(${f.x}px, ${-f.y}px)`;
     if (n.shadow) {
-      const shadow = shadowGeometry(live.current.size, f.y);
+      const shadow = shadowGeometry(liveRef.current.size, f.y);
       n.shadow.style.transform = `translateX(${Math.round(f.x)}px)`;
       n.shadow.style.width = `${Math.round(shadow.width * renderScale)}px`;
-      n.shadow.style.left = `${Math.round((live.current.size - shadow.width * renderScale) / 2)}px`;
+      n.shadow.style.left = `${Math.round((liveRef.current.size - shadow.width * renderScale) / 2)}px`;
       n.shadow.style.opacity = String(shadow.opacity);
     }
     const uri = sprite(f, species);
@@ -256,8 +223,49 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
       n.img.style.transform = `translateY(${pose.offsetY}px) scaleX(${facing(f, species) * renderScale}) scaleY(${pose.scaleY * renderScale})`;
     }
   };
+
+  // Pets step using elapsed time; positions and sprites are written to the DOM directly.
+  useEffect(() => {
+    let previous = performance.now();
+    const timer = setInterval(() => {
+      const now = performance.now();
+      const seconds = (now - previous) / 1000;
+      previous = now;
+      if (document.hidden) return;
+      const {
+        width: w,
+        height: h,
+        ground: g,
+        size: sz,
+        settings: s,
+        reduced: calm
+      } = liveRef.current;
+      const speed = calm ? REDUCED_SPEED : MOVEMENT_SPEEDS[s.movementSpeed];
+      for (const [id, f] of framesRef.current) {
+        const species = byId.get(f.species);
+        if (!species) continue;
+        const next = step(
+          f,
+          species,
+          w,
+          h - g,
+          sz,
+          speed,
+          dragRef.current ? null : ballRef.current,
+          'idle',
+          seconds
+        );
+        framesRef.current.set(id, next.frame);
+        const n = nodesRef.current.get(id);
+        if (n) paint(n, next.frame, species, seconds);
+        if (next.caught) showBall(null);
+      }
+    }, 1000 / 30);
+    return () => clearInterval(timer);
+  }, []);
+
   const bind = (id: string, part: 'img' | 'root' | 'shadow') => (el: HTMLElement | null) => {
-    const n = nodes.current.get(id) ?? {
+    const n = nodesRef.current.get(id) ?? {
       root: null,
       img: null,
       shadow: null,
@@ -266,38 +274,38 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
       bodyTime: 0
     };
     (n as unknown as Record<string, HTMLElement | null>)[part] = el;
-    nodes.current.set(id, n);
-    const f = frames.current.get(id);
+    nodesRef.current.set(id, n);
+    const f = framesRef.current.get(id);
     const species = f && byId.get(f.species);
     if (el && f && species) paint(n, f, species);
   };
 
   const local = (e: React.PointerEvent) => {
-    const rect = box.current!.getBoundingClientRect();
+    const rect = boxRef.current!.getBoundingClientRect();
     return { x: e.clientX - rect.left, y: e.clientY - rect.top };
   };
   const greet = (id: string) => {
-    const frame = frames.current.get(id);
+    const frame = framesRef.current.get(id);
     const species = frame && byId.get(frame.species);
     if (!frame || !species) return;
     const next = cheer(frame, species);
-    frames.current.set(id, next);
-    const node = nodes.current.get(id);
+    framesRef.current.set(id, next);
+    const node = nodesRef.current.get(id);
     if (node) paint(node, next, species);
   };
   const releasePet = (event: React.PointerEvent) => {
-    const d = petDrag.current;
+    const d = petDragRef.current;
     if (!d || d.pointer !== event.pointerId) return;
-    const frame = frames.current.get(d.id);
+    const frame = framesRef.current.get(d.id);
     const species = frame && byId.get(frame.species);
-    if (frame && species) frames.current.set(d.id, dropPet(frame, species));
-    suppressClick.current = d.moved ? d.id : null;
-    petDrag.current = null;
+    if (frame && species) framesRef.current.set(d.id, dropPet(frame, species));
+    suppressClickRef.current = d.moved ? d.id : null;
+    petDragRef.current = null;
   };
   const shadow = shadowGeometry(size);
 
   return (
-    <div ref={box} className='scene' style={{ height }}>
+    <div ref={boxRef} className='scene' style={{ height }}>
       {layers && geometry && (
         <Layer geometry={geometry} mirror={layers.mirror} src={layers.background} />
       )}
@@ -306,7 +314,7 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
       )}
       {settings.throwBall && (
         <div
-          aria-label='Throw ball'
+          aria-label='Throw ballRef'
           className='throw'
           role='button'
           tabIndex={0}
@@ -317,17 +325,17 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
             }
           }}
           onPointerCancel={() => {
-            drag.current = null;
+            dragRef.current = null;
             showBall(null);
           }}
           onPointerDown={(e) => {
             e.currentTarget.setPointerCapture(e.pointerId);
             const { x, y } = local(e);
-            drag.current = { x, y, lastX: x, lastY: y, vx: 0, vy: 0 };
+            dragRef.current = { x, y, lastX: x, lastY: y, vx: 0, vy: 0 };
             placeBall(x, y, 0, 0);
           }}
           onPointerMove={(e) => {
-            const d = drag.current;
+            const d = dragRef.current;
             if (!d) return;
             const { x, y } = local(e);
             d.vx = x - d.lastX;
@@ -337,9 +345,9 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
             placeBall(x, y, 0, 0);
           }}
           onPointerUp={() => {
-            const d = drag.current;
+            const d = dragRef.current;
             if (!d) return;
-            drag.current = null;
+            dragRef.current = null;
             if (Math.abs(d.vx) + Math.abs(d.vy) < 1) throwBall(d.lastX, d.lastY);
             else
               placeBall(
@@ -384,9 +392,6 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
         <div
           key={p.id}
           ref={bind(p.id, 'root')}
-          aria-label={`Greet ${byId.get(p.species)!.name}`}
-          className='pet'
-          role='button'
           style={{
             bottom: ground - sink,
             width: size,
@@ -395,10 +400,13 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
             userSelect: 'none',
             cursor: canPickUp(byId.get(p.species)!) ? 'grab' : 'pointer'
           }}
+          aria-label={`Greet ${byId.get(p.species)!.name}`}
+          className='pet'
+          role='button'
           tabIndex={0}
           onClick={() => {
-            if (suppressClick.current === p.id) {
-              suppressClick.current = null;
+            if (suppressClickRef.current === p.id) {
+              suppressClickRef.current = null;
               return;
             }
             greet(p.id);
@@ -412,15 +420,15 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
           onLostPointerCapture={releasePet}
           onPointerCancel={releasePet}
           onPointerDown={(e) => {
-            if (e.button !== 0 || petDrag.current) return;
-            const f = frames.current.get(p.id)!;
+            if (e.button !== 0 || petDragRef.current) return;
+            const f = framesRef.current.get(p.id)!;
             const species = byId.get(p.species)!;
             if (!canPickUp(species)) return;
             e.preventDefault();
             e.stopPropagation();
             e.currentTarget.setPointerCapture(e.pointerId);
             const point = local(e);
-            petDrag.current = {
+            petDragRef.current = {
               id: p.id,
               pointer: e.pointerId,
               x: point.x - f.x,
@@ -429,17 +437,17 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
               startY: point.y,
               moved: false
             };
-            suppressClick.current = null;
-            frames.current.set(p.id, pickUp(f, species));
+            suppressClickRef.current = null;
+            framesRef.current.set(p.id, pickUp(f, species));
           }}
           onPointerMove={(e) => {
-            const d = petDrag.current;
+            const d = petDragRef.current;
             if (!d || d.id !== p.id || d.pointer !== e.pointerId) return;
             const point = local(e);
             d.moved ||= Math.hypot(point.x - d.startX, point.y - d.startY) > 3;
-            const f = frames.current.get(p.id);
+            const f = framesRef.current.get(p.id);
             if (f)
-              frames.current.set(
+              framesRef.current.set(
                 p.id,
                 moveHeldPet(f, point.x - d.x, d.y - point.y, width, height - ground, size)
               );
@@ -476,9 +484,9 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
         />
       )}
       <div
-        ref={ballNode}
+        ref={ballNodeRef}
         aria-hidden='true'
-        className='ball'
+        className='ballRef'
         style={{ bottom: ground, width: radius * 2, height: radius * 2, display: 'none' }}
       >
         {ballGeometry(radius * 2).map((pixel) => (

@@ -17,7 +17,7 @@ const makeAssets = (base: string) => ({
 
 /** VS Code marks its theme on <body>: vscode-light, vscode-dark, vscode-high-contrast(-light). */
 const themeMode = (): 'dark' | 'light' =>
-  /vscode-(light|high-contrast-light)/.test(document.body.className) ? 'light' : 'dark';
+  /vscode-(?:light|high-contrast-light)/.test(document.body.className) ? 'light' : 'dark';
 
 const query = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -33,9 +33,9 @@ const View = () => {
   useEffect(() => {
     const receive = (event: MessageEvent<ToView>) => {
       const message = event.data;
-      if (message?.type === 'state')
+      if (message.type === 'state')
         setState({ settings: message.settings, pets: message.pets, assets: message.assets });
-      if (message?.type === 'throwBall') setThrows((n) => n + 1);
+      if (message.type === 'throwBall') setThrows((n) => n + 1);
     };
     window.addEventListener('message', receive);
     vscode.postMessage({ type: 'ready' });
@@ -53,7 +53,11 @@ const View = () => {
     };
   }, []);
 
-  const assets = useMemo(() => (state ? makeAssets(state.assets) : null), [state?.assets]);
+  const assetBase = state?.assets;
+  const assets = useMemo(
+    () => (assetBase === undefined ? null : makeAssets(assetBase)),
+    [assetBase]
+  );
   if (!state || !assets) return null;
   const sceneMode = state.settings.sceneTheme === 'auto' ? mode : state.settings.sceneTheme;
   return (
@@ -74,7 +78,7 @@ const View = () => {
       )}
     </main>
   );
-}
+};
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

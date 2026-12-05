@@ -46,7 +46,12 @@ export const sceneDefinitions: readonly {
       height: 272,
       groundY: 248,
       mirror: true,
-      floor: { uri: 'scenes/ancient-ruins/dark-floor.webp', width: 1632, height: 272, groundY: 246 }
+      floor: {
+        uri: 'scenes/ancient-ruins/dark-floor.webp',
+        width: 1632,
+        height: 272,
+        groundY: 246
+      }
     },
     light: {
       background: 'scenes/ancient-ruins/light.webp',
@@ -71,7 +76,12 @@ export const sceneDefinitions: readonly {
       height: 272,
       groundY: 243,
       mirror: false,
-      floor: { uri: 'scenes/autumn-forest/dark-floor.webp', width: 1632, height: 272, groundY: 249 }
+      floor: {
+        uri: 'scenes/autumn-forest/dark-floor.webp',
+        width: 1632,
+        height: 272,
+        groundY: 249
+      }
     },
     light: {
       background: 'scenes/autumn-forest/light.webp',
@@ -104,7 +114,12 @@ export const sceneDefinitions: readonly {
       height: 272,
       groundY: 254,
       mirror: true,
-      floor: { uri: 'scenes/crystal-cave/light-floor.webp', width: 1632, height: 272, groundY: 253 }
+      floor: {
+        uri: 'scenes/crystal-cave/light-floor.webp',
+        width: 1632,
+        height: 272,
+        groundY: 253
+      }
     }
   },
   {
@@ -166,7 +181,12 @@ export const sceneDefinitions: readonly {
       height: 272,
       groundY: 250,
       mirror: true,
-      floor: { uri: 'scenes/golden-cavern/dark-floor.webp', width: 1632, height: 272, groundY: 253 }
+      floor: {
+        uri: 'scenes/golden-cavern/dark-floor.webp',
+        width: 1632,
+        height: 272,
+        groundY: 253
+      }
     },
     light: {
       background: 'scenes/golden-cavern/light.webp',
@@ -297,7 +317,12 @@ export const sceneDefinitions: readonly {
       height: 272,
       groundY: 252,
       mirror: true,
-      floor: { uri: 'scenes/magic-forest/light-floor.webp', width: 1632, height: 272, groundY: 253 }
+      floor: {
+        uri: 'scenes/magic-forest/light-floor.webp',
+        width: 1632,
+        height: 272,
+        groundY: 253
+      }
     }
   },
   {
@@ -309,7 +334,12 @@ export const sceneDefinitions: readonly {
       height: 272,
       groundY: 253,
       mirror: true,
-      floor: { uri: 'scenes/new-york-city/dark-floor.webp', width: 1632, height: 272, groundY: 243 }
+      floor: {
+        uri: 'scenes/new-york-city/dark-floor.webp',
+        width: 1632,
+        height: 272,
+        groundY: 243
+      }
     },
     light: {
       background: 'scenes/new-york-city/light.webp',
@@ -368,7 +398,12 @@ export const sceneDefinitions: readonly {
       height: 272,
       groundY: 245,
       mirror: true,
-      floor: { uri: 'scenes/sakura-forest/dark-floor.webp', width: 1632, height: 272, groundY: 255 }
+      floor: {
+        uri: 'scenes/sakura-forest/dark-floor.webp',
+        width: 1632,
+        height: 272,
+        groundY: 255
+      }
     },
     light: {
       background: 'scenes/sakura-forest/light.webp',
@@ -443,7 +478,12 @@ export const sceneDefinitions: readonly {
       height: 272,
       groundY: 246,
       mirror: true,
-      floor: { uri: 'scenes/winter-forest/dark-floor.webp', width: 1632, height: 272, groundY: 255 }
+      floor: {
+        uri: 'scenes/winter-forest/dark-floor.webp',
+        width: 1632,
+        height: 272,
+        groundY: 255
+      }
     },
     light: {
       background: 'scenes/winter-forest/light.webp',

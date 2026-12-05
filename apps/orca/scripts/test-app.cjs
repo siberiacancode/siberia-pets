@@ -46,4 +46,5 @@ for (const file of [
   ...(manifest.screenshots ?? []).map((s) => s.path)
 ].filter(Boolean))
   assert(fs.existsSync(file), `Missing ${file}`);
+// eslint-disable-next-line no-console -- Report build or validation results to the terminal.
 console.log('Orca app checks passed.');

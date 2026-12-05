@@ -21,13 +21,15 @@ export function ballGeometry(diameter: number) {
   return PIXELS.flatMap((row, y) =>
     row.flatMap((color, x) => {
       if (color < 0) return [];
-      return [{
-        left: (x * diameter) / SIZE,
-        top: (y * diameter) / SIZE,
-        width: diameter / SIZE,
-        height: diameter / SIZE,
-        backgroundColor: PALETTE[color]
-      }];
+      return [
+        {
+          left: (x * diameter) / SIZE,
+          top: (y * diameter) / SIZE,
+          width: diameter / SIZE,
+          height: diameter / SIZE,
+          backgroundColor: PALETTE[color]
+        }
+      ];
     })
   );
 }

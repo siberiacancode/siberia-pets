@@ -1,4 +1,4 @@
 interface:
-  display_name: "Backgorund Maker"
-  short_description: "Детальные аниме-фоны для Siberia Pets"
-  default_prompt: "Используй $backgorund-maker, чтобы создать или исправить многослойный фон Siberia Pets по референсу Sakura Courtyard и проверить его с настоящими персонажами."
+  display_name: 'Backgorund Maker'
+  short_description: 'Детальные аниме-фоны для Siberia Pets'
+  default_prompt: 'Используй $backgorund-maker, чтобы создать или исправить многослойный фон Siberia Pets по референсу Sakura Courtyard и проверить его с настоящими персонажами.'

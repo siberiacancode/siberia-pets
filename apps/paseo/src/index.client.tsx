@@ -2,28 +2,23 @@ import type { PluginClientContext, PluginSidebarItemProps } from '@getpaseo/plug
 
 import { useSettings } from '@getpaseo/plugin/client';
 
-import type {Settings} from './shared/preferences';
+import type { Settings } from './shared/preferences';
 
 import { Pets } from './client/pets';
 import { SettingsScreen } from './screens/settings';
-import { preferences  } from './shared/preferences';
+import { preferences } from './shared/preferences';
 
-export default function contribute(client: PluginClientContext) {
+const contribute = (client: PluginClientContext) => {
   // Both slots are registered; each renders only when it is the chosen placement.
   // Until settings load, only the default slot renders, so nothing jumps on first paint.
-  const slot = (placement: Settings['placement']) =>
-    function Sidebar(props: PluginSidebarItemProps) {
-      const doc = useSettings(preferences);
-      const chosen = doc.status === 'ready' ? doc.values.placement : 'header';
-      if (chosen !== placement) return null;
-      return (
-        <Pets
-          {...props}
-          openSettings={() => client.openSettings('settings')}
-          placement={placement}
-        />
-      );
-    };
+  const slot = (placement: Settings['placement']) => (props: PluginSidebarItemProps) => {
+    const doc = useSettings(preferences);
+    const chosen = doc.status === 'ready' ? doc.values.placement : 'header';
+    if (chosen !== placement) return null;
+    return (
+      <Pets {...props} openSettings={() => client.openSettings('settings')} placement={placement} />
+    );
+  };
   const cleanups = [
     client.addSidebarHeaderItem({ id: 'pets', title: 'Paseo Pets', Component: slot('header') }),
     client.addSidebarFooterItem({
@@ -41,4 +36,6 @@ export default function contribute(client: PluginClientContext) {
   return () => {
     for (const cleanup of cleanups) void cleanup();
   };
-}
+};
+
+export default contribute;

@@ -9,7 +9,7 @@ assert(html.includes('./app/panel.js'), 'Panel script missing from panel.html');
 const js = await readFile('dist/app/panel.js', 'utf8');
 assert(js.includes(pkg.version), 'Wrong bundle version');
 assert(
-  !/https?:\/\/(?!github\.com\/siberiacancode|react\.dev|reactjs\.org)[^\s"'`]+\.(js|css|png|gif|webp)/.test(
+  !/https?:\/\/(?!github\.com\/siberiacancode|react\.dev|reactjs\.org)[^\s"'`]+\.(?:js|css|png|gif|webp)/.test(
     js
   ),
   'The panel must not load anything from the network'
@@ -36,6 +36,7 @@ const scenes = (await readdir('../../packages/assets/scenes', { recursive: true 
 for (const file of scenes) await stat(`dist/assets/scenes/${file}`);
 for (const file of ['README.md', 'LICENSE', 'licenses/vscode-pets.txt', manifest.icon])
   await readFile(`dist/${file}`);
+// eslint-disable-next-line no-console -- Report build or validation results to the terminal.
 console.log(
   `Verified Pets for Orca ${pkg.version}: ${entries} entries, ${(bytes / 1048576).toFixed(1)} MiB, ${gifs.length} sprites in ${index.packs.length} packs, ${scenes.length} scene images.`
 );

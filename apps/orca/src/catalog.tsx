@@ -1,6 +1,6 @@
-import type {Species} from '@siberia-pets/core';
+import type { Species } from '@siberia-pets/core';
 
-import { searchCatalog  } from '@siberia-pets/core';
+import { searchCatalog } from '@siberia-pets/core';
 import { Search, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
@@ -83,4 +83,4 @@ export const Catalog = ({ onAdd, full }: { onAdd: (species: string) => void; ful
       </ul>
     </div>
   );
-}
+};

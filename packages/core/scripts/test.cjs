@@ -141,7 +141,7 @@ for (let i = 0; i < 1000; i++) {
   assert.notEqual(next.state, 'chaseFriend');
 }
 
-assert.equal(backgrounds.length, 14);
+assert.equal(backgrounds.length, 17);
 let count = 0;
 let layouts = 0;
 for (const bg of backgrounds.filter((bg) => bg.id !== 'none'))
@@ -166,6 +166,22 @@ for (const bg of backgrounds.filter((bg) => bg.id !== 'none'))
         assert(f.ground > 0 && f.ground < height * 0.2);
       }
       for (const width of [120, 160, 220, 320, 480, 800, 1400]) {
+        if (m.landmark) {
+          const unique = sceneLayout(
+            { ...m.landmark, groundY: m.landmark.height },
+            width,
+            height,
+            false
+          );
+          assert.equal(unique.drawTiles.length, 1, 'Landmark stays unique when the viewport grows');
+          assert.equal(
+            unique.tiles[0],
+            (width - unique.tileWidth) / 2,
+            'Landmark remains centered'
+          );
+          assert.equal(unique.tileHeight, height);
+          assert.equal(unique.drawTiles[0].odd, false, 'Landmark is never reflected');
+        }
         layouts++;
         const g = sceneLayout(m, width, height);
         assert(Math.abs(g.tileWidth / g.tileHeight - m.width / m.height) < 1e-10);
@@ -195,7 +211,7 @@ for (const bg of backgrounds.filter((bg) => bg.id !== 'none'))
       }
       count++;
     }
-assert.equal(count, 78);
+assert.equal(count, 96);
 assert.equal(sceneHeight(136, 300), 100);
 assert.equal(sceneHeight(104, 600), 104);
 assert.equal(sceneHeight(80, 120), 56);

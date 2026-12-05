@@ -85,7 +85,9 @@ try {
   };
   assets.scenes.push(ownFloor);
   orcaScenes.push(ownFloor);
-  const scenes = [layered, ownFloor];
+  const courtyard = assets.scenes.find((s) => s.id === 'sakura-courtyard');
+  assert(courtyard.dark.landmark, 'Courtyard keeps its shrine outside the repeated garden');
+  const scenes = [layered, ownFloor, ...assets.scenes.filter((scene) => scene.dark?.landmark)];
   for (const Component of [VscodeScene, OrcaScene]) {
     for (const scene of scenes) {
       const html = renderToStaticMarkup(
@@ -117,14 +119,25 @@ try {
       }
       assert.deepEqual(order, [
         'layer',
+        ...(scene.dark.landmark ? ['layer'] : []),
         ...pets.map(() => 'shadow'),
         ...pets.map(() => 'pet'),
         'layer'
       ]);
+      if (scene.dark.landmark) {
+        const shrineImages = [...html.matchAll(/<img\b[^>]*>/g)].filter(([tag]) =>
+          tag.includes(`src="${scene.dark.landmark.uri}"`)
+        );
+        assert.equal(shrineImages.length, 1, 'Render exactly one unique landmark image');
+        assert(!shrineImages[0][0].includes('scaleX'), 'Do not mirror the unique landmark');
+        assert(html.indexOf(scene.dark.landmark.uri) < html.indexOf('class="shadow"'));
+      }
     }
   }
 } finally {
   if (previousWindow === undefined) delete globalThis.window;
   else globalThis.window = previousWindow;
 }
-process.stdout.write('Scene rendering passed: one shadow and pet per character, foreground above both.\n');
+process.stdout.write(
+  'Scene rendering passed: one shadow and pet per character, foreground above both.\n'
+);

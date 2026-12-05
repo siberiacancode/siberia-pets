@@ -1,11 +1,16 @@
-// Scene images: one panorama per theme mode, plus an optional floor strip drawn in front of the pets.
+// Scene images: repeating panorama, optional unique landmark, and optional floor in front of pets.
 // Paths are inside packages/assets. Import new scenes with tooling/import-scenes.py.
 
-export interface FloorLayer {
+export interface SceneImage {
   /** Path inside packages/assets, or its URL once resolved. */
   uri: string;
   width: number;
   height: number;
+}
+
+export interface FloorLayer extends SceneImage {
+  /** Existing floor strips mirror by default; tileable strips can repeat normally. */
+  mirror?: boolean;
   /** Row of the strip where pets stand: its first solid row. */
   groundY: number;
 }
@@ -21,6 +26,8 @@ export interface SceneLayers {
   mirror: boolean;
   /** Ground strip drawn over the pets' feet; laid out on its own, with the same height as the scene. */
   floor?: FloorLayer;
+  /** Unique centered scenery behind pets, scaled with scene height and never repeated. */
+  landmark?: SceneImage;
 }
 
 export const sceneDefinitions: readonly {
@@ -176,6 +183,74 @@ export const sceneDefinitions: readonly {
     }
   },
   {
+    id: 'japanese-room',
+    name: 'Japanese Room',
+    dark: {
+      background: 'scenes/japanese-room/dark.webp',
+      width: 816,
+      height: 272,
+      groundY: 239,
+      mirror: false,
+      landmark: { uri: 'scenes/japanese-room/dark-landmark.webp', width: 816, height: 272 },
+      floor: {
+        uri: 'scenes/japanese-room/dark-floor.webp',
+        mirror: false,
+        width: 816,
+        height: 272,
+        groundY: 239
+      }
+    },
+    light: {
+      background: 'scenes/japanese-room/light.webp',
+      width: 816,
+      height: 272,
+      groundY: 239,
+      mirror: false,
+      landmark: { uri: 'scenes/japanese-room/light-landmark.webp', width: 816, height: 272 },
+      floor: {
+        uri: 'scenes/japanese-room/light-floor.webp',
+        mirror: false,
+        width: 816,
+        height: 272,
+        groundY: 239
+      }
+    }
+  },
+  {
+    id: 'japanese-room-pixel',
+    name: 'Japanese Room Pixel',
+    dark: {
+      background: 'scenes/japanese-room-pixel/dark.webp',
+      width: 384,
+      height: 128,
+      groundY: 118,
+      mirror: false,
+      landmark: { uri: 'scenes/japanese-room-pixel/dark-landmark.webp', width: 384, height: 128 },
+      floor: {
+        uri: 'scenes/japanese-room-pixel/dark-floor.webp',
+        mirror: false,
+        width: 384,
+        height: 128,
+        groundY: 118
+      }
+    },
+    light: {
+      background: 'scenes/japanese-room-pixel/light.webp',
+      width: 384,
+      height: 128,
+      groundY: 118,
+      mirror: false,
+      landmark: { uri: 'scenes/japanese-room-pixel/light-landmark.webp', width: 384, height: 128 },
+      floor: {
+        uri: 'scenes/japanese-room-pixel/light-floor.webp',
+        mirror: false,
+        width: 384,
+        height: 128,
+        groundY: 118
+      }
+    }
+  },
+  {
     id: 'japanese-village',
     name: 'Japanese Village',
     dark: {
@@ -247,6 +322,40 @@ export const sceneDefinitions: readonly {
         width: 1632,
         height: 272,
         groundY: 245
+      }
+    }
+  },
+  {
+    id: 'sakura-courtyard',
+    name: 'Sakura Courtyard',
+    dark: {
+      background: 'scenes/sakura-courtyard/dark.webp',
+      width: 816,
+      height: 272,
+      groundY: 250,
+      mirror: false,
+      landmark: { uri: 'scenes/sakura-courtyard/dark-landmark.webp', width: 816, height: 272 },
+      floor: {
+        uri: 'scenes/sakura-courtyard/dark-floor.webp',
+        mirror: false,
+        width: 816,
+        height: 272,
+        groundY: 250
+      }
+    },
+    light: {
+      background: 'scenes/sakura-courtyard/light.webp',
+      width: 816,
+      height: 272,
+      groundY: 250,
+      mirror: false,
+      landmark: { uri: 'scenes/sakura-courtyard/light-landmark.webp', width: 816, height: 272 },
+      floor: {
+        uri: 'scenes/sakura-courtyard/light-floor.webp',
+        mirror: false,
+        width: 816,
+        height: 272,
+        groundY: 250
       }
     }
   },
@@ -356,7 +465,13 @@ export type Scene = (typeof sceneDefinitions)[number];
 /** Every scene image path. */
 export const scenePaths: readonly string[] = sceneDefinitions.flatMap((scene) =>
   [scene.light, scene.dark].flatMap((layers) =>
-    layers ? [layers.background, ...(layers.floor ? [layers.floor.uri] : [])] : []
+    layers
+      ? [
+          layers.background,
+          ...(layers.landmark ? [layers.landmark.uri] : []),
+          ...(layers.floor ? [layers.floor.uri] : [])
+        ]
+      : []
   )
 );
 
@@ -366,6 +481,9 @@ export function createScenes(resolve: (path: string) => string): readonly Scene[
     value && {
       ...value,
       background: resolve(value.background),
+      ...(value.landmark
+        ? { landmark: { ...value.landmark, uri: resolve(value.landmark.uri) } }
+        : {}),
       ...(value.floor ? { floor: { ...value.floor, uri: resolve(value.floor.uri) } } : {})
     };
   return sceneDefinitions.map((scene) => ({

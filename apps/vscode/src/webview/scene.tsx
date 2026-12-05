@@ -105,6 +105,9 @@ export const Scene = ({ settings, assets, available, throws, pets, mode, reduced
   const layers = scene[mode];
   const geometry = layers ? sceneLayout(layers, width, height) : null;
   const floorGeometry = layers?.floor ? sceneLayout(layers.floor, width, height) : null;
+  const landmarkGeometry = layers?.landmark
+    ? sceneLayout({ ...layers.landmark, groundY: layers.landmark.height }, width, height, false)
+    : null;
   const ground = floorGeometry?.ground ?? geometry?.ground ?? 0;
   // A floor strip is drawn over the pets' feet. Scenes without one cut their own floor from the
   // panorama, and pets sink a little into it.
@@ -278,6 +281,9 @@ export const Scene = ({ settings, assets, available, throws, pets, mode, reduced
       {layers && geometry && (
         <Layer geometry={geometry} mirror={layers.mirror} src={layers.background} />
       )}
+      {layers?.landmark && landmarkGeometry && (
+        <Layer geometry={landmarkGeometry} mirror={false} src={layers.landmark.uri} />
+      )}
       {settings.throwBall && (
         <div
           aria-label='Throw ball'
@@ -386,7 +392,11 @@ export const Scene = ({ settings, assets, available, throws, pets, mode, reduced
         </div>
       ))}
       {layers?.floor && floorGeometry && (
-        <Layer mirror geometry={floorGeometry} src={layers.floor.uri} />
+        <Layer
+          geometry={floorGeometry}
+          mirror={layers.floor.mirror ?? true}
+          src={layers.floor.uri}
+        />
       )}
       {ownFloor && layers && geometry && (
         <Layer

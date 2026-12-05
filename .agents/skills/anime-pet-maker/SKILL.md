@@ -11,10 +11,21 @@ The user supplies a character name or an edit request. Handle generation, prepar
 
 Inspect [the Naruto reference atlas](assets/reference.png) before generating a character. It defines the style only: large head and small body, dark plum outlines, deliberate pixel clusters, restrained colors and clear silhouettes. Give the requested character their own recognizable hair, face and clothes. Match the reference's apparent scale at native size, accounting for bulky hair and hats.
 
+## Show the first generation and wait for approval
+
+For a new character or a visual redesign, use this order: **generate the first candidate → show it to the user → wait for their approval → prepare animations and integrate the approved direction**. Show the first generated image or atlas before generating further variants or additional animation assets. If the first output is already a full atlas, show that output; do not generate it again just to create an approval step. Briefly identify the character's appearance and any visible defects. Do not present an unverified candidate as finished.
+
+Before approval, keep all candidates outside runtime assets. Saving images and preparing temporary native-size or animated previews are allowed; copying GIFs into `packages/assets/anime/`, registering or modifying catalog entries, replacing working sprites or changing project provenance files is not. A request to create a character authorizes generation, but does not by itself approve the generated appearance. Wait for an actual reply; elapsed time is not approval.
+
+Clear approval of the shown candidate, such as “I like it,” “approved” or “use this,” authorizes continuing with that direction and its integration. Do not ask for the same approval again. Requested appearance changes are feedback: make them, show the revised candidate and wait for approval before integration. If later work materially changes the approved identity, proportions, outfit or style, show the revision for approval again.
+
+After approval, finish the required animations, extraction, alignment and visual checks before integrating. Approval of appearance does not waive animation or transparency checks. A narrow repair explicitly requested for an already approved character, such as fixing frame alignment or applying a specified size factor while preserving its design, may proceed without reopening approval of that same design. Follow any explicit session instruction to skip or change this approval workflow.
+
 ## Monorepo integration
 
 Work from the repository root. This skill and its reference are checked into `.agents/skills/anime-pet-maker`; no sibling repository or personal installation is required.
 
+- Integrate only after the user has approved the shown visual candidate under the workflow above and the required quality checks pass. Before that, leave runtime sprites, the shared catalog and project provenance files unchanged.
 - Register characters in `packages/core/src/anime-data.ts`. Each entry has `id`, a ready-to-display `name`, `frameWidth`, `frameHeight`, `footY`, weighted `behavior` and `frames` paths.
 - Store runtime GIFs in `packages/assets/anime/<id>/{idle,walk,run,sleep,happy}.gif`. Catalog paths are relative to `packages/assets`, for example `anime/izede/idle.gif`.
 - Use existing entries as the schema reference. Behavior has `speed`, weights for the five animations and `happyDuration` in seconds, measured as the sum of all frame delays in one cycle of the actual happy GIF/WebP. Do not use `holdMin`/`holdMax`: the shared engine fixes idle at 5 seconds, walk at 10, run at 4 and sleep at 20; happy lasts one animation cycle and returns to idle. Ordinary choices exclude the current action. Preserve requested name spelling and case: interfaces display `name` directly.
@@ -49,7 +60,7 @@ swift -module-cache-path /tmp/anime-pet-maker-swift-cache .agents/skills/anime-p
 
 The bundled helper requires macOS and Swift (AppKit and ImageIO). On another OS use an available image-processing tool to produce the same frame and GIF contract; do not assume Swift is available. Create the temporary output directory first. The helper uses nearest-neighbor sampling, keeps grounded feet at row 60 and raises airborne phases. It keeps only the largest opaque component in a cell: inspect that it has not discarded a detached accessory. It assumes this exact four-column/five-row format; adapt processing when necessary. Use a writable temporary module cache if Swift requires it.
 
-Copy only the five finished GIFs to `packages/assets/anime/<id>/` and register their paths and behavior in `packages/core/src/anime-data.ts`. Keep the generated strips and preview in the temporary output for inspection.
+After the user's visual approval and the required quality checks, copy only the five finished GIFs to `packages/assets/anime/<id>/` and register their paths and behavior in `packages/core/src/anime-data.ts`. Keep the generated strips and preview in the temporary output for inspection.
 
 ## Edit existing character
 

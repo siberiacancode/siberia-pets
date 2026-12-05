@@ -133,6 +133,26 @@ try {
         assert(!shrineImages[0][0].includes('scaleX'), 'Do not mirror the unique landmark');
         assert(html.indexOf(scene.dark.landmark.uri) < html.indexOf('class="shadow"'));
       }
+      const background = scene.dark.animatedBackground ?? scene.dark.background;
+      assert(html.includes(`src="${background}"`), 'Scene displays its supplied background asset');
+      if (scene.dark.animatedBackground) {
+        const reducedHtml = renderToStaticMarkup(
+          createElement(Component, {
+            assets,
+            pets,
+            settings: { ...settings, scene: scene.id },
+            mode: 'dark',
+            reduced: true,
+            available: 200,
+            throws: 0
+          })
+        );
+        assert(reducedHtml.includes(`src="${scene.dark.background}"`));
+        assert(
+          !reducedHtml.includes(`src="${scene.dark.animatedBackground}"`),
+          'Reduced motion uses the static asset instead of the animated one'
+        );
+      }
     }
   }
 } finally {

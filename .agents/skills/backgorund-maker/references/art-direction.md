@@ -10,17 +10,18 @@ Keep the environment interesting when viewed by itself. Use calmer values immedi
 
 ## Lessons from rejected versions
 
-| Failure                                                | Better decision                                                                                              |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| Huge square blossom blocks and featureless earth       | Preserve nuanced silhouettes and rich detail; match outlines and shading instead of merely enlarging pixels. |
-| Beautiful background checked without actual sprites    | Inspect native GIFs before generation and place the actual files in the real renderer afterward.             |
-| Shrine baked into a repeated panorama                  | Extract a transparent unique landmark; continue only garden/environment to either side.                      |
-| Mirroring used to make edge pixels identical           | Design ordinary wraparound; reject paired trunks, fused buildings and kaleidoscopic decorations.             |
-| Entire scene regenerated for a border repair           | Keep the original framing and subject scale; reject unrelated changes even if the border looks cleaner.      |
-| Shrine shrunk, empty paving and fence extended         | Preserve close, lush composition and walking-zone proportions.                                               |
-| Floor approximated by a background crop                | Supply a real independent alpha floor aligned to the ground.                                                 |
-| Zero gaps or zero boundary difference called “perfect” | Inspect visual continuity, composition and repeat logic independently.                                       |
-| Old preview shown after the runtime changed            | Re-render the current candidate and identify whether it uses a real component or an approximation.           |
+| Failure                                                | Better decision                                                                                                                      |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Huge square blossom blocks and featureless earth       | Preserve nuanced silhouettes and rich detail; match outlines and shading instead of merely enlarging pixels.                         |
+| Beautiful background checked without actual sprites    | Inspect native GIFs before generation and place the actual files in the real renderer afterward.                                     |
+| Shrine baked into a repeated panorama                  | Extract a transparent unique landmark; continue only garden/environment to either side.                                              |
+| Mirroring used to make edge pixels identical           | Design ordinary wraparound; reject paired trunks, fused buildings and kaleidoscopic decorations.                                     |
+| Entire scene regenerated for a border repair           | Keep the original framing and subject scale; reject unrelated changes even if the border looks cleaner.                              |
+| Shrine shrunk, empty paving and fence extended         | Preserve close, lush composition and walking-zone proportions.                                                                       |
+| Floor approximated by a background crop                | Supply a real independent alpha floor aligned to the ground.                                                                         |
+| Zero gaps or zero boundary difference called “perfect” | Inspect visual continuity, composition and repeat logic independently.                                                               |
+| Sliced fir/snow at a join excused as wallpaper cadence | Reject the broken drawing; offset the join into the image center, repair locally, then check the restored tile's joins and interior. |
+| Old preview shown after the runtime changed            | Re-render the current candidate and identify whether it uses a real component or an approximation.                                   |
 
 These are decisions for this project's requested style. Do not turn them into a demand that every scene has cherry blossoms, shrines or the same palette.
 
@@ -74,4 +75,4 @@ edge structure, silhouettes, alpha and ground height. Match all layers' palette 
 Do not redesign, zoom out, move the landmark or enlarge the walking zone.
 ```
 
-For seam-only edits, explicitly limit the modified border region and preserve the central composition. Compare the output before integrating: a compliant-looking prompt can still produce a full redraw.
+For seam-only edits, read [seam repair and acceptance](seam-repair.md). Limit the changed region and preserve the selected composition. When the target is cyclically offset, the repair region is the former join inside the image, and its outer boundaries must be preserved. Compare the output before integrating: a compliant-looking prompt can still produce a full redraw or move the defect elsewhere.

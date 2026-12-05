@@ -103,6 +103,8 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
   const radius = Math.max(2, Math.round(BALL_RADII[settings.petSize] * scale));
   const scene = scenes.find((s) => s.id === settings.scene) ?? scenes[0];
   const layers = scene[mode];
+  const background =
+    (!reduced ? layers?.animatedBackground : undefined) ?? layers?.background ?? '';
   const geometry = layers ? sceneLayout(layers, width, height) : null;
   const floorGeometry = layers?.floor ? sceneLayout(layers.floor, width, height) : null;
   const landmarkGeometry = layers?.landmark
@@ -306,9 +308,7 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
 
   return (
     <div ref={boxRef} className='scene' style={{ height }}>
-      {layers && geometry && (
-        <Layer geometry={geometry} mirror={layers.mirror} src={layers.background} />
-      )}
+      {layers && geometry && <Layer geometry={geometry} mirror={layers.mirror} src={background} />}
       {layers?.landmark && landmarkGeometry && (
         <Layer geometry={landmarkGeometry} mirror={false} src={layers.landmark.uri} />
       )}
@@ -480,7 +480,7 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
           clipTop={Math.round(height - ground)}
           geometry={geometry}
           mirror={layers.mirror}
-          src={layers.background}
+          src={background}
         />
       )}
       <div

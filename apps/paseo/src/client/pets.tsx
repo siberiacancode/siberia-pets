@@ -222,6 +222,8 @@ export const Pets = (
   const mode = settings.sceneTheme === 'auto' ? actualMode : settings.sceneTheme;
   const scene = backgrounds.find((b) => b.id === settings.scene) ?? backgrounds[0];
   const layers = scene[mode];
+  const background =
+    (!reduced ? layers?.animatedBackground : undefined) ?? layers?.background ?? '';
   const geometry = layers ? sceneLayout(layers, width, height) : null;
   const floorGeometry = layers?.floor ? sceneLayout(layers.floor, width, height) : null;
   const landmarkGeometry = layers?.landmark
@@ -457,7 +459,7 @@ export const Pets = (
         }}
       >
         {layers && geometry && (
-          <SceneLayer geometry={geometry} mirror={layers.mirror} uri={layers.background} />
+          <SceneLayer geometry={geometry} mirror={layers.mirror} uri={background} />
         )}
         {layers?.landmark && landmarkGeometry && (
           <SceneLayer geometry={landmarkGeometry} mirror={false} uri={layers.landmark.uri} />
@@ -589,7 +591,7 @@ export const Pets = (
             clipTop={Math.round(height - ground)}
             geometry={geometry}
             mirror={layers.mirror}
-            uri={layers.background}
+            uri={background}
           />
         )}
         {ballVisible && (

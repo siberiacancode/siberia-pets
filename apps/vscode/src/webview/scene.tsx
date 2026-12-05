@@ -107,6 +107,8 @@ export const Scene = ({ settings, assets, available, throws, pets, mode, reduced
   const radius = Math.max(2, Math.round(BALL_RADII[settings.petSize] * scale));
   const scene = scenes.find((s) => s.id === settings.scene) ?? scenes[0];
   const layers = scene[mode];
+  const background =
+    (!reduced ? layers?.animatedBackground : undefined) ?? layers?.background ?? '';
   const geometry = layers ? sceneLayout(layers, width, height) : null;
   const floorGeometry = layers?.floor ? sceneLayout(layers.floor, width, height) : null;
   const landmarkGeometry = layers?.landmark
@@ -142,7 +144,15 @@ export const Scene = ({ settings, assets, available, throws, pets, mode, reduced
   } | null>(null);
 
   // Values the timers read without restarting.
-  const liveRef = useRef({ width, height, ground, size, radius, settings, reduced });
+  const liveRef = useRef({
+    width,
+    height,
+    ground,
+    size,
+    radius,
+    settings,
+    reduced
+  });
   liveRef.current = { width, height, ground, size, radius, settings, reduced };
 
   const visible = pets.filter((p) => byId.has(p.species));
@@ -313,9 +323,7 @@ export const Scene = ({ settings, assets, available, throws, pets, mode, reduced
 
   return (
     <div ref={boxRef} className='scene' style={{ height }}>
-      {layers && geometry && (
-        <Layer geometry={geometry} mirror={layers.mirror} src={layers.background} />
-      )}
+      {layers && geometry && <Layer geometry={geometry} mirror={layers.mirror} src={background} />}
       {layers?.landmark && landmarkGeometry && (
         <Layer geometry={landmarkGeometry} mirror={false} src={layers.landmark.uri} />
       )}
@@ -487,14 +495,19 @@ export const Scene = ({ settings, assets, available, throws, pets, mode, reduced
           clipTop={Math.round(height - ground)}
           geometry={geometry}
           mirror={layers.mirror}
-          src={layers.background}
+          src={background}
         />
       )}
       <div
         ref={ballNodeRef}
+        style={{
+          bottom: ground,
+          width: radius * 2,
+          height: radius * 2,
+          display: 'none'
+        }}
         aria-hidden='true'
         className='ballRef'
-        style={{ bottom: ground, width: radius * 2, height: radius * 2, display: 'none' }}
       >
         {ballGeometry(radius * 2).map((pixel) => (
           <span key={`${pixel.left}:${pixel.top}`} style={{ position: 'absolute', ...pixel }} />

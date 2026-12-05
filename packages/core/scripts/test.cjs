@@ -142,7 +142,7 @@ for (let i = 0; i < 1000; i++) {
   assert.notEqual(next.state, 'chaseFriend');
 }
 
-assert.equal(backgrounds.length, 17);
+assert.equal(backgrounds.length, 18);
 let count = 0;
 let layouts = 0;
 for (const bg of backgrounds.filter((bg) => bg.id !== 'none'))
@@ -212,7 +212,7 @@ for (const bg of backgrounds.filter((bg) => bg.id !== 'none'))
       }
       count++;
     }
-assert.equal(count, 96);
+assert.equal(count, 102);
 assert.equal(sceneHeight(136, 300), 100);
 assert.equal(sceneHeight(104, 600), 104);
 assert.equal(sceneHeight(80, 120), 56);

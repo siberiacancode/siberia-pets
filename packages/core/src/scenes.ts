@@ -16,6 +16,8 @@ export interface FloorLayer extends SceneImage {
 }
 
 export interface SceneLayers {
+  /** Animated asset used instead of the static background when motion is allowed. */
+  animatedBackground?: string;
   /** Path inside packages/assets, or its URL once resolved. */
   background: string;
   width: number;
@@ -326,6 +328,42 @@ export const sceneDefinitions: readonly {
     }
   },
   {
+    id: 'new-year-town',
+    name: 'New Year Town',
+    dark: {
+      background: 'scenes/new-year-town/dark.webp',
+      animatedBackground: 'scenes/new-year-town/dark-animated.webp',
+      width: 816,
+      height: 272,
+      groundY: 253,
+      mirror: false,
+      landmark: { uri: 'scenes/new-year-town/dark-landmark.webp', width: 816, height: 272 },
+      floor: {
+        uri: 'scenes/new-year-town/dark-floor.webp',
+        width: 816,
+        height: 272,
+        groundY: 253,
+        mirror: false
+      }
+    },
+    light: {
+      background: 'scenes/new-year-town/light.webp',
+      animatedBackground: 'scenes/new-year-town/light-animated.webp',
+      width: 816,
+      height: 272,
+      groundY: 253,
+      mirror: false,
+      landmark: { uri: 'scenes/new-year-town/light-landmark.webp', width: 816, height: 272 },
+      floor: {
+        uri: 'scenes/new-year-town/light-floor.webp',
+        width: 816,
+        height: 272,
+        groundY: 253,
+        mirror: false
+      }
+    }
+  },
+  {
     id: 'new-york-city',
     name: 'New York City',
     dark: {
@@ -508,6 +546,7 @@ export const scenePaths: readonly string[] = sceneDefinitions.flatMap((scene) =>
     layers
       ? [
           layers.background,
+          ...(layers.animatedBackground ? [layers.animatedBackground] : []),
           ...(layers.landmark ? [layers.landmark.uri] : []),
           ...(layers.floor ? [layers.floor.uri] : [])
         ]
@@ -521,6 +560,9 @@ export function createScenes(resolve: (path: string) => string): readonly Scene[
     value && {
       ...value,
       background: resolve(value.background),
+      ...(value.animatedBackground
+        ? { animatedBackground: resolve(value.animatedBackground) }
+        : {}),
       ...(value.landmark
         ? { landmark: { ...value.landmark, uri: resolve(value.landmark.uri) } }
         : {}),

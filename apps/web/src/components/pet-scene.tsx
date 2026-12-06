@@ -4,11 +4,13 @@ import type { Frame, SceneLayers } from '@siberia-pets/core';
 
 import {
   bodyPose,
+  crispSize,
   facing,
   footOffset,
   initialFrame,
   MOVEMENT_SPEEDS,
   PET_SIZES,
+  SCENE_HEIGHTS,
   sceneLayout,
   sprite,
   step
@@ -79,11 +81,13 @@ const Scenery = ({
 
 export const PetScene = ({ config }: { config: WidgetConfig }) => {
   const rootRef = useRef<HTMLDivElement>(null);
-  const [{ width, height }, setViewport] = useState({ width: 960, height: 240 });
+  const [{ width, height, ratio }, setViewport] = useState({ width: 960, height: 240, ratio: 1 });
+  // Match VS Code: scale pets with the scene, capped at twice their normal size.
+  const scale = Math.min(height / SCENE_HEIGHTS.normal, 2);
   const layers = scenes.find((scene) => scene.id === config.scene)?.[config.theme];
   const ground = layers ? sceneLayout(layers.floor ?? layers, width, height).ground : 0;
   const ownFloor = Boolean(layers && !layers.floor);
-  const sink = ownFloor ? Math.max(2, Math.round((3 * height) / 104)) : 0;
+  const sink = ownFloor ? Math.max(2, Math.round(3 * scale)) : 0;
   useEffect(() => {
     const element = rootRef.current;
     if (!element) return;
@@ -91,7 +95,10 @@ export const PetScene = ({ config }: { config: WidgetConfig }) => {
       setViewport((current) => {
         const width = element.clientWidth;
         const height = element.clientHeight;
-        return current.width === width && current.height === height ? current : { width, height };
+        const ratio = window.devicePixelRatio || 1;
+        return current.width === width && current.height === height && current.ratio === ratio
+          ? current
+          : { width, height, ratio };
       });
     const observer = new ResizeObserver(measure);
     measure();
@@ -105,7 +112,7 @@ export const PetScene = ({ config }: { config: WidgetConfig }) => {
     const frames = new Map<string, Frame>();
     const nodes = config.pets.map((pet) => {
       const species = byId.get(pet.species)!;
-      const size = PET_SIZES[pet.size];
+      const size = crispSize(PET_SIZES[pet.size] * scale, ratio);
       frames.set(pet.id, initialFrame(pet, species, width, size));
       return {
         pet,
@@ -141,7 +148,7 @@ export const PetScene = ({ config }: { config: WidgetConfig }) => {
           const pose = bodyPose(
             entry.species.behavior.states[frame.state]?.bodyMotion ?? 'none',
             entry.time,
-            entry.size,
+            entry.size * (entry.species.renderScale ?? 1),
             false
           );
           entry.node.style.transform = `translate(${frame.x}px, ${-frame.y}px)`;
@@ -155,14 +162,14 @@ export const PetScene = ({ config }: { config: WidgetConfig }) => {
     };
     request = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(request);
-  }, [config, width, height, ground]);
+  }, [config, width, height, ground, scale, ratio]);
 
   return (
     <div ref={rootRef} aria-label='Сцена с питомцами' className='pet-scene' style={{ height: 240 }}>
       {layers && <Scenery height={height} layers={layers} width={width} />}
       {config.pets.map((pet) => {
         const species = byId.get(pet.species)!;
-        const size = PET_SIZES[pet.size];
+        const size = crispSize(PET_SIZES[pet.size] * scale, ratio);
         return (
           <div
             key={pet.id}

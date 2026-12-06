@@ -1,0 +1,48 @@
+import LZString from 'lz-string';
+import { z } from 'zod';
+
+import { byId, catalog, scenes } from './assets';
+
+export const MAX_PETS = 20;
+export const MAX_HASH = 4096;
+export const configSchema = z.object({
+  version: z.literal(1),
+  pets: z
+    .array(
+      z.object({
+        id: z
+          .string()
+          .min(1)
+          .max(64)
+          .regex(/^[\w-]+$/),
+        species: z.string().refine((id) => byId.has(id), 'Неизвестный питомец'),
+        size: z.enum(['nano', 'small', 'medium', 'large'])
+      })
+    )
+    .max(MAX_PETS)
+    .refine((pets) => new Set(pets.map((pet) => pet.id)).size === pets.length, 'Повторяющиеся ID'),
+  scene: z.string().refine((id) => scenes.some((scene) => scene.id === id), 'Неизвестная сцена'),
+  theme: z.enum(['light', 'dark']),
+  speed: z.enum(['slow', 'normal', 'fast'])
+});
+export type WidgetConfig = z.infer<typeof configSchema>;
+export const defaultConfig: WidgetConfig = {
+  version: 1,
+  pets: [{ id: 'first', species: catalog[0].id, size: 'large' }],
+  scene: 'none',
+  theme: 'dark',
+  speed: 'normal'
+};
+export function encodeConfig(config: WidgetConfig) {
+  const hash = LZString.compressToEncodedURIComponent(JSON.stringify(configSchema.parse(config)));
+  if (hash.length > MAX_HASH) throw new Error('Ссылка слишком длинная');
+  return hash;
+}
+export function decodeConfig(hash: string): WidgetConfig {
+  const value = hash.replace(/^#/, '');
+  if (!value || value.length > MAX_HASH || !/^[\w+$-]+$/.test(value))
+    throw new Error('Некорректная ссылка');
+  const json = LZString.decompressFromEncodedURIComponent(value);
+  if (!json || json.length > 20000) throw new Error('Некорректная конфигурация');
+  return configSchema.parse(JSON.parse(json));
+}

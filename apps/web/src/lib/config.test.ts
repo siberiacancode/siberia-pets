@@ -59,7 +59,11 @@ it('Should accept old links and discard the legacy scene height', () => {
 it('Should migrate per-pet sizes to a shared size for old links', () => {
   const legacy = { ...defaultConfig, size: undefined };
   const config = { ...legacy, pets: [{ ...defaultConfig.pets[0], size: 'small' }] };
-  assert.deepEqual(decodeConfig(raw(config)), { ...defaultConfig, size: 'small' });
+  assert.deepEqual(decodeConfig(raw(config)), {
+    ...defaultConfig,
+    pets: [{ ...defaultConfig.pets[0] }],
+    size: 'small'
+  });
 });
 it('Should reject an unsupported shared size', () => {
   assert.throws(() => decodeConfig(raw({ ...defaultConfig, size: 'giant' })));

@@ -58,7 +58,7 @@ export function createCatalog(resolve: (path: string) => string) {
       id: `${pack}:${name}:${variant}`,
       name: name.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()),
       pack,
-      renderScale: pack === 'animals' && name === 'dog' ? 0.84 : 1,
+      renderScale: pack === 'pokemon' ? 0.9 : name === 'dog' ? 0.84 : 1,
       variant,
       generation,
       ...(dexId == null ? {} : { dexId }),
@@ -95,7 +95,8 @@ export function createCatalog(resolve: (path: string) => string) {
 
 /** Empty canvas below the feet, scaled to the displayed GIF height. */
 export function footOffset(species: Species, size: number): number {
-  return species.geometry
-    ? (size * (species.geometry.height - species.geometry.footY)) / species.geometry.height
-    : 0;
+  if (species.geometry)
+    return (size * (species.geometry.height - species.geometry.footY)) / species.geometry.height;
+  // Pokémon GIFs leave a small transparent margin below the feet.
+  return species.pack === 'pokemon' ? (size * (species.renderScale ?? 1) * 2) / 32 : 0;
 }

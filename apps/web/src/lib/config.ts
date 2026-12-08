@@ -1,7 +1,7 @@
 import LZString from 'lz-string';
 import { z } from 'zod';
 
-import { byId, catalog, scenes } from './assets';
+import { byId, scenes } from './assets';
 
 export const MAX_PETS = 20;
 export const MAX_HASH = 4096;
@@ -28,8 +28,11 @@ export const configSchema = z.object({
 export type WidgetConfig = z.infer<typeof configSchema>;
 export const defaultConfig: WidgetConfig = {
   version: 1,
-  pets: [{ id: 'first', species: catalog[0].id }],
-  scene: 'none',
+  pets: [
+    { id: 'charizard', species: 'pokemon:charizard:default' },
+    { id: 'makima', species: 'anime:makima:default' }
+  ],
+  scene: 'ancient-ruins',
   theme: 'dark',
   speed: 'normal',
   size: 'large'

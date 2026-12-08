@@ -349,6 +349,9 @@ console.log('Unified catalog and elapsed-time behavior checks passed.');
 // Should align transparent GIF canvases by their feet and ignore unavailable weighted animations.
 assert.equal(core.footOffset(naruto, 64), 4);
 assert.equal(core.footOffset(animal, 64), 0);
+const catalogPokemon = catalog.find((species) => species.pack === 'pokemon');
+assert.equal(catalogPokemon.renderScale, 0.9);
+assert.equal(core.footOffset(catalogPokemon, 64), 3.6);
 const limited = {
   ...naruto,
   behavior: core.createWeightedBehavior(

@@ -209,7 +209,6 @@ button:disabled {
   color: #b79ca9;
   font-size: 14px;
 }
-select,
 .search-input {
   min-width: 0;
   padding: 9px 12px;
@@ -219,12 +218,7 @@ select,
   color: #f0e2e8;
   font-size: 12px;
 }
-.setting-row select {
-  width: 148px;
-  flex-shrink: 0;
-  height: 36px;
-  padding: 7px 10px;
-}
+
 .status {
   margin: 0 0 14px;
   color: #d6b3a2;
@@ -239,8 +233,7 @@ select,
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px 24px;
-  margin-top: auto;
-  padding-top: 28px;
+  margin-top: 16px;
 }
 .tool-footer .platform-links {
   justify-content: flex-end;
@@ -703,8 +696,101 @@ h2 {
   .settings {
     padding: 0 16px 20px;
   }
-  .setting-row select {
-    padding: 7px;
-    font-size: 11px;
+}
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.catalog-filters {
+  gap: 20px;
+}
+.roster-row > img {
+  width: 40px;
+  height: 40px;
+}
+.catalog-card > img {
+  width: 56px;
+  height: 56px;
+}
+@media (max-width: 600px) {
+  .tool-header {
+    flex-wrap: wrap;
   }
+  .header-tools {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+.app-select-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 36px;
+  min-width: 148px;
+  padding: 0 11px;
+  border: 1px solid #62402f;
+  border-radius: 7px;
+  background: #24191c;
+  color: #f6eff2;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.app-select-trigger:hover,
+.app-select-trigger[data-state='open'] {
+  border-color: #ff9a4d;
+  background: #302129;
+}
+.app-select-trigger:focus-visible {
+  outline: 2px solid #ff9a4d;
+  outline-offset: 2px;
+}
+.app-select-chevron {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: #b79ca9;
+}
+.app-select-content {
+  z-index: 100;
+  min-width: var(--radix-select-trigger-width);
+  overflow: hidden;
+  border: 1px solid #624653;
+  border-radius: 8px;
+  background: #24191c;
+  color: #f6eff2;
+  box-shadow: 0 12px 32px #0008;
+}
+.app-select-viewport {
+  padding: 4px;
+}
+.app-select-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+  padding: 7px 10px;
+  border-radius: 5px;
+  font-size: 12px;
+  outline: none;
+  cursor: pointer;
+}
+.app-select-item[data-highlighted] {
+  background: #493039;
+  color: #fff;
+}
+.app-select-item[data-state='checked'] {
+  color: #ffbc88;
+}
+.language-select {
+  min-width: 88px;
+  width: auto;
+}
+.setting-row .app-select-trigger {
+  width: 148px;
+  flex-shrink: 0;
 }

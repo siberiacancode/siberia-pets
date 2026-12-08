@@ -1,0 +1,14 @@
+{
+  "name": "Siberia Pets",
+  "short_name": "Siberia Pets",
+  "description": "Конструктор браузерного виджета с пиксельными питомцами.",
+  "start_url": "/pets/",
+  "scope": "/pets/",
+  "display": "standalone",
+  "background_color": "#110c10",
+  "theme_color": "#110c10",
+  "icons": [
+    { "src": "/pets/assets/branding/icon-256.png", "sizes": "256x256", "type": "image/png" },
+    { "src": "/pets/assets/branding/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

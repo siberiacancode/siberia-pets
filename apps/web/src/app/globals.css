@@ -731,8 +731,8 @@ h2 {
   height: 36px;
   min-width: 148px;
   padding: 0 11px;
-  border: 1px solid #62402f;
-  border-radius: 7px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
   background: #24191c;
   color: #f6eff2;
   font-size: 12px;
@@ -741,7 +741,6 @@ h2 {
 }
 .app-select-trigger:hover,
 .app-select-trigger[data-state='open'] {
-  border-color: #ff9a4d;
   background: #302129;
 }
 .app-select-trigger:focus-visible {

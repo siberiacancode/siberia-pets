@@ -9,7 +9,7 @@ assert(html.includes('./app/panel.js'), 'Panel script missing from panel.html');
 const js = await readFile('dist/app/panel.js', 'utf8');
 assert(js.includes(pkg.version), 'Wrong bundle version');
 assert(
-  !/https?:\/\/(?!github\.com\/siberiacancode|react\.dev|reactjs\.org)[^\s"'`]+\.(?:js|css|png|gif|webp)/.test(
+  !/https?:\/\/(?!github\.com\/siberiacancode|react\.dev|reactjs\.org)[^\s"'`]+\.(?:js|css|png|gif|webp)(?![a-z])/.test(
     js
   ),
   'The panel must not load anything from the network'

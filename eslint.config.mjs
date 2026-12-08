@@ -4,7 +4,12 @@ export default eslint(
   {
     typescript: 'engine',
     react: true,
-    ignores: ['**/dist/**', 'packages/core/src/species-data.ts', 'packages/core/src/scenes.ts']
+    ignores: [
+      '**/dist/**',
+      '**/out/**',
+      'packages/core/src/species-data.ts',
+      'packages/core/src/scenes.ts'
+    ]
   },
   {
     files: ['**/*.{js,mjs,cjs,ts,tsx}'],

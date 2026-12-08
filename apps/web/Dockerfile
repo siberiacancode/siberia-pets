@@ -19,6 +19,8 @@ COPY packages/assets packages/assets
 COPY tsconfig.base.json ./
 
 ENV NEXT_TELEMETRY_DISABLED=1
+ARG SITE_URL=https://siberiacancode.dev
+ENV SITE_URL=$SITE_URL
 
 RUN pnpm --filter @siberia-pets/web build
 RUN test -s /app/apps/web/out/index.html && test -s /app/apps/web/out/widget/index.html

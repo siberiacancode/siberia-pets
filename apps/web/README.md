@@ -7,6 +7,9 @@ Pixel pets for your stream: build a scene in your browser and add it to OBS as a
 
 Choose pets from the shared Siberia Pets catalog, pick a scene, and copy a link to your widget.
 
+The Open Graph preview uses `SITE_URL` at build time (default: `https://siberiacancode.dev`).
+Set it to the public site origin when building for another domain; runtime environment variables do not change the exported HTML.
+
 ![Siberia Pets](../../packages/assets/branding/banner.png)
 
 ## Getting Started

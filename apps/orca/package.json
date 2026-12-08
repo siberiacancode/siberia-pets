@@ -11,15 +11,15 @@
   },
   "dependencies": {
     "@siberia-pets/core": "workspace:*",
-    "lucide-react": "^1.87.0",
-    "react": "19.1.0",
-    "react-dom": "19.1.0"
+    "lucide-react": "^1.89.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@siberia-pets/assets": "workspace:*",
-    "@types/react": "~19.2.18",
-    "@types/react-dom": "~19.2.7",
-    "typescript": "^5.9.3",
-    "vite": "^7.3.8"
+    "@types/react": "~19.3.3",
+    "@types/react-dom": "~19.3.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.2"
   }
 }

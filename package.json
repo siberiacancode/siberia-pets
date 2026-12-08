@@ -22,9 +22,11 @@
     "format:check": "oxfmt --config oxfmt.config.ts --check ."
   },
   "devDependencies": {
-    "@siberiacancode/eslint": "^2.19.1",
-    "@siberiacancode/lefthook": "^1.0.2",
-    "@siberiacancode/oxfmt": "^1.0.0",
-    "typescript": "^5.9.3"
+    "@siberiacancode/eslint": "^2.20.0",
+    "@siberiacancode/lefthook": "^1.2.0",
+    "@siberiacancode/oxfmt": "^1.1.0",
+    "eslint": "^10.16.0",
+    "oxfmt": "^0.81.0",
+    "typescript": "^6.0.3"
   }
 }

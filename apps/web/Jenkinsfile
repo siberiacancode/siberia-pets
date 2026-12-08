@@ -41,6 +41,7 @@ pipeline {
 
                     docker build \
                         -f apps/web/Dockerfile \
+                        --build-arg SITE_URL="${SITE_URL:-https://siberiacancode.dev}" \
                         -t "ghcr.io/$IMAGE_NAME:$IMAGE_VERSION" \
                         .
 

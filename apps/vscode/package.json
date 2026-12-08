@@ -256,19 +256,19 @@
   },
   "dependencies": {
     "@siberia-pets/core": "workspace:*",
-    "react": "19.1.0",
-    "react-dom": "19.1.0"
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@siberia-pets/assets": "workspace:*",
-    "@types/node": "^22.20.7",
-    "@types/react": "~19.2.18",
-    "@types/react-dom": "~19.2.7",
-    "@types/vscode": "^1.90.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "~19.3.3",
+    "@types/react-dom": "~19.3.0",
+    "@types/vscode": "~1.90.0",
     "@vscode/codicons": "0.0.46-24",
     "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.2",
-    "typescript": "^5.9.3"
+    "typescript": "^6.0.3"
   },
   "galleryBanner": {
     "color": "#120b10",

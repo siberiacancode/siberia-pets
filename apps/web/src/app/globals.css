@@ -50,15 +50,20 @@ button:disabled {
   outline-offset: 3px;
 }
 .builder {
+  display: flex;
+  flex-direction: column;
   min-height: 100dvh;
   padding: 40px max(24px, env(safe-area-inset-left)) max(32px, env(safe-area-inset-bottom));
   background: radial-gradient(ellipse at 50% 0%, #382119 0, transparent 55%), #110c10;
   color-scheme: dark;
 }
 .builder-shell {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   width: 100%;
   max-width: 1040px;
-  margin: auto;
+  margin: 0 auto;
 }
 .tool-header {
   display: flex;
@@ -70,19 +75,19 @@ button:disabled {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
 }
 .brand:hover {
   text-decoration: none;
 }
 .brand-logo {
-  width: 64px;
-  height: 64px;
+  width: 40px;
+  height: 40px;
   image-rendering: pixelated;
 }
 .brand h1 {
   margin: 0;
-  font-size: 23px;
+  font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.03em;
 }
@@ -95,15 +100,24 @@ button:disabled {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 22px;
+  gap: 8px;
   color: #b79ca9;
   font-size: 12px;
 }
 .platform-links a {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  justify-content: center;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 32px;
+}
+.platform-links svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
 }
 .platform-links a:hover {
   color: #ff9a4d;
@@ -176,21 +190,24 @@ button:disabled {
   border: 1px solid #49313d;
   border-radius: 14px;
 }
+.pet-dialog.settings-dialog {
+  width: min(400px, calc(100vw - 32px));
+}
 .settings {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
-  margin-top: 20px;
+  padding: 0 24px 24px;
 }
 .setting-row {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
   min-width: 0;
   gap: 7px;
 }
 .setting-row label {
   color: #b79ca9;
-  font-size: 11px;
+  font-size: 14px;
 }
 select,
 .search-input {
@@ -203,7 +220,8 @@ select,
   font-size: 12px;
 }
 .setting-row select {
-  width: 100%;
+  width: 148px;
+  flex-shrink: 0;
   height: 36px;
   padding: 7px 10px;
 }
@@ -221,7 +239,8 @@ select,
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px 24px;
-  margin-top: 28px;
+  margin-top: auto;
+  padding-top: 28px;
 }
 .tool-footer .platform-links {
   justify-content: flex-end;
@@ -258,6 +277,20 @@ select,
   gap: 16px;
   padding: 20px 24px 16px;
 }
+.dialog-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.clear-pets {
+  width: 32px;
+  padding: 0;
+  color: #b79ca9;
+}
+.clear-pets:hover,
+.clear-pets:focus-visible {
+  color: #ff9a4d;
+}
 h2 {
   margin: 0;
   font-size: 16px;
@@ -276,15 +309,15 @@ h2 {
   justify-content: center;
   width: 32px;
   height: 32px;
+  padding: 0;
   border: 0;
   border-radius: 6px;
   background: transparent;
   color: #b79ca9;
-  font-size: 24px;
 }
 .close-dialog:hover {
   background: #493039;
-  color: #f6eff2;
+  color: #ff9a4d;
 }
 .dialog-roster {
   padding: 0 24px 20px;
@@ -497,11 +530,11 @@ h2 {
     margin-bottom: 36px;
   }
   .brand-logo {
-    width: 52px;
-    height: 52px;
+    width: 36px;
+    height: 36px;
   }
   .brand h1 {
-    font-size: 21px;
+    font-size: 18px;
   }
   .header-links {
     flex-shrink: 0;
@@ -536,9 +569,6 @@ h2 {
 
 .scene-picker {
   padding: 0 24px 20px;
-}
-.scene-search {
-  margin-bottom: 16px;
 }
 .scene-grid {
   display: grid;
@@ -606,12 +636,17 @@ h2 {
   display: flex;
   flex: none;
   align-items: center;
-  gap: 8px;
+  gap: 0;
 }
 .catalog-actions [data-slot='button'] {
-  width: 88px;
-  min-height: 32px;
-  font-size: 12px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: #b79ca9;
+}
+.catalog-actions [data-slot='button']:hover,
+.catalog-actions [data-slot='button']:focus-visible {
+  color: #ff9a4d;
 }
 @media (max-width: 640px) {
   .tool-toolbar {
@@ -664,7 +699,7 @@ h2 {
 
 @media (max-width: 480px) {
   .settings {
-    gap: 10px;
+    padding: 0 16px 20px;
   }
   .setting-row select {
     padding: 7px;

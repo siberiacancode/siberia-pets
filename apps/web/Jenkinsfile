@@ -1,40 +1,85 @@
 pipeline {
-  agent any
+    agent any
 
-  options {
-    disableConcurrentBuilds()
-  }
-
-  environment {
-    IMAGE_NAME = 'siberia-pets-web'
-    CONTAINER_NAME = 'siberia-pets-web'
-    HOST_PORT = '3000'
-  }
-
-  stages {
-    stage('Checkout') {
-      steps {
-        checkout scm
-      }
+    options {
+        disableConcurrentBuilds(abortPrevious: true)
+        timeout(time: 20, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '10'))
     }
 
-    stage('Build image') {
-      steps {
-        sh 'docker build -f apps/web/Dockerfile -t "$IMAGE_NAME:$BUILD_NUMBER" .'
-      }
+    environment {
+        GITHUB_TOKEN    = credentials('github-container')
+        COOLIFY_WEBHOOK = credentials('coolify-webhook')
+        COOLIFY_TOKEN   = credentials('coolify-api-token')
+
+        IMAGE_NAME      = 'siberiacancode/siberia-pets'
+        IMAGE_VERSION   = 'latest'
     }
 
-    stage('Deploy') {
-      when {
-        expression { env.BRANCH_NAME == 'main' || env.GIT_BRANCH == 'main' || env.GIT_BRANCH == 'origin/main' }
-      }
-      steps {
-        sh '''
-          docker rm -f "$CONTAINER_NAME" 2>/dev/null || true
-          docker run -d --name "$CONTAINER_NAME" --restart unless-stopped \
-            -p "$HOST_PORT:80" "$IMAGE_NAME:$BUILD_NUMBER"
-        '''
-      }
+    stages {
+        stage('build & push') {
+            when {
+                allOf {
+                    anyOf {
+                        branch 'main'
+                        expression { env.GIT_BRANCH == 'origin/main' }
+                    }
+
+                    anyOf {
+                        changeset 'apps/web/**'
+                        expression { env.BUILD_NUMBER == '1' }
+                    }
+                }
+            }
+
+            steps {
+                sh '''
+                    echo "$GITHUB_TOKEN_PSW" |
+                        docker login ghcr.io \
+                            -u "$GITHUB_TOKEN_USR" \
+                            --password-stdin
+
+                    docker build \
+                        -f apps/web/Dockerfile \
+                        -t "ghcr.io/$IMAGE_NAME:$IMAGE_VERSION" \
+                        .
+
+                    docker push "ghcr.io/$IMAGE_NAME:$IMAGE_VERSION"
+                '''
+            }
+        }
+
+        stage('deploy via Coolify') {
+            when {
+                allOf {
+                    anyOf {
+                        branch 'main'
+                        expression { env.GIT_BRANCH == 'origin/main' }
+                    }
+
+                    anyOf {
+                        changeset 'apps/web/**'
+                        expression { env.BUILD_NUMBER == '1' }
+                    }
+                }
+            }
+
+            steps {
+                sh '''
+                    curl --fail --show-error --silent --request POST "$COOLIFY_WEBHOOK" \
+                         --header "Authorization: Bearer $COOLIFY_TOKEN"
+                '''
+            }
+        }
     }
-  }
+
+    post {
+        always {
+            sh 'docker logout ghcr.io || true'
+        }
+
+        cleanup {
+            sh 'docker image prune -f || true'
+        }
+    }
 }

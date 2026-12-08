@@ -5,7 +5,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Siberia Pets — конструктор виджета',
-  icons: { icon: '/assets/branding/icon-64.png', apple: '/assets/branding/icon-256.png' },
+  icons: { icon: '/pets/assets/branding/icon-64.png', apple: '/pets/assets/branding/icon-256.png' },
   description: 'Конструктор браузерного виджета с пиксельными питомцами.'
 };
 const RootLayout = ({ children }: { children: ReactNode }) => (

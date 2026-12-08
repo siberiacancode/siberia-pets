@@ -25,7 +25,7 @@ RUN pnpm --filter @siberia-pets/web build
 FROM nginx:1.27-alpine AS runner
 LABEL org.opencontainers.image.source https://github.com/siberiacancode/siberia-pets
 
-COPY --from=builder /app/apps/web/out/ /usr/share/nginx/html/
+COPY --from=builder /app/apps/web/out/ /usr/share/nginx/html/pets/
 
 EXPOSE 80
 

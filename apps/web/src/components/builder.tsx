@@ -117,7 +117,7 @@ const BuilderContent = ({
   };
 
   const hash = encodeConfig(config);
-  const widgetUrl = origin ? `${origin}/widget/#${hash}` : '';
+  const widgetUrl = origin ? `${origin}/pets/widget/#${hash}` : '';
   const query = search.trim().toLowerCase().replace(/^#/, '');
   const filtered = catalog
     .filter(
@@ -153,12 +153,12 @@ const BuilderContent = ({
     <main ref={builderRef} className='builder'>
       <div className='builder-shell'>
         <header className='tool-header'>
-          <a className='brand' href='/'>
+          <a className='brand' href='/pets/'>
             <img
               alt=''
               className='brand-logo'
               height={64}
-              src='/branding/head-sparkles.png'
+              src='/pets/branding/head-sparkles.png'
               width={64}
             />
             <div>

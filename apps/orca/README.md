@@ -46,4 +46,5 @@ Animal sprites come from [VS Code Pets](https://github.com/tonybaloney/vscode-pe
 
 - [Paseo Pets](../../apps/paseo/README.md)
 - [Pixel Pets for VS Code](../../apps/vscode/README.md)
+- [Siberia Pets Web](../web/README.md)
 - [All of Siberia Pets](../../README.md)

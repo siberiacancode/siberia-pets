@@ -21,11 +21,14 @@ COPY tsconfig.base.json ./
 ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN pnpm --filter @siberia-pets/web build
+RUN test -s /app/apps/web/out/index.html && test -s /app/apps/web/out/widget/index.html
 
 FROM nginx:1.27-alpine AS runner
 LABEL org.opencontainers.image.source https://github.com/siberiacancode/siberia-pets
 
-COPY --from=builder /app/apps/web/out/ /usr/share/nginx/html/pets/
+RUN rm -rf /usr/share/nginx/html/*
+
+COPY --from=builder /app/apps/web/out/ /usr/share/nginx/html/
 
 EXPOSE 80
 

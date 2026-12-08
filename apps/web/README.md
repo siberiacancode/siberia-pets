@@ -1,34 +1,34 @@
-# Siberia Pets Web
+<div align="center">
+  <img alt="Siberia Pets logo" src="../../packages/assets/branding/icon.png" height="128">
+  <h1>Siberia Pets Web</h1>
+</div>
 
-Статический конструктор виджета для OBS на Next.js и shadcn/ui. Использует общий движок `@siberia-pets/core` и каталог `packages/assets`.
+Pixel pets for your stream: build a scene in your browser and add it to OBS as a Browser Source 🐾
 
-```sh
-pnpm install
-pnpm --filter @siberia-pets/web dev
-```
+Choose pets from the shared Siberia Pets catalog, pick a scene, and copy a link to your widget.
 
-Конструктор: `http://localhost:3000/pets/`. Добавьте питомцев, настройте сцену и скопируйте ссылку. В OBS создайте Browser Source, вставьте URL, задайте ширину трансляции и высоту из конструктора. Прозрачный фон включён по умолчанию. При изменении настроек замените URL в OBS.
+![Siberia Pets](../../packages/assets/branding/banner.png)
 
-## Сборка
+## Getting Started
 
-```sh
-pnpm --filter @siberia-pets/web test
-pnpm --filter @siberia-pets/web typecheck
-pnpm --filter @siberia-pets/web build
-```
+Open the builder at `/pets/`, add pets, choose a background, and copy the widget link. In OBS, create a **Browser Source** and paste the link. Set its width and height to fit your stream layout. Copy a new link into OBS whenever you change the widget settings.
 
-Публикуется содержимое `apps/web/out` на статическом хостинге по пути `/pets/`. `/pets/widget/` должен обслуживаться из `widget/index.html`. Сервер Next.js не требуется. Ассеты автоматически копируются в `public/assets` перед запуском и сборкой; сгенерированные каталоги исключены из Git. Используется webpack, чтобы сборка не зависела от локальных IPC-портов Turbopack.
+## Features
 
-## Раскатка через Jenkins
+- Anime characters, animals, and Pokémon in a searchable catalog; up to 20 pets per widget
+- 13 pixel-art scenes in light and dark variants, plus a transparent background
+- Four pet sizes and three movement speeds
+- Live scene preview and a shareable widget link for OBS or a browser
+- Interface available in English, Russian, and Chinese
 
-`apps/web/Dockerfile` собирает веб и отдаёт его через nginx по пути `/pets/` на порту 80. Сборка из корня репозитория: `docker build -f apps/web/Dockerfile -t siberia-pets-web .`. Корневой контекст нужен для общих пакетов из `packages`.
+## Credits
 
-`apps/web/Jenkinsfile` собирает образ при каждом запуске. Для ветки `main` он заменяет контейнер `siberia-pets-web` на Docker-хосте Jenkins-агента и открывает порт 3000. Создайте Jenkins job типа Pipeline from SCM для этого репозитория, укажите Script Path `apps/web/Jenkinsfile` и запускайте её на агенте с доступом к Docker. Настройте reverse proxy на этот хост и порт; при необходимости измените `HOST_PORT` в pipeline.
+Pokémon sprites are © The Pokémon Company, Nintendo and Game Freak. Anime characters belong to their creators and publishers. Siberia Pets is a fan project and is not affiliated with or endorsed by them.
 
-## Конфигурация
+Animal sprites come from [VS Code Pets](https://github.com/tonybaloney/vscode-pets) (MIT), and Finley is © Microsoft (MIT). Their licenses are in [`packages/assets/licenses`](../../packages/assets/licenses). The code is [MIT](../../LICENSE) licensed.
 
-`/pets/widget/#<lz-string>` содержит сжатый JSON `WidgetConfigV1`: список питомцев со стабильными ID и размерами, сцена, тема, скорость и высота. Для редактирования используется `/pets/#<lz-string>`. Fragment не отправляется HTTP-серверу и не шифруется. Локальный черновик хранится отдельно от OBS. Уже скопированная ссылка сохраняет старую конфигурацию.
+## Other apps
 
-Повреждённая или неподдерживаемая конфигурация оставляет виджет прозрачным и выводит диагностическое сообщение в консоль. Новая версия формата должна сохранять декодирование старых ссылок либо явно отклонять неподдерживаемую версию. Удалять или переименовывать ID каталога без миграции нельзя.
-
-После публикации нужна ручная проверка в OBS: прозрачность, анимация выбранных персонажей, размеры, перезапуск Browser Source и длительная работа. В первой версии нет событий чата, донатов и удалённой синхронизации.
+- [Paseo Pets](../paseo/README.md)
+- [Pixel Pets for VS Code](../vscode/README.md)
+- [Pets for Orca](../orca/README.md)

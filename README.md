@@ -31,6 +31,7 @@ The code is [MIT](LICENSE) licensed.
 - [`apps/paseo`](apps/paseo/README.md)
 - [`apps/vscode`](apps/vscode/README.md)
 - [`apps/orca`](apps/orca/README.md)
+- [`apps/web`](apps/web/README.md)
 
 <br>
 

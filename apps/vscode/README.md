@@ -42,4 +42,5 @@ Animal sprites come from [VS Code Pets](https://github.com/tonybaloney/vscode-pe
 
 - [Paseo Pets](https://github.com/siberiacancode/siberia-pets/blob/main/apps/paseo/README.md)
 - [Pets for Orca](https://github.com/siberiacancode/siberia-pets/blob/main/apps/orca/README.md)
+- [Siberia Pets Web](https://github.com/siberiacancode/siberia-pets/blob/main/apps/web/README.md)
 - [All of Siberia Pets](https://github.com/siberiacancode/siberia-pets/blob/main/README.md)

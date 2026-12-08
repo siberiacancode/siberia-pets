@@ -10,8 +10,10 @@ import {
   initialFrame,
   MOVEMENT_SPEEDS,
   PET_SIZES,
+  petShadowGeometry,
   SCENE_HEIGHTS,
   sceneLayout,
+  sceneShadowColor,
   sprite,
   step
 } from '@siberia-pets/core';
@@ -73,6 +75,8 @@ const Scenery = ({
       image={{ ...layers, uri: layers.animatedBackground ?? layers.background }}
       width={width}
     />
+    {layers.midground && <Layer height={height} image={layers.midground} width={width} />}
+    {layers.floor?.behindPets && <Layer height={height} image={layers.floor} width={width} />}
     {layers.landmark && (
       <Layer height={height} image={layers.landmark} repeat={false} width={width} />
     )}
@@ -118,6 +122,7 @@ export const PetScene = ({ config }: { config: WidgetConfig }) => {
         pet,
         species,
         size,
+        shadow: element.querySelector<HTMLElement>(`[data-shadow="${pet.id}"]`),
         node: element.querySelector<HTMLElement>(`[data-pet="${pet.id}"]`),
         time: 0,
         state: ''
@@ -151,6 +156,13 @@ export const PetScene = ({ config }: { config: WidgetConfig }) => {
             entry.size * (entry.species.renderScale ?? 1),
             false
           );
+          if (entry.shadow) {
+            const shadow = petShadowGeometry(entry.species, entry.size, frame.y);
+            entry.shadow.style.transform = `translateX(${frame.x}px)`;
+            entry.shadow.style.width = `${shadow.width}px`;
+            entry.shadow.style.left = `${shadow.left}px`;
+            entry.shadow.style.opacity = String(shadow.opacity);
+          }
           entry.node.style.transform = `translate(${frame.x}px, ${-frame.y}px)`;
           const image = entry.node.querySelector('img')!;
           const uri = sprite(frame, entry.species);
@@ -167,6 +179,40 @@ export const PetScene = ({ config }: { config: WidgetConfig }) => {
   return (
     <div ref={rootRef} aria-label='Сцена с питомцами' className='pet-scene' style={{ height: 240 }}>
       {layers && <Scenery height={height} layers={layers} width={width} />}
+      {config.pets.map((pet) => {
+        const species = byId.get(pet.species)!;
+        const size = crispSize(PET_SIZES[config.size] * scale, ratio);
+        const shadow = petShadowGeometry(species, size);
+        return (
+          <div
+            key={pet.id}
+            style={{
+              left: shadow.left,
+              bottom: ground - shadow.pixel * 2,
+              width: shadow.width,
+              height: shadow.height,
+              opacity: shadow.opacity
+            }}
+            aria-hidden='true'
+            className='scene-shadow'
+            data-shadow={pet.id}
+          >
+            {[0, 1, 2].map((row) => (
+              <span
+                key={row}
+                style={{
+                  position: 'absolute',
+                  top: row * shadow.pixel,
+                  height: shadow.pixel,
+                  left: row === 1 ? 0 : shadow.inset,
+                  right: row === 1 ? 0 : shadow.inset,
+                  backgroundColor: sceneShadowColor(config.scene, config.theme)
+                }}
+              />
+            ))}
+          </div>
+        );
+      })}
       {config.pets.map((pet) => {
         const species = byId.get(pet.species)!;
         const size = crispSize(PET_SIZES[config.size] * scale, ratio);
@@ -191,7 +237,7 @@ export const PetScene = ({ config }: { config: WidgetConfig }) => {
           </div>
         );
       })}
-      {layers?.floor && (
+      {layers?.floor && !layers.floor.behindPets && (
         <Layer
           height={height}
           image={{ ...layers.floor, mirror: layers.floor.mirror ?? true }}

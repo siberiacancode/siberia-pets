@@ -489,7 +489,15 @@ export const Builder = () => {
         <section aria-label='Каталог сцен' className='scene-picker'>
           <div className='scene-grid'>
             {scenes.map((scene) => {
-              const thumbnail = scene[config.theme]?.background;
+              const layers = scene[config.theme];
+              const thumbnailLayers = layers
+                ? [
+                    layers.floor?.uri,
+                    layers.landmark?.uri,
+                    layers.midground?.uri,
+                    layers.background
+                  ].filter(Boolean)
+                : [];
               return (
                 <button
                   key={scene.id}
@@ -497,8 +505,19 @@ export const Builder = () => {
                   className='scene-card'
                   onClick={() => update({ scene: scene.id })}
                 >
-                  {thumbnail ? (
-                    <img alt='' height={135} loading='lazy' src={thumbnail} width={240} />
+                  {layers ? (
+                    <div
+                      style={{
+                        backgroundImage: thumbnailLayers.map((uri) => `url("${uri}")`).join(', '),
+                        backgroundSize: 'auto 100%',
+                        backgroundPosition: 'center',
+                        backgroundRepeat: thumbnailLayers
+                          .map((uri) => (uri === layers.landmark?.uri ? 'no-repeat' : 'repeat-x'))
+                          .join(', ')
+                      }}
+                      aria-hidden='true'
+                      className='scene-thumbnail'
+                    />
                   ) : (
                     <div aria-hidden='true' className='transparent-thumbnail'>
                       <svg

@@ -460,6 +460,7 @@ h2 {
   max-width: none;
   image-rendering: pixelated;
 }
+.scene-shadow,
 .scene-pet {
   position: absolute;
   left: 0;
@@ -590,6 +591,7 @@ h2 {
   text-align: left;
 }
 .scene-card img,
+.scene-thumbnail,
 .transparent-thumbnail {
   width: 100%;
   aspect-ratio: 16 / 9;

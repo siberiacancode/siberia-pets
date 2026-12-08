@@ -9,6 +9,8 @@ export interface SceneImage {
 }
 
 export interface FloorLayer extends SceneImage {
+  /** Ground artwork drawn behind pets rather than covering their feet. */
+  behindPets?: boolean;
   /** Existing floor strips mirror by default; tileable strips can repeat normally. */
   mirror?: boolean;
   /** Row of the strip where pets stand: its first solid row. */
@@ -28,6 +30,8 @@ export interface SceneLayers {
   mirror: boolean;
   /** Ground strip drawn over the pets' feet; laid out on its own, with the same height as the scene. */
   floor?: FloorLayer;
+  /** Repeating middle-distance scenery, with its own native tile width. */
+  midground?: SceneImage;
   /** Unique centered scenery behind pets, scaled with scene height and never repeated. */
   landmark?: SceneImage;
 }
@@ -42,498 +46,528 @@ export const sceneDefinitions: readonly {
   {
     id: 'ancient-ruins',
     name: 'Ancient Ruins',
-    dark: {
-      background: 'scenes/ancient-ruins/dark.webp',
-      width: 1646,
-      height: 272,
-      groundY: 248,
-      mirror: true,
-      floor: {
-        uri: 'scenes/ancient-ruins/dark-floor.webp',
-        width: 1632,
-        height: 272,
-        groundY: 246
-      }
-    },
     light: {
       background: 'scenes/ancient-ruins/light.webp',
-      width: 1646,
-      height: 272,
-      groundY: 248,
-      mirror: true,
+      width: 1010,
+      height: 360,
+      groundY: 346,
+      mirror: false,
+      midground: {
+        uri: 'scenes/ancient-ruins/light-midground.webp',
+        width: 1010,
+        height: 360
+      },
       floor: {
         uri: 'scenes/ancient-ruins/light-floor.webp',
-        width: 1632,
-        height: 272,
-        groundY: 246
+        width: 1010,
+        height: 360,
+        groundY: 346,
+        mirror: false,
+        behindPets: true
+      }
+    },
+    dark: {
+      background: 'scenes/ancient-ruins/dark.webp',
+      width: 1010,
+      height: 360,
+      groundY: 346,
+      mirror: false,
+      midground: {
+        uri: 'scenes/ancient-ruins/dark-midground.webp',
+        width: 1010,
+        height: 360
+      },
+      floor: {
+        uri: 'scenes/ancient-ruins/dark-floor.webp',
+        width: 1010,
+        height: 360,
+        groundY: 346,
+        mirror: false,
+        behindPets: true
       }
     }
   },
   {
     id: 'autumn-forest',
     name: 'Autumn Forest',
-    dark: {
-      background: 'scenes/autumn-forest/dark.webp',
-      width: 427,
-      height: 272,
-      groundY: 243,
-      mirror: false,
-      floor: {
-        uri: 'scenes/autumn-forest/dark-floor.webp',
-        width: 1632,
-        height: 272,
-        groundY: 249
-      }
-    },
     light: {
       background: 'scenes/autumn-forest/light.webp',
-      width: 427,
-      height: 272,
-      groundY: 243,
+      width: 1032,
+      height: 360,
+      groundY: 346,
       mirror: false,
+      midground: {
+        uri: 'scenes/autumn-forest/light-midground.webp',
+        width: 1032,
+        height: 360
+      },
       floor: {
         uri: 'scenes/autumn-forest/light-floor.webp',
-        width: 1632,
-        height: 272,
-        groundY: 249
+        width: 1032,
+        height: 360,
+        groundY: 346,
+        mirror: false,
+        behindPets: true
+      }
+    },
+    dark: {
+      background: 'scenes/autumn-forest/dark.webp',
+      width: 1032,
+      height: 360,
+      groundY: 346,
+      mirror: false,
+      midground: {
+        uri: 'scenes/autumn-forest/dark-midground.webp',
+        width: 1032,
+        height: 360
+      },
+      floor: {
+        uri: 'scenes/autumn-forest/dark-floor.webp',
+        width: 1032,
+        height: 360,
+        groundY: 346,
+        mirror: false,
+        behindPets: true
       }
     }
   },
   {
     id: 'crystal-cave',
     name: 'Crystal Cave',
-    dark: {
-      background: 'scenes/crystal-cave/dark.webp',
-      width: 1698,
-      height: 272,
-      groundY: 254,
-      mirror: true,
-      floor: { uri: 'scenes/crystal-cave/dark-floor.webp', width: 1632, height: 272, groundY: 254 }
-    },
     light: {
       background: 'scenes/crystal-cave/light.webp',
-      width: 1698,
-      height: 272,
-      groundY: 254,
-      mirror: true,
+      width: 906,
+      height: 360,
+      groundY: 346,
+      mirror: false,
+      midground: {
+        uri: 'scenes/crystal-cave/light-midground.webp',
+        width: 906,
+        height: 360
+      },
       floor: {
         uri: 'scenes/crystal-cave/light-floor.webp',
-        width: 1632,
-        height: 272,
-        groundY: 253
+        width: 1198,
+        height: 360,
+        groundY: 346,
+        mirror: false,
+        behindPets: true
+      }
+    },
+    dark: {
+      background: 'scenes/crystal-cave/dark.webp',
+      width: 906,
+      height: 360,
+      groundY: 346,
+      mirror: false,
+      midground: {
+        uri: 'scenes/crystal-cave/dark-midground.webp',
+        width: 906,
+        height: 360
+      },
+      floor: {
+        uri: 'scenes/crystal-cave/dark-floor.webp',
+        width: 1198,
+        height: 360,
+        groundY: 346,
+        mirror: false,
+        behindPets: true
       }
     }
   },
   {
     id: 'cyberpunk-city',
     name: 'Cyberpunk City',
-    dark: {
-      background: 'scenes/cyberpunk-city/dark.webp',
-      width: 1660,
-      height: 272,
-      groundY: 258,
-      mirror: true,
-      floor: {
-        uri: 'scenes/cyberpunk-city/dark-floor.webp',
-        width: 1632,
-        height: 272,
-        groundY: 249
-      }
-    },
     light: {
       background: 'scenes/cyberpunk-city/light.webp',
-      width: 1660,
-      height: 272,
-      groundY: 258,
-      mirror: true,
+      width: 1104,
+      height: 360,
+      groundY: 346,
+      mirror: false,
+      midground: {
+        uri: 'scenes/cyberpunk-city/light-midground.webp',
+        width: 880,
+        height: 360
+      },
       floor: {
         uri: 'scenes/cyberpunk-city/light-floor.webp',
-        width: 1632,
-        height: 272,
-        groundY: 251
+        width: 356,
+        height: 360,
+        groundY: 346,
+        mirror: false,
+        behindPets: true
+      }
+    },
+    dark: {
+      background: 'scenes/cyberpunk-city/dark.webp',
+      width: 1104,
+      height: 360,
+      groundY: 346,
+      mirror: false,
+      midground: {
+        uri: 'scenes/cyberpunk-city/dark-midground.webp',
+        width: 880,
+        height: 360
+      },
+      floor: {
+        uri: 'scenes/cyberpunk-city/dark-floor.webp',
+        width: 356,
+        height: 360,
+        groundY: 346,
+        mirror: false,
+        behindPets: true
       }
     }
   },
   {
     id: 'desert',
     name: 'Desert',
-    dark: {
-      background: 'scenes/desert/dark.webp',
-      width: 1646,
-      height: 272,
-      groundY: 246,
-      mirror: true,
-      floor: { uri: 'scenes/desert/dark-floor.webp', width: 1632, height: 272, groundY: 255 }
-    },
     light: {
       background: 'scenes/desert/light.webp',
-      width: 1646,
-      height: 272,
-      groundY: 246,
-      mirror: true,
-      floor: { uri: 'scenes/desert/light-floor.webp', width: 1632, height: 272, groundY: 256 }
+      width: 1246,
+      height: 360,
+      groundY: 346,
+      mirror: false,
+      midground: {
+        uri: 'scenes/desert/light-midground.webp',
+        width: 1246,
+        height: 360
+      },
+      floor: {
+        uri: 'scenes/desert/light-floor.webp',
+        width: 1246,
+        height: 360,
+        groundY: 346,
+        mirror: false,
+        behindPets: true
+      }
+    },
+    dark: {
+      background: 'scenes/desert/dark.webp',
+      width: 1246,
+      height: 360,
+      groundY: 346,
+      mirror: false,
+      midground: {
+        uri: 'scenes/desert/dark-midground.webp',
+        width: 1246,
+        height: 360
+      },
+      floor: {
+        uri: 'scenes/desert/dark-floor.webp',
+        width: 1246,
+        height: 360,
+        groundY: 346,
+        mirror: false,
+        behindPets: true
+      }
     }
   },
   {
     id: 'golden-cavern',
     name: 'Golden Cavern',
-    dark: {
-      background: 'scenes/golden-cavern/dark.webp',
-      width: 1646,
-      height: 272,
-      groundY: 250,
-      mirror: true,
-      floor: {
-        uri: 'scenes/golden-cavern/dark-floor.webp',
-        width: 1632,
-        height: 272,
-        groundY: 253
-      }
-    },
     light: {
       background: 'scenes/golden-cavern/light.webp',
-      width: 1646,
-      height: 272,
-      groundY: 250,
-      mirror: true,
+      width: 1032,
+      height: 360,
+      groundY: 346,
+      mirror: false,
+      midground: {
+        uri: 'scenes/golden-cavern/light-midground.webp',
+        width: 1032,
+        height: 360
+      },
       floor: {
         uri: 'scenes/golden-cavern/light-floor.webp',
-        width: 1632,
-        height: 272,
-        groundY: 254
-      }
-    }
-  },
-  {
-    id: 'japanese-room',
-    name: 'Japanese Room',
-    dark: {
-      background: 'scenes/japanese-room/dark.webp',
-      width: 816,
-      height: 272,
-      groundY: 239,
-      mirror: false,
-      landmark: { uri: 'scenes/japanese-room/dark-landmark.webp', width: 816, height: 272 },
-      floor: {
-        uri: 'scenes/japanese-room/dark-floor.webp',
+        width: 1032,
+        height: 360,
+        groundY: 346,
         mirror: false,
-        width: 816,
-        height: 272,
-        groundY: 239
+        behindPets: true
       }
     },
-    light: {
-      background: 'scenes/japanese-room/light.webp',
-      width: 816,
-      height: 272,
-      groundY: 239,
-      mirror: false,
-      landmark: { uri: 'scenes/japanese-room/light-landmark.webp', width: 816, height: 272 },
-      floor: {
-        uri: 'scenes/japanese-room/light-floor.webp',
-        mirror: false,
-        width: 816,
-        height: 272,
-        groundY: 239
-      }
-    }
-  },
-  {
-    id: 'japanese-room-pixel',
-    name: 'Japanese Room Pixel',
     dark: {
-      background: 'scenes/japanese-room-pixel/dark.webp',
-      width: 384,
-      height: 128,
-      groundY: 118,
+      background: 'scenes/golden-cavern/dark.webp',
+      width: 1032,
+      height: 360,
+      groundY: 346,
       mirror: false,
-      landmark: { uri: 'scenes/japanese-room-pixel/dark-landmark.webp', width: 384, height: 128 },
+      midground: {
+        uri: 'scenes/golden-cavern/dark-midground.webp',
+        width: 1032,
+        height: 360
+      },
       floor: {
-        uri: 'scenes/japanese-room-pixel/dark-floor.webp',
+        uri: 'scenes/golden-cavern/dark-floor.webp',
+        width: 1032,
+        height: 360,
+        groundY: 346,
         mirror: false,
-        width: 384,
-        height: 128,
-        groundY: 118
-      }
-    },
-    light: {
-      background: 'scenes/japanese-room-pixel/light.webp',
-      width: 384,
-      height: 128,
-      groundY: 118,
-      mirror: false,
-      landmark: { uri: 'scenes/japanese-room-pixel/light-landmark.webp', width: 384, height: 128 },
-      floor: {
-        uri: 'scenes/japanese-room-pixel/light-floor.webp',
-        mirror: false,
-        width: 384,
-        height: 128,
-        groundY: 118
+        behindPets: true
       }
     }
   },
   {
     id: 'japanese-village',
     name: 'Japanese Village',
-    dark: {
-      background: 'scenes/japanese-village/dark.webp',
-      width: 1655,
-      height: 272,
-      groundY: 252,
-      mirror: true,
-      floor: {
-        uri: 'scenes/japanese-village/dark-floor.webp',
-        width: 1632,
-        height: 272,
-        groundY: 258
-      }
-    },
     light: {
       background: 'scenes/japanese-village/light.webp',
-      width: 1655,
-      height: 272,
-      groundY: 252,
-      mirror: true,
+      width: 984,
+      height: 360,
+      groundY: 346,
+      mirror: false,
+      midground: {
+        uri: 'scenes/japanese-village/light-midground.webp',
+        width: 984,
+        height: 360
+      },
       floor: {
         uri: 'scenes/japanese-village/light-floor.webp',
-        width: 1632,
-        height: 272,
-        groundY: 258
+        width: 994,
+        height: 360,
+        groundY: 346,
+        mirror: false,
+        behindPets: true
+      }
+    },
+    dark: {
+      background: 'scenes/japanese-village/dark.webp',
+      width: 984,
+      height: 360,
+      groundY: 346,
+      mirror: false,
+      midground: {
+        uri: 'scenes/japanese-village/dark-midground.webp',
+        width: 984,
+        height: 360
+      },
+      floor: {
+        uri: 'scenes/japanese-village/dark-floor.webp',
+        width: 994,
+        height: 360,
+        groundY: 346,
+        mirror: false,
+        behindPets: true
       }
     }
   },
   {
     id: 'magic-forest',
     name: 'Magic Forest',
-    dark: {
-      background: 'scenes/magic-forest/dark.webp',
-      width: 1650,
-      height: 272,
-      groundY: 252,
-      mirror: true,
-      floor: { uri: 'scenes/magic-forest/dark-floor.webp', width: 1632, height: 272, groundY: 253 }
-    },
     light: {
       background: 'scenes/magic-forest/light.webp',
-      width: 1650,
-      height: 272,
-      groundY: 252,
-      mirror: true,
+      width: 1538,
+      height: 360,
+      groundY: 346,
+      mirror: false,
+      midground: {
+        uri: 'scenes/magic-forest/light-midground.webp',
+        width: 1538,
+        height: 360
+      },
       floor: {
         uri: 'scenes/magic-forest/light-floor.webp',
-        width: 1632,
-        height: 272,
-        groundY: 253
-      }
-    }
-  },
-  {
-    id: 'new-year-town',
-    name: 'New Year Town',
-    dark: {
-      background: 'scenes/new-year-town/dark.webp',
-      animatedBackground: 'scenes/new-year-town/dark-animated.webp',
-      width: 816,
-      height: 272,
-      groundY: 253,
-      mirror: false,
-      landmark: { uri: 'scenes/new-year-town/dark-landmark.webp', width: 816, height: 272 },
-      floor: {
-        uri: 'scenes/new-year-town/dark-floor.webp',
-        width: 816,
-        height: 272,
-        groundY: 253,
-        mirror: false
+        width: 1538,
+        height: 360,
+        groundY: 346,
+        mirror: false,
+        behindPets: true
       }
     },
-    light: {
-      background: 'scenes/new-year-town/light.webp',
-      animatedBackground: 'scenes/new-year-town/light-animated.webp',
-      width: 816,
-      height: 272,
-      groundY: 253,
+    dark: {
+      background: 'scenes/magic-forest/dark.webp',
+      width: 1538,
+      height: 360,
+      groundY: 346,
       mirror: false,
-      landmark: { uri: 'scenes/new-year-town/light-landmark.webp', width: 816, height: 272 },
+      midground: {
+        uri: 'scenes/magic-forest/dark-midground.webp',
+        width: 1538,
+        height: 360
+      },
       floor: {
-        uri: 'scenes/new-year-town/light-floor.webp',
-        width: 816,
-        height: 272,
-        groundY: 253,
-        mirror: false
+        uri: 'scenes/magic-forest/dark-floor.webp',
+        width: 1538,
+        height: 360,
+        groundY: 346,
+        mirror: false,
+        behindPets: true
       }
     }
   },
   {
     id: 'new-york-city',
     name: 'New York City',
-    dark: {
-      background: 'scenes/new-york-city/dark.webp',
-      width: 1655,
-      height: 272,
-      groundY: 253,
-      mirror: true,
-      floor: {
-        uri: 'scenes/new-york-city/dark-floor.webp',
-        width: 1632,
-        height: 272,
-        groundY: 243
-      }
-    },
     light: {
       background: 'scenes/new-york-city/light.webp',
-      width: 1655,
-      height: 272,
-      groundY: 253,
-      mirror: true,
+      width: 1590,
+      height: 360,
+      groundY: 346,
+      mirror: false,
+      midground: {
+        uri: 'scenes/new-york-city/light-midground.webp',
+        width: 1198,
+        height: 360
+      },
       floor: {
         uri: 'scenes/new-york-city/light-floor.webp',
-        width: 1632,
-        height: 272,
-        groundY: 245
-      }
-    }
-  },
-  {
-    id: 'sakura-courtyard',
-    name: 'Sakura Courtyard',
-    dark: {
-      background: 'scenes/sakura-courtyard/dark.webp',
-      width: 816,
-      height: 272,
-      groundY: 250,
-      mirror: false,
-      landmark: { uri: 'scenes/sakura-courtyard/dark-landmark.webp', width: 816, height: 272 },
-      floor: {
-        uri: 'scenes/sakura-courtyard/dark-floor.webp',
+        width: 1590,
+        height: 360,
+        groundY: 346,
         mirror: false,
-        width: 816,
-        height: 272,
-        groundY: 250
+        behindPets: true
       }
     },
-    light: {
-      background: 'scenes/sakura-courtyard/light.webp',
-      width: 816,
-      height: 272,
-      groundY: 250,
+    dark: {
+      background: 'scenes/new-york-city/dark.webp',
+      width: 1590,
+      height: 360,
+      groundY: 346,
       mirror: false,
-      landmark: { uri: 'scenes/sakura-courtyard/light-landmark.webp', width: 816, height: 272 },
+      midground: {
+        uri: 'scenes/new-york-city/dark-midground.webp',
+        width: 1198,
+        height: 360
+      },
       floor: {
-        uri: 'scenes/sakura-courtyard/light-floor.webp',
+        uri: 'scenes/new-york-city/dark-floor.webp',
+        width: 1590,
+        height: 360,
+        groundY: 346,
         mirror: false,
-        width: 816,
-        height: 272,
-        groundY: 250
+        behindPets: true
       }
     }
   },
   {
     id: 'sakura-forest',
     name: 'Sakura Forest',
-    dark: {
-      background: 'scenes/sakura-forest/dark.webp',
-      width: 1646,
-      height: 272,
-      groundY: 245,
-      mirror: true,
-      floor: {
-        uri: 'scenes/sakura-forest/dark-floor.webp',
-        width: 1632,
-        height: 272,
-        groundY: 255
-      }
-    },
     light: {
       background: 'scenes/sakura-forest/light.webp',
-      width: 1646,
-      height: 272,
-      groundY: 245,
-      mirror: true,
+      width: 914,
+      height: 360,
+      groundY: 346,
+      mirror: false,
+      midground: {
+        uri: 'scenes/sakura-forest/light-midground.webp',
+        width: 894,
+        height: 360
+      },
       floor: {
         uri: 'scenes/sakura-forest/light-floor.webp',
-        width: 1632,
-        height: 272,
-        groundY: 255
+        width: 914,
+        height: 360,
+        groundY: 346,
+        mirror: false,
+        behindPets: true
       }
-    }
-  },
-  {
-    id: 'space',
-    name: 'Space',
-    dark: {
-      background: 'scenes/space/dark.webp',
-      width: 1646,
-      height: 272,
-      groundY: 245,
-      mirror: true,
-      floor: { uri: 'scenes/space/dark-floor.webp', width: 1632, height: 272, groundY: 256 }
     },
-    light: {
-      background: 'scenes/space/light.webp',
-      width: 1646,
-      height: 272,
-      groundY: 245,
-      mirror: true,
-      floor: { uri: 'scenes/space/light-floor.webp', width: 1632, height: 272, groundY: 258 }
+    dark: {
+      background: 'scenes/sakura-forest/dark.webp',
+      width: 914,
+      height: 360,
+      groundY: 346,
+      mirror: false,
+      midground: {
+        uri: 'scenes/sakura-forest/dark-midground.webp',
+        width: 894,
+        height: 360
+      },
+      floor: {
+        uri: 'scenes/sakura-forest/dark-floor.webp',
+        width: 914,
+        height: 360,
+        groundY: 346,
+        mirror: false,
+        behindPets: true
+      }
     }
   },
   {
     id: 'tropical-beach',
     name: 'Tropical Beach',
-    dark: {
-      background: 'scenes/tropical-beach/dark.webp',
-      width: 1646,
-      height: 272,
-      groundY: 245,
-      mirror: true,
-      floor: {
-        uri: 'scenes/tropical-beach/dark-floor.webp',
-        width: 1632,
-        height: 272,
-        groundY: 257
-      }
-    },
     light: {
       background: 'scenes/tropical-beach/light.webp',
-      width: 1646,
-      height: 272,
-      groundY: 245,
-      mirror: true,
+      width: 1012,
+      height: 360,
+      groundY: 346,
+      mirror: false,
+      midground: {
+        uri: 'scenes/tropical-beach/light-midground.webp',
+        width: 904,
+        height: 360
+      },
       floor: {
         uri: 'scenes/tropical-beach/light-floor.webp',
-        width: 1632,
-        height: 272,
-        groundY: 258
+        width: 1012,
+        height: 360,
+        groundY: 346,
+        mirror: false,
+        behindPets: true
+      }
+    },
+    dark: {
+      background: 'scenes/tropical-beach/dark.webp',
+      width: 1012,
+      height: 360,
+      groundY: 346,
+      mirror: false,
+      midground: {
+        uri: 'scenes/tropical-beach/dark-midground.webp',
+        width: 904,
+        height: 360
+      },
+      floor: {
+        uri: 'scenes/tropical-beach/dark-floor.webp',
+        width: 1012,
+        height: 360,
+        groundY: 346,
+        mirror: false,
+        behindPets: true
       }
     }
   },
   {
     id: 'winter-forest',
     name: 'Aurora Valley',
-    dark: {
-      background: 'scenes/winter-forest/dark.webp',
-      width: 1646,
-      height: 272,
-      groundY: 246,
-      mirror: true,
-      floor: {
-        uri: 'scenes/winter-forest/dark-floor.webp',
-        width: 1632,
-        height: 272,
-        groundY: 255
-      }
-    },
     light: {
       background: 'scenes/winter-forest/light.webp',
-      width: 1646,
-      height: 272,
-      groundY: 246,
-      mirror: true,
+      width: 980,
+      height: 360,
+      groundY: 346,
+      mirror: false,
+      midground: {
+        uri: 'scenes/winter-forest/light-midground.webp',
+        width: 998,
+        height: 360
+      },
       floor: {
         uri: 'scenes/winter-forest/light-floor.webp',
-        width: 1632,
-        height: 272,
-        groundY: 256
+        width: 998,
+        height: 360,
+        groundY: 346,
+        mirror: false,
+        behindPets: true
+      }
+    },
+    dark: {
+      background: 'scenes/winter-forest/dark.webp',
+      width: 980,
+      height: 360,
+      groundY: 346,
+      mirror: false,
+      midground: {
+        uri: 'scenes/winter-forest/dark-midground.webp',
+        width: 998,
+        height: 360
+      },
+      floor: {
+        uri: 'scenes/winter-forest/dark-floor.webp',
+        width: 998,
+        height: 360,
+        groundY: 346,
+        mirror: false,
+        behindPets: true
       }
     }
   }
@@ -547,6 +581,7 @@ export const scenePaths: readonly string[] = sceneDefinitions.flatMap((scene) =>
       ? [
           layers.background,
           ...(layers.animatedBackground ? [layers.animatedBackground] : []),
+          ...(layers.midground ? [layers.midground.uri] : []),
           ...(layers.landmark ? [layers.landmark.uri] : []),
           ...(layers.floor ? [layers.floor.uri] : [])
         ]
@@ -562,6 +597,9 @@ export function createScenes(resolve: (path: string) => string): readonly Scene[
       background: resolve(value.background),
       ...(value.animatedBackground
         ? { animatedBackground: resolve(value.animatedBackground) }
+        : {}),
+      ...(value.midground
+        ? { midground: { ...value.midground, uri: resolve(value.midground.uri) } }
         : {}),
       ...(value.landmark
         ? { landmark: { ...value.landmark, uri: resolve(value.landmark.uri) } }

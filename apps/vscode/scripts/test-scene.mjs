@@ -1,5 +1,5 @@
 import { build } from 'esbuild';
-// Render the real scenes: shadows, pets and foreground must be siblings in that order.
+// Render real scenes: depth layers, ground, shadows and pets retain the supplied depth order.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
@@ -86,9 +86,7 @@ try {
   };
   assets.scenes.push(ownFloor);
   orcaScenes.push(ownFloor);
-  const courtyard = assets.scenes.find((s) => s.id === 'sakura-courtyard');
-  assert(courtyard.dark.landmark, 'Courtyard keeps its shrine outside the repeated garden');
-  const scenes = [layered, ownFloor, ...assets.scenes.filter((scene) => scene.dark?.landmark)];
+  const scenes = [ownFloor, ...assets.scenes.filter((scene) => scene.dark)];
   for (const Component of [VscodeScene, OrcaScene]) {
     for (const scene of scenes) {
       const html = renderToStaticMarkup(
@@ -120,11 +118,26 @@ try {
       }
       assert.deepEqual(order, [
         'layer',
+        ...(scene.dark.midground ? ['layer'] : []),
         ...(scene.dark.landmark ? ['layer'] : []),
+        ...(scene.dark.floor?.behindPets ? ['layer'] : []),
         ...pets.map(() => 'shadow'),
         ...pets.map(() => 'pet'),
-        'layer'
+        ...(!scene.dark.floor?.behindPets ? ['layer'] : [])
       ]);
+      if (scene.dark.midground) {
+        assert(
+          html.includes(`src="${scene.dark.midground.uri}"`),
+          'Render the middle-distance layer'
+        );
+        assert(html.indexOf(scene.dark.midground.uri) < html.indexOf('class="shadow"'));
+      }
+      if (scene.dark.floor?.behindPets) {
+        assert(
+          html.indexOf(scene.dark.floor.uri) < html.indexOf('class="shadow"'),
+          'Supplied ground stays behind pets'
+        );
+      }
       if (scene.dark.landmark) {
         const shrineImages = [...html.matchAll(/<img\b[^>]*>/g)].filter(([tag]) =>
           tag.includes(`src="${scene.dark.landmark.uri}"`)
@@ -160,5 +173,5 @@ try {
   else globalThis.window = previousWindow;
 }
 process.stdout.write(
-  'Scene rendering passed: one shadow and pet per character, foreground above both.\n'
+  'Scene rendering passed: one shadow and pet per character, middle layers and ground at the correct depth.\n'
 );

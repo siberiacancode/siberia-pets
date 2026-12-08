@@ -15,13 +15,13 @@ import {
   moveHeldPet,
   MOVEMENT_SPEEDS,
   PET_SIZES,
+  petShadowGeometry,
   pickUp,
   REDUCED_SPEED,
   SCENE_HEIGHTS,
   sceneHeight,
   sceneLayout,
-  SHADOW_COLOR,
-  shadowGeometry,
+  sceneShadowColor,
   sprite,
   step
 } from '@siberia-pets/core';
@@ -140,7 +140,15 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
   } | null>(null);
 
   // Values the timers read without restarting.
-  const liveRef = useRef({ width, height, ground, size, radius, settings, reduced });
+  const liveRef = useRef({
+    width,
+    height,
+    ground,
+    size,
+    radius,
+    settings,
+    reduced
+  });
   liveRef.current = { width, height, ground, size, radius, settings, reduced };
 
   const visible = pets.filter((p) => byId.has(p.species));
@@ -209,10 +217,10 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
     );
     if (n.root) n.root.style.transform = `translate(${f.x}px, ${-f.y}px)`;
     if (n.shadow) {
-      const shadow = shadowGeometry(liveRef.current.size, f.y);
+      const shadow = petShadowGeometry(species, liveRef.current.size, f.y);
       n.shadow.style.transform = `translateX(${Math.round(f.x)}px)`;
-      n.shadow.style.width = `${Math.round(shadow.width * renderScale)}px`;
-      n.shadow.style.left = `${Math.round((liveRef.current.size - shadow.width * renderScale) / 2)}px`;
+      n.shadow.style.width = `${shadow.width}px`;
+      n.shadow.style.left = `${shadow.left}px`;
       n.shadow.style.opacity = String(shadow.opacity);
     }
     const uri = sprite(f, species);
@@ -304,13 +312,31 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
     suppressClickRef.current = d.moved ? d.id : null;
     petDragRef.current = null;
   };
-  const shadow = shadowGeometry(size);
+  const shadowColor = sceneShadowColor(settings.scene, mode);
 
   return (
     <div ref={boxRef} className='scene' style={{ height }}>
       {layers && geometry && <Layer geometry={geometry} mirror={layers.mirror} src={background} />}
+      {layers?.midground && (
+        <Layer
+          geometry={sceneLayout(
+            { ...layers.midground, groundY: layers.midground.height },
+            width,
+            height
+          )}
+          mirror={false}
+          src={layers.midground.uri}
+        />
+      )}
       {layers?.landmark && landmarkGeometry && (
         <Layer geometry={landmarkGeometry} mirror={false} src={layers.landmark.uri} />
+      )}
+      {layers?.floor?.behindPets && floorGeometry && (
+        <Layer
+          geometry={floorGeometry}
+          mirror={layers.floor.mirror ?? true}
+          src={layers.floor.uri}
+        />
       )}
       {settings.throwBall && (
         <div
@@ -360,34 +386,37 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
         />
       )}
       {/* Ground shadows and pets share the foreground occlusion. */}
-      {visible.map((p) => (
-        <div
-          key={p.id}
-          ref={bind(p.id, 'shadow')}
-          style={{
-            left: shadow.left,
-            bottom: Math.round(ground - shadow.height / 2),
-            width: shadow.width,
-            height: shadow.height,
-            opacity: shadow.opacity
-          }}
-          aria-hidden='true'
-          className='shadow'
-        >
-          {[0, 1, 2].map((row) => (
-            <span
-              key={row}
-              style={{
-                backgroundColor: SHADOW_COLOR,
-                top: row * shadow.pixel,
-                height: shadow.pixel,
-                left: row === 1 ? 0 : shadow.inset,
-                right: row === 1 ? 0 : shadow.inset
-              }}
-            />
-          ))}
-        </div>
-      ))}
+      {visible.map((p) => {
+        const shadow = petShadowGeometry(byId.get(p.species)!, size);
+        return (
+          <div
+            key={p.id}
+            ref={bind(p.id, 'shadow')}
+            style={{
+              left: shadow.left,
+              bottom: ground - shadow.pixel * 2,
+              width: shadow.width,
+              height: shadow.height,
+              opacity: shadow.opacity
+            }}
+            aria-hidden='true'
+            className='shadow'
+          >
+            {[0, 1, 2].map((row) => (
+              <span
+                key={row}
+                style={{
+                  backgroundColor: shadowColor,
+                  top: row * shadow.pixel,
+                  height: shadow.pixel,
+                  left: row === 1 ? 0 : shadow.inset,
+                  right: row === 1 ? 0 : shadow.inset
+                }}
+              />
+            ))}
+          </div>
+        );
+      })}
       {visible.map((p) => (
         <div
           key={p.id}
@@ -468,7 +497,7 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
           />
         </div>
       ))}
-      {layers?.floor && floorGeometry && (
+      {layers?.floor && !layers.floor.behindPets && floorGeometry && (
         <Layer
           geometry={floorGeometry}
           mirror={layers.floor.mirror ?? true}
@@ -485,9 +514,14 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
       )}
       <div
         ref={ballNodeRef}
+        style={{
+          bottom: ground,
+          width: radius * 2,
+          height: radius * 2,
+          display: 'none'
+        }}
         aria-hidden='true'
         className='ballRef'
-        style={{ bottom: ground, width: radius * 2, height: radius * 2, display: 'none' }}
       >
         {ballGeometry(radius * 2).map((pixel) => (
           <span key={`${pixel.left}:${pixel.top}`} style={{ position: 'absolute', ...pixel }} />

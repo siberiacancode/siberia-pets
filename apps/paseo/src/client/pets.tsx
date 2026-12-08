@@ -1,5 +1,5 @@
 import type { PluginSidebarItemProps } from '@getpaseo/plugin/client';
-import type { Ball, Frame } from '@siberia-pets/core';
+import type { Ball, Frame, Species } from '@siberia-pets/core';
 import type { GestureResponderEvent } from 'react-native';
 
 import { Icon, SidebarRow } from '@getpaseo/plugin/client/ui';
@@ -18,14 +18,14 @@ import {
   moveHeldPet,
   MOVEMENT_SPEEDS,
   PET_SIZES,
+  petShadowGeometry,
   pickUp,
   reactToActivity,
   REDUCED_SPEED,
   SCENE_HEIGHTS,
   sceneHeight,
   sceneLayout,
-  SHADOW_COLOR,
-  shadowGeometry,
+  sceneShadowColor,
   sprite,
   step
 } from '@siberia-pets/core';
@@ -148,14 +148,26 @@ const Creature = memo(
 const crispSize = (wanted: number, ratio = PixelRatio.get()) => crispPixels(wanted, ratio);
 /** Pixel steps keep the contact shadow crisp; it stays on the ground during a jump. */
 const Shadow = memo(
-  ({ visual, size, ground }: { visual: Visual; size: number; ground: number }) => {
-    const shadow = shadowGeometry(size);
+  ({
+    visual,
+    size,
+    ground,
+    species,
+    color
+  }: {
+    visual: Visual;
+    size: number;
+    ground: number;
+    species: Species;
+    color: string;
+  }) => {
+    const shadow = petShadowGeometry(species, size);
     return (
       <Animated.View
         style={{
           position: 'absolute',
           left: 0,
-          bottom: Math.round(ground - shadow.height / 2),
+          bottom: ground - shadow.pixel * 2,
           width: visual.shadowWidth,
           height: shadow.height,
           opacity: visual.shadowOpacity,
@@ -169,7 +181,7 @@ const Shadow = memo(
             style={{
               height: shadow.pixel,
               marginHorizontal: row === 1 ? 0 : shadow.inset,
-              backgroundColor: SHADOW_COLOR
+              backgroundColor: color
             }}
           />
         ))}
@@ -242,7 +254,7 @@ export const Pets = (
         if (!framesRef.current.has(p.id)) {
           const f = initialFrame(p, byId.get(p.species)!, width, size);
           framesRef.current.set(p.id, f);
-          const shadow = shadowGeometry(size, f.y);
+          const shadow = petShadowGeometry(byId.get(p.species)!, size, f.y);
           visualsRef.current.set(p.id, {
             bodyY: new Animated.Value(0),
             bodyScale: new Animated.Value(1),
@@ -342,11 +354,9 @@ export const Pets = (
       );
       v.bodyY.setValue(pose.offsetY);
       v.bodyScale.setValue(pose.scaleY);
-      const shadow = shadowGeometry(size, next.frame.y);
-      v.shadowX.setValue(
-        Math.round(next.frame.x) + Math.round((size - shadow.width * renderScale) / 2)
-      );
-      v.shadowWidth.setValue(Math.round(shadow.width * renderScale));
+      const shadow = petShadowGeometry(species, size, next.frame.y);
+      v.shadowX.setValue(Math.round(next.frame.x) + shadow.left);
+      v.shadowWidth.setValue(shadow.width);
       v.shadowOpacity.setValue(shadow.opacity);
       v.x.setValue(next.frame.x);
       v.y.setValue(-next.frame.y);
@@ -461,8 +471,26 @@ export const Pets = (
         {layers && geometry && (
           <SceneLayer geometry={geometry} mirror={layers.mirror} uri={background} />
         )}
+        {layers?.midground && (
+          <SceneLayer
+            geometry={sceneLayout(
+              { ...layers.midground, groundY: layers.midground.height },
+              width,
+              height
+            )}
+            mirror={false}
+            uri={layers.midground.uri}
+          />
+        )}
         {layers?.landmark && landmarkGeometry && (
           <SceneLayer geometry={landmarkGeometry} mirror={false} uri={layers.landmark.uri} />
+        )}
+        {layers?.floor?.behindPets && floorGeometry && (
+          <SceneLayer
+            geometry={floorGeometry}
+            mirror={layers.floor.mirror ?? true}
+            uri={layers.floor.uri}
+          />
         )}
         {settings.throwBall && (
           <View
@@ -508,7 +536,16 @@ export const Pets = (
         {doc.status === 'ready' &&
           visible.map((id) => {
             const visual = visualsRef.current.get(id);
-            return visual ? <Shadow key={id} ground={ground} size={size} visual={visual} /> : null;
+            return visual ? (
+              <Shadow
+                key={id}
+                color={sceneShadowColor(settings.scene, mode)}
+                ground={ground}
+                size={size}
+                species={byId.get(framesRef.current.get(id)!.species)!}
+                visual={visual}
+              />
+            ) : null;
           })}
         {doc.status === 'ready' &&
           visible.map((id) => {
@@ -579,7 +616,7 @@ export const Pets = (
               />
             ) : null;
           })}
-        {layers?.floor && floorGeometry && (
+        {layers?.floor && !layers.floor.behindPets && floorGeometry && (
           <SceneLayer
             geometry={floorGeometry}
             mirror={layers.floor.mirror ?? true}

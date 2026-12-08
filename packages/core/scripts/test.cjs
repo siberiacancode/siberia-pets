@@ -59,6 +59,26 @@ assert.deepEqual(
   'Unused assets'
 );
 const { catalog } = core.createCatalog((file) => file);
+
+// Reference shadows remain centered, use three pixel rows, and shrink in the air.
+assert.equal(core.sceneShadowColor('winter-forest', 'light'), 'rgba(70,100,170,0.28)');
+assert.equal(core.sceneShadowColor('winter-forest', 'dark'), 'rgba(5,10,40,0.38)');
+assert.equal(core.sceneShadowColor('none', 'dark'), core.SHADOW_COLOR);
+const { shadowBounds } = load('src/shadow-bounds.ts');
+for (const species of catalog) {
+  assert(shadowBounds[species.id], `${species.id}: measured visible bounds are present`);
+  for (const size of [20, 64, 128]) {
+    const grounded = core.petShadowGeometry(species, size);
+    const airborne = core.petShadowGeometry(species, size, size);
+    assert.equal(grounded.height, grounded.pixel * 3);
+    assert(Math.abs(grounded.left + grounded.width / 2 - size / 2) <= 0.5);
+    assert(grounded.width > grounded.inset * 2);
+    assert(airborne.width <= grounded.width);
+    assert(airborne.opacity < grounded.opacity);
+    assert.equal(grounded.opacity, 1, 'Ground opacity comes from the scene palette once');
+  }
+}
+
 const backgrounds = core.createScenes((file) => file);
 assert.equal(new Set(catalog.map((s) => s.id)).size, catalog.length);
 assert(catalog.every((s) => s.idle && s.walk));
@@ -142,7 +162,7 @@ for (let i = 0; i < 1000; i++) {
   assert.notEqual(next.state, 'chaseFriend');
 }
 
-assert.equal(backgrounds.length, 18);
+assert.equal(backgrounds.length, 13);
 let count = 0;
 let layouts = 0;
 for (const bg of backgrounds.filter((bg) => bg.id !== 'none'))
@@ -212,7 +232,7 @@ for (const bg of backgrounds.filter((bg) => bg.id !== 'none'))
       }
       count++;
     }
-assert.equal(count, 102);
+assert.equal(count, 72);
 assert.equal(sceneHeight(136, 300), 100);
 assert.equal(sceneHeight(104, 600), 104);
 assert.equal(sceneHeight(80, 120), 56);

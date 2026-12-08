@@ -116,6 +116,12 @@ try {
         }
         if (!voidTags.has(tag)) stack.push(className);
       }
+      assert(html.includes('class="ball"'), 'Ball uses the positioned, non-interactive CSS class');
+      assert(
+        !html.includes('class="ballRef"'),
+        'Internal ref names must not replace the ball CSS class'
+      );
+      assert(html.includes('aria-label="Throw ball"'), 'Throw control keeps its user-facing label');
       assert.deepEqual(order, [
         'layer',
         ...(scene.dark.midground ? ['layer'] : []),

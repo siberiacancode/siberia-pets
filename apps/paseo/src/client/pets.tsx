@@ -495,8 +495,8 @@ export const Pets = (
         {settings.throwBall && (
           <View
             accessible
-            accessibilityActions={[{ name: 'activate', label: 'Throw ballRef' }]}
-            accessibilityLabel='Throw ballRef'
+            accessibilityActions={[{ name: 'activate', label: 'Throw ball' }]}
+            accessibilityLabel='Throw ball'
             style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}
             onAccessibilityAction={() => throwBall(width / 2, height / 3)}
             onResponderGrant={(e) => {

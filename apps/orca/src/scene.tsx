@@ -340,7 +340,7 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
       )}
       {settings.throwBall && (
         <div
-          aria-label='Throw ballRef'
+          aria-label='Throw ball'
           className='throw'
           role='button'
           tabIndex={0}
@@ -521,7 +521,7 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
           display: 'none'
         }}
         aria-hidden='true'
-        className='ballRef'
+        className='ball'
       >
         {ballGeometry(radius * 2).map((pixel) => (
           <span key={`${pixel.left}:${pixel.top}`} style={{ position: 'absolute', ...pixel }} />

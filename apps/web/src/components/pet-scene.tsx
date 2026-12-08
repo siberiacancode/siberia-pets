@@ -112,7 +112,7 @@ export const PetScene = ({ config }: { config: WidgetConfig }) => {
     const frames = new Map<string, Frame>();
     const nodes = config.pets.map((pet) => {
       const species = byId.get(pet.species)!;
-      const size = crispSize(PET_SIZES[pet.size] * scale, ratio);
+      const size = crispSize(PET_SIZES[config.size] * scale, ratio);
       frames.set(pet.id, initialFrame(pet, species, width, size));
       return {
         pet,
@@ -169,7 +169,7 @@ export const PetScene = ({ config }: { config: WidgetConfig }) => {
       {layers && <Scenery height={height} layers={layers} width={width} />}
       {config.pets.map((pet) => {
         const species = byId.get(pet.species)!;
-        const size = crispSize(PET_SIZES[pet.size] * scale, ratio);
+        const size = crispSize(PET_SIZES[config.size] * scale, ratio);
         return (
           <div
             key={pet.id}

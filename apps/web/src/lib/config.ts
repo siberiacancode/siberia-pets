@@ -15,23 +15,24 @@ export const configSchema = z.object({
           .min(1)
           .max(64)
           .regex(/^[\w-]+$/),
-        species: z.string().refine((id) => byId.has(id), 'Неизвестный питомец'),
-        size: z.enum(['nano', 'small', 'medium', 'large'])
+        species: z.string().refine((id) => byId.has(id), 'Неизвестный питомец')
       })
     )
     .max(MAX_PETS)
     .refine((pets) => new Set(pets.map((pet) => pet.id)).size === pets.length, 'Повторяющиеся ID'),
   scene: z.string().refine((id) => scenes.some((scene) => scene.id === id), 'Неизвестная сцена'),
   theme: z.enum(['light', 'dark']),
-  speed: z.enum(['slow', 'normal', 'fast'])
+  speed: z.enum(['slow', 'normal', 'fast']),
+  size: z.enum(['nano', 'small', 'medium', 'large']).default('large')
 });
 export type WidgetConfig = z.infer<typeof configSchema>;
 export const defaultConfig: WidgetConfig = {
   version: 1,
-  pets: [{ id: 'first', species: catalog[0].id, size: 'large' }],
+  pets: [{ id: 'first', species: catalog[0].id }],
   scene: 'none',
   theme: 'dark',
-  speed: 'normal'
+  speed: 'normal',
+  size: 'large'
 };
 export function encodeConfig(config: WidgetConfig) {
   const hash = LZString.compressToEncodedURIComponent(JSON.stringify(configSchema.parse(config)));
@@ -44,5 +45,14 @@ export function decodeConfig(hash: string): WidgetConfig {
     throw new Error('Некорректная ссылка');
   const json = LZString.decompressFromEncodedURIComponent(value);
   if (!json || json.length > 20000) throw new Error('Некорректная конфигурация');
-  return configSchema.parse(JSON.parse(json));
+  const parsed: unknown = JSON.parse(json);
+  // Old links stored size per pet. Use the first pet's size as the shared setting.
+  if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+    const config = parsed as Record<string, unknown>;
+    const first = Array.isArray(config.pets) ? (config.pets[0] as unknown) : undefined;
+    if (config.size == null && first && typeof first === 'object' && 'size' in first) {
+      return configSchema.parse({ ...config, size: first.size });
+    }
+  }
+  return configSchema.parse(parsed);
 }

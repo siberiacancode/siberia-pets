@@ -42,16 +42,25 @@ it('Should preserve twenty pets and non-default scene settings', () => {
     ...defaultConfig,
     pets: Array.from({ length: 20 }, (_, i) => ({
       ...defaultConfig.pets[0],
-      id: String(i),
-      size: 'nano' as const
+      id: String(i)
     })),
     scene: 'winter-forest',
     theme: 'light' as const,
-    speed: 'fast' as const
+    speed: 'fast' as const,
+    size: 'nano' as const
   };
   assert.deepEqual(decodeConfig(encodeConfig(config)), config);
 });
 
 it('Should accept old links and discard the legacy scene height', () => {
   assert.deepEqual(decodeConfig(raw({ ...defaultConfig, height: 600 })), defaultConfig);
+});
+
+it('Should migrate per-pet sizes to a shared size for old links', () => {
+  const legacy = { ...defaultConfig, size: undefined };
+  const config = { ...legacy, pets: [{ ...defaultConfig.pets[0], size: 'small' }] };
+  assert.deepEqual(decodeConfig(raw(config)), { ...defaultConfig, size: 'small' });
+});
+it('Should reject an unsupported shared size', () => {
+  assert.throws(() => decodeConfig(raw({ ...defaultConfig, size: 'giant' })));
 });

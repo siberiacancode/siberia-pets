@@ -112,12 +112,12 @@ export function activate(context: vscode.ExtensionContext) {
     const items: (vscode.QuickPickItem & { petId?: string })[] = [
       { label: '$(trash) Remove all pets', alwaysShow: true },
       { label: 'In the scene', kind: vscode.QuickPickItemKind.Separator },
-      ...pets.map((pet, index) => {
+      ...pets.map((pet) => {
         const species = byId.get(pet.species);
         return {
           petId: pet.id,
           label: species?.name ?? pet.species,
-          description: `Pet ${index + 1}${species && species.variant !== 'default' ? ` · ${species.variant}` : ''}`,
+          description: species && species.variant !== 'default' ? species.variant : undefined,
           iconPath: species ? vscode.Uri.parse(species.idle) : undefined
         };
       })

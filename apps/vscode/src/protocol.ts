@@ -18,6 +18,7 @@ export interface Pet {
 }
 
 export type ToView =
+  | { type: 'resume' }
   | { type: 'state'; settings: Settings; pets: Pet[]; assets: string }
   | { type: 'throwBall' };
 

@@ -273,7 +273,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p .",
-    "test": "node scripts/test-app.cjs && node scripts/test-scene.mjs && node scripts/test-catalog.mjs",
+    "test": "node scripts/test-app.cjs && node scripts/test-scene.mjs && node scripts/test-scene-timer.mjs && node scripts/test-catalog.mjs",
     "build": "node scripts/build.mjs && node scripts/check-build.mjs",
     "package": "vsce package --no-dependencies --out dist-vsix/vscode-pixel-pets.vsix",
     "test:extension": "pnpm build && node scripts/smoke.mjs"

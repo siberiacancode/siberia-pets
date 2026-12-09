@@ -29,6 +29,8 @@ import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Pet, Settings } from '../protocol';
 import type { Assets } from './main';
 
+import { startSceneTimer } from './scene-timer';
+
 type Geometry = ReturnType<typeof sceneLayout>;
 const MAX_SCALE = 2;
 
@@ -243,12 +245,26 @@ export const Scene = ({ settings, assets, available, throws, pets, mode, reduced
 
   // Pets step using elapsed time; positions and sprites are written to the DOM directly.
   useEffect(() => {
-    let previous = performance.now();
-    const timer = setInterval(() => {
-      const now = performance.now();
-      const seconds = (now - previous) / 1000;
-      previous = now;
-      if (document.hidden) return;
+    const resume = () => {
+      // Pointer-up may be lost when switching windows while dragging.
+      petDragRef.current = null;
+      dragRef.current = null;
+      suppressClickRef.current = null;
+      for (const [id, frame] of framesRef.current) {
+        const species = byId.get(frame.species);
+        if (!species) continue;
+        const next = dropPet(frame, species);
+        framesRef.current.set(id, next);
+        const node = nodesRef.current.get(id);
+        if (node) {
+          // Restart the displayed GIF as well as the behavior clock.
+          node.img?.removeAttribute('src');
+          node.uri = '';
+          paint(node, next, species);
+        }
+      }
+    };
+    return startSceneTimer((seconds) => {
       const {
         width: w,
         height: h,
@@ -277,8 +293,7 @@ export const Scene = ({ settings, assets, available, throws, pets, mode, reduced
         if (n) paint(n, next.frame, species, seconds);
         if (next.caught) showBall(null);
       }
-    }, 1000 / 30);
-    return () => clearInterval(timer);
+    }, resume);
   }, [byId]);
 
   const bind = (id: string, part: 'img' | 'root' | 'shadow') => (el: HTMLElement | null) => {

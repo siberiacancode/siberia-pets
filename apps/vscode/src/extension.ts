@@ -80,7 +80,18 @@ class PetsView implements vscode.WebviewViewProvider {
 </body>
 </html>`;
     webview.onDidReceiveMessage(() => this.sync());
+    const visibility = view.onDidChangeVisibility(() => {
+      if (view.visible) {
+        this.sync();
+        this.post({ type: 'resume' });
+      }
+    });
+    const focus = vscode.window.onDidChangeWindowState((state) => {
+      if (state.focused && view.visible) this.post({ type: 'resume' });
+    });
     view.onDidDispose(() => {
+      visibility.dispose();
+      focus.dispose();
       if (this.view === view) this.view = undefined;
     });
   }

@@ -125,7 +125,7 @@ def settings():
     def check(desc):
         return (f"<div style='display:flex;align-items:center;gap:8px'><div style='width:16px;height:16px;border-radius:3px;background:{C['accent']};"
                 f"display:flex;align-items:center;justify-content:center'><svg width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='#fff' stroke-width='3'><path d='M5 12l5 5L20 7'/></svg></div>{ui(desc, 13, C['fg'])}</div>")
-    rows = (row('Scene', 'Scene behind the pets.', dropdown('Aurora Valley'))
+    rows = (row('Scene', 'Scene behind the pets.', dropdown('Winter Valley'))
             + row('Scene Theme', 'Day or night version of the scene.', dropdown('VS Code theme'))
             + row('Pet Size', 'Size of the pets.', dropdown('Medium'))
             + row('Movement Speed', 'How fast pets move.', dropdown('Normal'))

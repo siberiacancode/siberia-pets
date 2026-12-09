@@ -243,7 +243,7 @@ def card(title, rows):
 def settings():
     appearance = (setting_row('Position', select('Top of sidebar'), 'Where the scene sits in the sidebar')
                   + setting_row('Show title and buttons', toggle(True), 'Turn off to show only the scene')
-                  + setting_row('Scene', select('Aurora Valley'))
+                  + setting_row('Scene', select('Winter Valley'))
                   + setting_row('Scene theme', select('Paseo theme'))
                   + setting_row('Scene height', select('Normal'))
                   + setting_row('Creature size', select('Medium'), last=True))
@@ -301,7 +301,7 @@ def catalog():
 
 
 def scenes():
-    picks = [('winter-forest', 'Aurora Valley', 'dark'), ('tropical-beach', 'Tropical Beach', 'light'), ('cyberpunk-city', 'Cyberpunk City', 'dark'),
+    picks = [('winter-forest', 'Winter Valley', 'dark'), ('tropical-beach', 'Tropical Beach', 'light'), ('cyberpunk-city', 'Cyberpunk City', 'dark'),
              ('golden-cavern', 'Golden Cavern', 'light'), ('space', 'Space', 'dark'), ('japanese-village', 'Japanese Village', 'light'),
              ('crystal-cave', 'Crystal Cave', 'dark'), ('desert', 'Desert', 'light'), ('new-york-city', 'New York City', 'dark'),
              ('sakura-forest', 'Sakura Forest', 'light'), ('ancient-ruins', 'Ancient Ruins', 'dark'), ('magic-forest', 'Magic Forest', 'light')]

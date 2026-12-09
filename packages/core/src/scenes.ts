@@ -529,7 +529,7 @@ export const sceneDefinitions: readonly {
   },
   {
     id: 'winter-forest',
-    name: 'Aurora Valley',
+    name: 'Winter Valley',
     light: {
       background: 'scenes/winter-forest/light.webp',
       width: 980,

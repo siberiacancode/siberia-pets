@@ -10,7 +10,7 @@ own and stand on the ground of each scene. Click an empty spot to throw a ball a
 With reduced motion on in your system, pets move slowly and calmly.
 
 The catalog has dogs, foxes and other animals in several colours, and Pokémon from generations
-I–V with shiny forms. There are 13 pixel-art scenes, from Aurora Valley to Cyberpunk City, each in
+I–V with shiny forms. There are 13 pixel-art scenes, from Winter Valley to Cyberpunk City, each in
 a light and a dark version that follows your Paseo theme.
 
 ## Settings

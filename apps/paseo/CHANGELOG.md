@@ -2,7 +2,7 @@
 
 ## 0.7.0
 
-- New Aurora Valley scene in place of Winter Forest, and a sharp full-size Sakura Forest. Your chosen scene stays selected.
+- New Winter Valley scene in place of Winter Forest, and a sharp full-size Sakura Forest. Your chosen scene stays selected.
 - Scene images are about 34% lighter with no visible difference, so the plugin bundle drops from about 13.9 MB to 11.6 MB.
 - With reduced motion turned on in your system, pets stroll slowly and agent activity no longer makes them run.
 - Long-press no longer removes a pet; tapping a pet throws the ball there instead.

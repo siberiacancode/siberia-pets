@@ -97,6 +97,20 @@ export const SettingsScreen = ({ theme }: PluginSurfaceProps) => {
           />
           <SettingsSwitch
             disabled={!ready}
+            hint='Drag pets to pick them up and throw them.'
+            label='Pick up and throw pets'
+            value={s.throwPets}
+            onValueChange={(v) => change('throwPets', v)}
+          />
+          <SettingsSwitch
+            disabled={!ready}
+            hint='Click a pet to play its reaction animation.'
+            label='Pet on click'
+            value={s.petOnClick}
+            onValueChange={(v) => change('petOnClick', v)}
+          />
+          <SettingsSwitch
+            disabled={!ready}
             label='Play with ball'
             value={s.throwBall}
             onValueChange={(v) => change('throwBall', v)}

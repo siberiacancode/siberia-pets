@@ -562,7 +562,7 @@ export const Pets = (
                   ground - sink - footOffset(byId.get(framesRef.current.get(id)!.species)!, size)
                 }
                 pickup={
-                  canPickUp(byId.get(framesRef.current.get(id)!.species)!)
+                  settings.throwPets && canPickUp(byId.get(framesRef.current.get(id)!.species)!)
                     ? {
                         start: (event) => {
                           event.preventDefault();
@@ -610,7 +610,10 @@ export const Pets = (
                           if (!frame) return;
                           const species = byId.get(frame.species)!;
                           const dropped = dropPet(frame, species);
-                          framesRef.current.set(id, d.moved ? dropped : cheer(dropped, species));
+                          framesRef.current.set(
+                            id,
+                            d.moved || !settings.petOnClick ? dropped : cheer(dropped, species)
+                          );
                         }
                       }
                     : undefined
@@ -620,6 +623,7 @@ export const Pets = (
                 size={size}
                 visual={visual}
                 onGreet={() => {
+                  if (!settings.petOnClick) return;
                   const frame = framesRef.current.get(id)!;
                   framesRef.current.set(id, cheer(frame, byId.get(frame.species)!));
                 }}

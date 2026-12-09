@@ -17,6 +17,8 @@ export const schema = z.object({
     .max(1)
     .default(1 / 8192),
   throwBall: z.boolean().default(true),
+  throwPets: z.boolean().default(true),
+  petOnClick: z.boolean().default(true),
   reactToAgentActivity: z.boolean().default(false),
   pets: z.array(z.object({ id: z.string(), species: z.string() })).default([])
 });

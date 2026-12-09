@@ -196,6 +196,18 @@
           "description": "How fast pets move.",
           "order": 3
         },
+        "pixelPets.petOnClick": {
+          "type": "boolean",
+          "default": true,
+          "description": "Click a pet to play its reaction animation.",
+          "order": 4
+        },
+        "pixelPets.throwPets": {
+          "type": "boolean",
+          "default": true,
+          "description": "Allow picking up and throwing pets by dragging.",
+          "order": 4
+        },
         "pixelPets.throwBall": {
           "type": "boolean",
           "default": true,

@@ -7,6 +7,7 @@ import { call } from './orca';
 export interface Settings {
   maxPets: number;
   movementSpeed: 'fast' | 'normal' | 'slow';
+  petOnClick: boolean;
   petSize: 'large' | 'medium' | 'nano' | 'small';
   randomSpawnPool: 'all' | 'animals' | 'anime' | 'pokemon';
   scene: string;
@@ -14,6 +15,7 @@ export interface Settings {
   sceneTheme: 'auto' | 'dark' | 'light';
   shinyProbability: number;
   throwBall: boolean;
+  throwPets: boolean;
 }
 
 interface Declared {

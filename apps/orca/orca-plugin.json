@@ -128,6 +128,20 @@
         "default": "normal"
       },
       {
+        "key": "petOnClick",
+        "title": "Pet on click",
+        "description": "Click a pet to play its reaction animation.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "throwPets",
+        "title": "Pick up and throw pets",
+        "description": "Allow picking up and throwing pets by dragging.",
+        "type": "boolean",
+        "default": true
+      },
+      {
         "key": "throwBall",
         "title": "Play with ball",
         "description": "Click the scene to throw a ball, or drag to fling it.",

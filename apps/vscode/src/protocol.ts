@@ -2,12 +2,14 @@
 export interface Settings {
   maxPets: number;
   movementSpeed: 'fast' | 'normal' | 'slow';
+  petOnClick: boolean;
   petSize: 'large' | 'medium' | 'nano' | 'small';
   randomSpawnPool: 'all' | 'animals' | 'anime' | 'pokemon';
   scene: string;
   sceneTheme: 'auto' | 'dark' | 'light';
   shinyProbability: number;
   throwBall: boolean;
+  throwPets: boolean;
 }
 
 export interface Pet {

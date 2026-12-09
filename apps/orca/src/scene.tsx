@@ -295,6 +295,7 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
     return { x: e.clientX - rect.left, y: e.clientY - rect.top };
   };
   const greet = (id: string) => {
+    if (!settings.petOnClick) return;
     const frame = framesRef.current.get(id);
     const species = frame && byId.get(frame.species);
     if (!frame || !species) return;
@@ -427,7 +428,12 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
             height: size,
             touchAction: 'none',
             userSelect: 'none',
-            cursor: canPickUp(byId.get(p.species)!) ? 'grab' : 'pointer'
+            cursor:
+              settings.throwPets && canPickUp(byId.get(p.species)!)
+                ? 'grab'
+                : settings.petOnClick
+                  ? 'pointer'
+                  : 'default'
           }}
           aria-label={`Greet ${byId.get(p.species)!.name}`}
           className='pet'
@@ -452,7 +458,7 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
             if (e.button !== 0 || petDragRef.current) return;
             const f = framesRef.current.get(p.id)!;
             const species = byId.get(p.species)!;
-            if (!canPickUp(species)) return;
+            if (!settings.throwPets || !canPickUp(species)) return;
             e.preventDefault();
             e.stopPropagation();
             e.currentTarget.setPointerCapture(e.pointerId);

@@ -22,6 +22,8 @@ function readSettings(): Settings {
     petSize: c.get('petSize', 'medium'),
     movementSpeed: c.get('movementSpeed', 'normal'),
     throwBall: c.get('throwBall', true),
+    throwPets: c.get('throwPets', true),
+    petOnClick: c.get('petOnClick', true),
     randomSpawnPool: c.get('randomSpawnPool', 'all'),
     maxPets: c.get('maxPets', 20),
     shinyProbability: c.get('shinyProbability', 1 / 8192)

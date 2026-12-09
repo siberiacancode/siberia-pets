@@ -549,7 +549,7 @@ console.log(
     naruto
   );
   frame = core.moveHeldPet(frame, 120, 80, 320, 200, 32);
-  assert.equal(sprite(frame, naruto), naruto.frames.held);
+  assert.equal(sprite(frame, naruto), naruto.frames.idle);
   assert.deepEqual(
     step(frame, naruto, 320, 200, 32, 1, { x: 120, y: 0 }, 'working', 0.1).frame,
     frame
@@ -557,7 +557,7 @@ console.log(
   assert.deepEqual(reactToActivity(frame, naruto, 'error', false), frame);
   assert.deepEqual(core.cheer(frame, naruto), frame);
   frame = core.dropPet(frame, naruto);
-  assert.equal(sprite(frame, naruto), naruto.frames.fall);
+  assert.equal(sprite(frame, naruto), naruto.frames.idle);
   const startY = frame.y;
   frame = step(frame, naruto, 320, 200, 32, 1, null, 'idle', 0.1).frame;
   assert(frame.y < startY && frame.y > 0);

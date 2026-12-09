@@ -556,7 +556,7 @@ console.log(
   );
   assert.deepEqual(reactToActivity(frame, naruto, 'error', false), frame);
   assert.deepEqual(core.cheer(frame, naruto), frame);
-  frame = core.dropPet(frame, naruto);
+  frame = core.dropPet(frame, naruto, frame.heldAt + 200);
   assert.equal(sprite(frame, naruto), naruto.frames.idle);
   const startY = frame.y;
   frame = step(frame, naruto, 320, 200, 32, 1, null, 'idle', 0.1).frame;
@@ -601,7 +601,7 @@ for (const species of catalog) {
   );
   assert.deepEqual(reactToActivity(held, species, 'error', false), held);
   const lifted = core.moveHeldPet(held, 100, 80, 320, 200, 32);
-  let dropped = core.dropPet(lifted, species);
+  let dropped = core.dropPet(lifted, species, lifted.heldAt + 200);
   assert.equal(dropped.state, 'dropped');
   assert.equal(sprite(dropped, species), species.frames.fall ?? species.idle);
   dropped = step(dropped, species, 320, 200, 32, 1, null, 'idle', 0.1).frame;
@@ -628,4 +628,53 @@ for (const species of catalog) {
   assert.equal(core.cheer(progressed, species), progressed, species.id);
   const finished = { ...progressed, remaining: 0 };
   assert(core.cheer(finished, species).remaining > 0, species.id);
+}
+
+// Throw momentum, stale releases, wall/ceiling collisions and landing use the shared engine.
+{
+  const species = catalog.find((s) => s.id === 'anime:naruto:default');
+  const start = initialFrame({ id: 'fling', species: species.id }, species, 320, 32);
+  const held = core.pickUp({ ...start, x: 100, y: 40 }, species, 1000);
+  const moved = core.moveHeldPet(held, 120, 55, 320, 200, 32, 1050);
+  const thrown = core.dropPet(moved, species, 1060);
+  assert.equal(thrown.throwSpeed, 400);
+  assert.equal(thrown.fallSpeed, -300);
+  const tick = (frame) => step(frame, species, 320, 200, 32, 1, null, 'idle', 0.05, () => 0).frame;
+  const flying = tick(thrown);
+  assert(flying.x > thrown.x && flying.y > thrown.y, 'Throw travels sideways and upward');
+  const stale = core.dropPet(moved, species, 1300);
+  assert.equal(stale.throwSpeed, 0);
+  assert.equal(stale.fallSpeed, 0);
+  const wall = tick({ ...thrown, x: 295, throwSpeed: 400 });
+  assert.equal(wall.x, 294, 'Visible sprite reaches the actual right wall');
+  assert(wall.throwSpeed < 0, 'Wall leaves a small recoil');
+  const leftWall = tick({ ...thrown, x: -7, throwSpeed: -400 });
+  assert.equal(leftWall.x, -6, 'Visible sprite reaches the actual left wall');
+  assert(leftWall.throwSpeed > 0);
+  assert(Math.abs(wall.throwSpeed) <= 32, 'Wall absorbs at least 92% of horizontal speed');
+  const ceiling = tick({ ...thrown, y: 167 });
+  assert(
+    ceiling.y <= 168 && ceiling.fallSpeed === 0,
+    'Ceiling stops upward motion without a bounce'
+  );
+  let landing = thrown;
+  for (let i = 0; i < 100 && landing.state === 'dropped'; i++) landing = tick(landing);
+  assert.equal(landing.y, 0);
+  assert.equal(landing.throwSpeed, 0);
+  assert.equal(landing.fallSpeed, 0);
+  for (const x of [-6, 294]) {
+    const landed = tick({ ...thrown, x, y: 0.1, throwSpeed: 0, fallSpeed: 100 });
+    assert.equal(landed.y, 0);
+    assert.equal(landed.x, x);
+    let resting = landed;
+    for (let i = 0; i < 10; i++) {
+      resting = tick(resting);
+      assert.equal(resting.x, x, 'Landing outside the walking inset does not teleport');
+    }
+  }
+  const grabbed = core.pickUp(flying, species, 1100);
+  assert.equal(grabbed.throwSpeed, 0);
+  assert.equal(grabbed.fallSpeed, 0);
+  const launch = core.dropPet({ ...moved, y: 0 }, species, 1060);
+  assert.equal(launch.state, 'dropped', 'An upward throw can launch from ground level');
 }

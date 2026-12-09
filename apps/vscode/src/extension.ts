@@ -103,6 +103,38 @@ export function activate(context: vscode.ExtensionContext) {
 
   const pick = () => showPetPicker(catalog, add);
 
+  const remove = async () => {
+    const pets = view.pets;
+    if (pets.length === 0) {
+      void vscode.window.showInformationMessage('No pets in the scene.');
+      return;
+    }
+    const items: (vscode.QuickPickItem & { petId?: string })[] = [
+      { label: '$(trash) Remove all pets', alwaysShow: true },
+      { label: 'In the scene', kind: vscode.QuickPickItemKind.Separator },
+      ...pets.map((pet, index) => {
+        const species = byId.get(pet.species);
+        return {
+          petId: pet.id,
+          label: species?.name ?? pet.species,
+          description: `Pet ${index + 1}${species && species.variant !== 'default' ? ` · ${species.variant}` : ''}`,
+          iconPath: species ? vscode.Uri.parse(species.idle) : undefined
+        };
+      })
+    ];
+    const chosen = await vscode.window.showQuickPick(items, {
+      title: 'Remove pets',
+      placeHolder: 'Choose a pet to remove, or remove all pets',
+      matchOnDescription: true
+    });
+    if (!chosen) return;
+    try {
+      await view.setPets(chosen.petId ? view.pets.filter((pet) => pet.id !== chosen.petId) : []);
+    } catch {
+      void vscode.window.showErrorMessage('Could not remove pets. Please try again.');
+    }
+  };
+
   const random = () => {
     const settings = readSettings();
     const pool = catalog.filter(
@@ -123,6 +155,7 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.window.registerWebviewViewProvider(VIEW, view),
     vscode.commands.registerCommand(`${SECTION}.add`, pick),
     vscode.commands.registerCommand(`${SECTION}.random`, random),
+    vscode.commands.registerCommand(`${SECTION}.remove`, remove),
     vscode.commands.registerCommand(`${SECTION}.removeAll`, () => view.setPets([])),
     vscode.commands.registerCommand(`${SECTION}.throwBall`, () => view.post({ type: 'throwBall' })),
     vscode.commands.registerCommand(`${SECTION}.openSettings`, () =>

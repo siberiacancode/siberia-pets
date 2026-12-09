@@ -60,6 +60,12 @@
         }
       },
       {
+        "command": "pixelPets.remove",
+        "title": "Remove pets",
+        "category": "Pixel Pets",
+        "icon": "$(trash)"
+      },
+      {
         "command": "pixelPets.removeAll",
         "title": "Remove all pets",
         "category": "Pixel Pets",
@@ -90,7 +96,7 @@
           "group": "navigation@2"
         },
         {
-          "command": "pixelPets.removeAll",
+          "command": "pixelPets.remove",
           "when": "view == pixelPets.view",
           "group": "navigation@3"
         },

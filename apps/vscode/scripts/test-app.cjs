@@ -39,14 +39,14 @@ for (const [key, p] of Object.entries(props))
     assert.equal(p.enumItemLabels.length, p.enum.length, `${key}: one label per value`);
   }
 
-// Every command exists, and the view's title bar shows add, random, remove all and settings.
+// Every command exists, and the view's title bar shows add, random, remove and settings.
 const commands = pkg.contributes.commands.map((c) => c.command);
 const source = fs.readFileSync('src/extension.ts', 'utf8');
 for (const c of commands)
   assert(source.includes(`\${SECTION}.${c.split('.')[1]}\``), `Command not registered: ${c}`);
 assert.deepEqual(
   pkg.contributes.menus['view/title'].map((m) => m.command),
-  ['pixelPets.add', 'pixelPets.random', 'pixelPets.removeAll', 'pixelPets.openSettings']
+  ['pixelPets.add', 'pixelPets.random', 'pixelPets.remove', 'pixelPets.openSettings']
 );
 for (const file of [
   pkg.icon,

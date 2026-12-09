@@ -10,8 +10,8 @@ import type { WidgetConfig } from '../lib/config';
 import { byId, catalog, scenes } from '../lib/assets';
 import { decodeConfig, defaultConfig, encodeConfig, MAX_PETS } from '../lib/config';
 import { messages } from '../lib/messages';
-import { PetScene } from './pet-scene';
 import { PlatformLinks } from './platform-links';
+import { ScenePreview } from './scene-preview';
 import { Button } from './ui/button';
 import { ButtonGroup } from './ui/button-group';
 import { ExternalLinkIcon } from './ui/external-link-icon';
@@ -166,29 +166,39 @@ const BuilderContent = ({
             </div>
           </a>
           <div className='header-tools'>
-            <Select
-              options={[
-                { value: 'ru', label: 'Русский' },
-                { value: 'en', label: 'English' },
-                { value: 'zh', label: '中文' }
-              ]}
-              ariaLabel={t('Язык интерфейса')}
-              className='language-select'
-              container={builderRef.current}
-              value={locale}
-              onChange={(value) => {
-                const next = value as 'en' | 'ru' | 'zh';
-                setLocale(next);
-                localStorage.setItem(localeKey, next);
-                document.documentElement.lang = next === 'zh' ? 'zh-CN' : next;
-              }}
-            />
+            <div
+              aria-busy={!ready}
+              className={ready ? 'language-control' : 'language-control skeleton'}
+              inert={!ready}
+            >
+              <Select
+                options={[
+                  { value: 'ru', label: 'Русский' },
+                  { value: 'en', label: 'English' },
+                  { value: 'zh', label: '中文' }
+                ]}
+                ariaLabel={t('Язык интерфейса')}
+                className='language-select'
+                container={builderRef.current}
+                value={locale}
+                onChange={(value) => {
+                  const next = value as 'en' | 'ru' | 'zh';
+                  setLocale(next);
+                  localStorage.setItem(localeKey, next);
+                  document.documentElement.lang = next === 'zh' ? 'zh-CN' : next;
+                }}
+              />
+            </div>
             <PlatformLinks className='header-links' />
           </div>
         </header>
 
         <section aria-label={t('Ссылка и управление виджетом')} className='tool-toolbar'>
-          <div className='widget-link'>
+          <div
+            aria-busy={!ready}
+            className={ready ? 'widget-link' : 'widget-link skeleton'}
+            inert={!ready}
+          >
             <input
               readOnly
               aria-label={t('Ссылка на виджет')}
@@ -315,7 +325,7 @@ const BuilderContent = ({
         </p>
 
         <section aria-label={t('Предпросмотр виджета')} className='preview'>
-          <PetScene config={config} />
+          <ScenePreview config={ready ? config : null} />
         </section>
 
         <footer className='tool-footer'>
@@ -701,7 +711,7 @@ export const Builder = () => {
     if (saved === 'en' || saved === 'zh') setLocale(saved);
   }, []);
   return (
-    <IntlProvider locale={locale} messages={messages[locale]}>
+    <IntlProvider defaultLocale='ru' locale={locale} messages={messages[locale]}>
       <BuilderContent locale={locale} setLocale={setLocale} />
     </IntlProvider>
   );

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import type { WidgetConfig } from '../lib/config';
 
 import { decodeConfig } from '../lib/config';
-import { PetScene } from './pet-scene';
+import { ScenePreview } from './scene-preview';
 
 export const Widget = () => {
   const [config, setConfig] = useState<WidgetConfig | null>(null);
@@ -21,5 +21,9 @@ export const Widget = () => {
     window.addEventListener('hashchange', read);
     return () => window.removeEventListener('hashchange', read);
   }, []);
-  return <main className='widget'>{config && <PetScene config={config} />}</main>;
+  return (
+    <main className='widget'>
+      <ScenePreview config={config} />
+    </main>
+  );
 };

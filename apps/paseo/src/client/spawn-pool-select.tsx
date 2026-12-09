@@ -140,16 +140,6 @@ export const SpawnPoolSelect = ({
                   </Pressable>
                 );
               })}
-              <Text
-                style={{
-                  color: colors.foregroundMuted,
-                  fontSize: 11,
-                  paddingHorizontal: 8,
-                  paddingVertical: 6
-                }}
-              >
-                Select one or more categories
-              </Text>
             </View>
           )}
         </View>

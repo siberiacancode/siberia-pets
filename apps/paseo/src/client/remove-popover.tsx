@@ -92,7 +92,6 @@ export const RemovePopover = ({ theme: hostTheme, close, layout }: PluginPopover
                     </Text>
                   )}
                 </View>
-                <Icon color={colors.foregroundMuted} name='X' size={14} />
               </MenuRow>
             );
           }}

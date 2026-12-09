@@ -149,12 +149,23 @@
         "default": true
       },
       {
-        "key": "randomSpawnPool",
-        "title": "Random pet pool",
-        "type": "string",
-        "enum": ["all", "animals", "pokemon", "anime"],
-        "enumLabels": ["All", "Animals", "Pokémon", "Anime"],
-        "default": "all"
+        "key": "randomSpawnAnimals",
+        "title": "Random pool · Animals",
+        "description": "Choose categories for random pets.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "randomSpawnPokemon",
+        "title": "Random pool · Pokémon",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "randomSpawnAnime",
+        "title": "Random pool · Anime",
+        "type": "boolean",
+        "default": true
       },
       {
         "key": "maxPets",

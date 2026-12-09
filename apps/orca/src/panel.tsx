@@ -46,15 +46,17 @@ export const Panel = () => {
   const mode = settings.sceneTheme === 'auto' ? scheme : settings.sceneTheme;
   const full = pets.length >= settings.maxPets;
 
+  const spawnPacks = [
+    ...(settings.randomSpawnAnimals ? ['animals'] : []),
+    ...(settings.randomSpawnPokemon ? ['pokemon'] : []),
+    ...(settings.randomSpawnAnime ? ['anime'] : [])
+  ];
+
   const random = () => {
     if (!ready || full) return;
-    const pool = catalog.filter(
-      (s) =>
-        (settings.randomSpawnPool === 'all' || s.pack === settings.randomSpawnPool) &&
-        s.variant !== 'shiny'
-    );
-    if (pool.length === 0) return;
-    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    const candidates = catalog.filter((s) => spawnPacks.includes(s.pack) && s.variant !== 'shiny');
+    if (candidates.length === 0) return;
+    const chosen = candidates[Math.floor(Math.random() * candidates.length)];
     const shiny =
       chosen.pack === 'pokemon' && Math.random() < settings.shinyProbability
         ? byId.get(chosen.id.replace(/:[^:]+$/, ':shiny'))
@@ -70,7 +72,7 @@ export const Panel = () => {
           <button
             aria-label='Random pet'
             className='icon-button'
-            disabled={!ready || full}
+            disabled={!ready || spawnPacks.length === 0 || full}
             title='Random pet'
             type='button'
             onClick={random}

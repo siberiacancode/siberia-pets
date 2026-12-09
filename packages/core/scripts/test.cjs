@@ -619,3 +619,13 @@ for (const species of catalog) {
 console.log(
   `Pickup, idle sprite fallback, suspension, re-grabbing and landing passed for all ${catalog.length} pets.`
 );
+
+// Repeated greetings keep the current animation's progress until it finishes.
+for (const species of catalog) {
+  const start = initialFrame({ id: 'repeat-greeting', species: species.id }, species, 320, 32);
+  const cheering = core.cheer(start, species);
+  const progressed = { ...cheering, remaining: cheering.remaining / 2 };
+  assert.equal(core.cheer(progressed, species), progressed, species.id);
+  const finished = { ...progressed, remaining: 0 };
+  assert(core.cheer(finished, species).remaining > 0, species.id);
+}

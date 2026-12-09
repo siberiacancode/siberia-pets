@@ -183,6 +183,7 @@ export function cheer(frame: Frame, species: Species): Frame {
   const state =
     species.behavior.cheer.find((name) => species.behavior.states[name]) ??
     species.behavior.initial;
+  if (frame.state === state && frame.remaining > 0) return frame;
   return {
     ...enterState(frame, species, state),
     remaining: species.behavior.states[state]?.reactionDuration ?? 3

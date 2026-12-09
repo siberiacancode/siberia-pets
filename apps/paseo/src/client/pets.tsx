@@ -577,7 +577,6 @@ export const Pets = (
                             y: frame.y,
                             moved: false
                           };
-                          framesRef.current.set(id, pickUp(frame, byId.get(frame.species)!));
                         },
                         move: (event) => {
                           event.preventDefault();
@@ -588,9 +587,19 @@ export const Pets = (
                           const dx = event.nativeEvent.pageX - d.pageX;
                           const dy = event.nativeEvent.pageY - d.pageY;
                           d.moved ||= Math.hypot(dx, dy) > 3;
+                          if (!d.moved) return;
                           framesRef.current.set(
                             id,
-                            moveHeldPet(frame, d.x + dx, d.y - dy, width, height - ground, size)
+                            moveHeldPet(
+                              frame.state === 'held'
+                                ? frame
+                                : pickUp(frame, byId.get(frame.species)!),
+                              d.x + dx,
+                              d.y - dy,
+                              width,
+                              height - ground,
+                              size
+                            )
                           );
                         },
                         end: () => {

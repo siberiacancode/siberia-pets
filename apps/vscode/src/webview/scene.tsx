@@ -474,18 +474,25 @@ export const Scene = ({ settings, assets, available, throws, pets, mode, reduced
               moved: false
             };
             suppressClickRef.current = null;
-            framesRef.current.set(p.id, pickUp(f, species));
           }}
           onPointerMove={(e) => {
             const d = petDragRef.current;
             if (!d || d.id !== p.id || d.pointer !== e.pointerId) return;
             const point = local(e);
             d.moved ||= Math.hypot(point.x - d.startX, point.y - d.startY) > 3;
+            if (!d.moved) return;
             const f = framesRef.current.get(p.id);
             if (f)
               framesRef.current.set(
                 p.id,
-                moveHeldPet(f, point.x - d.x, d.y - point.y, width, height - ground, size)
+                moveHeldPet(
+                  f.state === 'held' ? f : pickUp(f, byId.get(f.species)!),
+                  point.x - d.x,
+                  d.y - point.y,
+                  width,
+                  height - ground,
+                  size
+                )
               );
           }}
           onPointerUp={releasePet}

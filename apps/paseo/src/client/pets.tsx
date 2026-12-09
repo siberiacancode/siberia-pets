@@ -373,9 +373,7 @@ export const Pets = (
   function random() {
     if (!ready || roster.length >= settings.maxPets) return;
     const pool = catalog.filter(
-      (s) =>
-        (settings.randomSpawnPool === 'all' || s.pack === settings.randomSpawnPool) &&
-        s.variant !== 'shiny'
+      (s) => settings.randomSpawnPool.includes(s.pack) && s.variant !== 'shiny'
     );
     if (pool.length === 0) return;
     const chosen = pool[Math.floor(Math.random() * pool.length)];
@@ -388,7 +386,13 @@ export const Pets = (
   const openCatalog = () => props.openPopover(CatalogPopover);
   const actions = [
     { name: 'Plus', label: 'Add pet', action: openCatalog },
-    { name: 'Shuffle', label: 'Random pet', action: random },
+    {
+      name: 'Shuffle',
+      label: 'Random pet',
+      disabled:
+        !ready || settings.randomSpawnPool.length === 0 || roster.length >= settings.maxPets,
+      action: random
+    },
     {
       name: 'Trash2',
       label: 'Remove pets',

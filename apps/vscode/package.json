@@ -215,21 +215,27 @@
           "order": 4
         },
         "pixelPets.randomSpawnPool": {
-          "type": "string",
-          "enum": [
-            "all",
-            "animals",
-            "pokemon",
-            "anime"
-          ],
-          "enumItemLabels": [
-            "All",
-            "Animals",
-            "Pokémon",
-            "Anime"
-          ],
-          "default": "all",
-          "description": "Which pets the Random pet button picks from.",
+          "type": "object",
+          "properties": {
+            "Animals": {
+              "type": "boolean",
+              "default": true
+            },
+            "Pokémon": {
+              "type": "boolean",
+              "default": true
+            },
+            "Anime": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          "additionalProperties": false,
+          "default": {
+            "Animals": true,
+            "Pokémon": true,
+            "Anime": true
+          },
           "order": 5
         },
         "pixelPets.maxPets": {

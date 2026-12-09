@@ -18,7 +18,11 @@ export async function run() {
     assert(commands.includes(command), `Missing command: ${command}`);
   const configuration = vscode.workspace.getConfiguration('pixelPets');
   for (const pool of ['animals', 'pokemon', 'anime']) {
-    await configuration.update('randomSpawnPool', pool, vscode.ConfigurationTarget.Global);
+    await configuration.update(
+      'randomSpawnPool',
+      { Animals: pool === 'animals', Pokémon: pool === 'pokemon', Anime: pool === 'anime' },
+      vscode.ConfigurationTarget.Global
+    );
     await vscode.commands.executeCommand('pixelPets.random');
   }
   await vscode.commands.executeCommand('pixelPets.view.focus');

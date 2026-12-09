@@ -4,7 +4,7 @@ export interface Settings {
   movementSpeed: 'fast' | 'normal' | 'slow';
   petOnClick: boolean;
   petSize: 'large' | 'medium' | 'nano' | 'small';
-  randomSpawnPool: 'all' | 'animals' | 'anime' | 'pokemon';
+  randomSpawnPool: ('animals' | 'anime' | 'pokemon')[];
   scene: string;
   sceneTheme: 'auto' | 'dark' | 'light';
   shinyProbability: number;

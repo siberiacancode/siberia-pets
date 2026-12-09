@@ -5,6 +5,7 @@ import * as vscode from 'vscode';
 import type { Pet, Settings, ToView } from './protocol';
 
 import { showPetPicker } from './picker';
+import { normalizeSpawnPool } from './spawn-pool';
 
 const SECTION = 'pixelPets';
 const VIEW = `${SECTION}.view`;
@@ -16,6 +17,7 @@ const newPet = (species: string): Pet => ({ id: `${Date.now()}-${counter++}`, sp
 
 function readSettings(): Settings {
   const c = vscode.workspace.getConfiguration(SECTION);
+  const randomSpawnPool = normalizeSpawnPool(c.get('randomSpawnPool'));
   return {
     scene: c.get('scene', 'sakura-forest'),
     sceneTheme: c.get('sceneTheme', 'auto'),
@@ -24,7 +26,7 @@ function readSettings(): Settings {
     throwBall: c.get('throwBall', true),
     throwPets: c.get('throwPets', true),
     petOnClick: c.get('petOnClick', true),
-    randomSpawnPool: c.get('randomSpawnPool', 'all'),
+    randomSpawnPool,
     maxPets: c.get('maxPets', 20),
     shinyProbability: c.get('shinyProbability', 1 / 8192)
   };
@@ -140,11 +142,14 @@ export function activate(context: vscode.ExtensionContext) {
   const random = () => {
     const settings = readSettings();
     const pool = catalog.filter(
-      (s) =>
-        (settings.randomSpawnPool === 'all' || s.pack === settings.randomSpawnPool) &&
-        s.variant !== 'shiny'
+      (s) => settings.randomSpawnPool.includes(s.pack) && s.variant !== 'shiny'
     );
-    if (pool.length === 0) return;
+    if (pool.length === 0) {
+      void vscode.window.showInformationMessage(
+        'Select categories in Settings → Pixel Pets → Random Spawn Pool.'
+      );
+      return;
+    }
     const chosen = pool[Math.floor(Math.random() * pool.length)];
     const shiny =
       chosen.pack === 'pokemon' && Math.random() < settings.shinyProbability

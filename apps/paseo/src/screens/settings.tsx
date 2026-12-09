@@ -12,6 +12,7 @@ import { Text, View } from 'react-native';
 import type { Settings } from '../shared/preferences';
 
 import { backgrounds } from '../client/backgrounds';
+import { SpawnPoolSelect } from '../client/spawn-pool-select';
 import { useSurface } from '../client/use-surface';
 import { defaults } from '../shared/preferences';
 import { VERSION } from '../version';
@@ -125,12 +126,11 @@ export const SettingsScreen = ({ theme }: PluginSurfaceProps) => {
       </SettingsSection>
       <SettingsSection title='Spawning'>
         <SettingsCard>
-          <SettingsSelect
+          <SpawnPoolSelect
             disabled={!ready}
-            label='Random spawn pool'
-            options={options(['all', 'animals', 'pokemon', 'anime'])}
+            theme={theme}
             value={s.randomSpawnPool}
-            onValueChange={(v) => change('randomSpawnPool', v as Settings['randomSpawnPool'])}
+            onValueChange={(value) => change('randomSpawnPool', value)}
           />
           <SettingsSelect
             disabled={!ready}

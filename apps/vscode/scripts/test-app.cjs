@@ -28,9 +28,7 @@ const type = fs
   .match(/export interface Settings \{([^}]*)\}/)[1];
 const keys = [...type.matchAll(/^\s*(\w+):/gm)].map((m) => m[1]).sort();
 assert.deepEqual(
-  Object.keys(props)
-    .map((k) => k.replace('pixelPets.', ''))
-    .sort(),
+  [...new Set(Object.keys(props).map((k) => k.replace('pixelPets.', '').split('.')[0]))].sort(),
   keys
 );
 for (const [key, p] of Object.entries(props))
@@ -38,6 +36,14 @@ for (const [key, p] of Object.entries(props))
     assert(p.enum.includes(p.default), `${key}: default not in enum`);
     assert.equal(p.enumItemLabels.length, p.enum.length, `${key}: one label per value`);
   }
+
+assert.equal(props['pixelPets.randomSpawnPool'].type, 'object');
+assert.equal(props['pixelPets.randomSpawnPool'].additionalProperties, false);
+for (const pack of ['Animals', 'Pokémon', 'Anime']) {
+  const setting = props['pixelPets.randomSpawnPool'].properties[pack];
+  assert.equal(setting.type, 'boolean');
+  assert.equal(setting.default, true);
+}
 
 // Every command exists, and the view's title bar shows add, random, remove and settings.
 const commands = pkg.contributes.commands.map((c) => c.command);

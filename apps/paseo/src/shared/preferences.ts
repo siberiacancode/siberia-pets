@@ -1,6 +1,13 @@
 import { defineSettings } from '@getpaseo/plugin';
 import { z } from 'zod';
 
+export const spawnPacks = ['animals', 'pokemon', 'anime'] as const;
+
+const randomSpawnPool = z.preprocess(
+  (value) => (value === 'all' ? [...spawnPacks] : typeof value === 'string' ? [value] : value),
+  z.array(z.enum(spawnPacks)).default([...spawnPacks])
+);
+
 export const schema = z.object({
   placement: z.enum(['header', 'footer']).default('header'),
   showToolbar: z.boolean().default(true),
@@ -9,7 +16,7 @@ export const schema = z.object({
   sceneHeight: z.enum(['compact', 'normal', 'tall']).default('normal'),
   petSize: z.enum(['nano', 'small', 'medium', 'large']).default('medium'),
   movementSpeed: z.enum(['slow', 'normal', 'fast']).default('normal'),
-  randomSpawnPool: z.enum(['all', 'animals', 'pokemon', 'anime']).default('all'),
+  randomSpawnPool,
   maxPets: z.number().int().min(1).max(50).default(20),
   shinyProbability: z
     .number()

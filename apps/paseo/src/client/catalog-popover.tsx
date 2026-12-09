@@ -7,18 +7,15 @@ import { FlatList, Image, Pressable, Text, View } from 'react-native';
 
 import { themeStore } from '../stores/theme.store';
 import { catalog } from './catalog';
-import { hoverFill, MenuRow, RADIUS, selectedFill } from './ui';
+import { hoverFill, MenuRow, PET_MENU, RADIUS, selectedFill } from './ui';
 import { useSurface } from './use-surface';
 
 let counter = 0;
 export const newPet = (species: string) => ({ id: `${Date.now()}-${counter++}`, species });
 
-const ROW = 32;
-const SPRITE = 28;
+const ROW = PET_MENU.rowHeight;
+const SPRITE = PET_MENU.spriteSize;
 const MAX_ROWS = 9;
-// PluginPopoverContent pads by 12 with a gap of 8. Pull back to a menu's 4px inset.
-const HOST_PADDING = 12;
-const INSET = 4;
 
 interface HoverState {
   hovered?: boolean;
@@ -54,7 +51,11 @@ export const CatalogPopover = ({ theme: hostTheme, close, layout }: PluginPopove
 
   return (
     <View
-      style={{ width: layout.compact ? undefined : 288, margin: -(HOST_PADDING - INSET), gap: 4 }}
+      style={{
+        width: layout.compact ? undefined : PET_MENU.width,
+        margin: PET_MENU.margin,
+        gap: PET_MENU.gap
+      }}
     >
       <View
         style={{

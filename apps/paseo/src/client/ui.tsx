@@ -16,6 +16,15 @@ type Colors = PluginTheme['colors'];
 type State = PressableStateCallbackType & { hovered?: boolean };
 export type TooltipSide = 'bottom' | 'top';
 
+export const PET_MENU = {
+  rowHeight: 32,
+  spriteSize: 28,
+  width: 288,
+  // Host popover padding is 12px; keep a 4px menu inset.
+  margin: -8,
+  gap: 4
+} as const;
+
 export const RADIUS = 6;
 export const ICON_BUTTON = 28;
 const TOOLTIP_WIDTH = 200;

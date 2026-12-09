@@ -41,6 +41,7 @@ import { backgrounds, useSceneMode } from './backgrounds';
 import { byId, catalog } from './catalog';
 import { CatalogPopover, newPet } from './catalog-popover';
 import { useReducedMotion } from './reduced-motion';
+import { RemovePopover } from './remove-popover';
 import { SceneLayer } from './scene-layer';
 import { IconButton } from './ui';
 import { useSurface } from './use-surface';
@@ -286,7 +287,7 @@ export const Pets = (
     dragRef.current = null;
     ballRef.current = null;
     // Visibility mirrors the imperative animation state.
-    // eslint-disable-next-line react/set-state-in-effect
+
     setBallVisible(false);
   }
   function placeBall(x: number, y: number, vx: number, vy: number) {
@@ -390,10 +391,9 @@ export const Pets = (
     { name: 'Shuffle', label: 'Random pet', action: random },
     {
       name: 'Trash2',
-      label: 'Remove all',
-      action: () => {
-        void update({ pets: [] });
-      }
+      label: 'Remove pets',
+      disabled: !ready || roster.length === 0,
+      action: () => props.openPopover(RemovePopover)
     },
     { name: 'Settings', label: 'Settings', action: props.openSettings }
   ];
@@ -447,6 +447,7 @@ export const Pets = (
               <IconButton
                 key={a.name}
                 colors={theme.colors}
+                disabled={a.disabled}
                 icon={a.name}
                 label={a.label}
                 tooltipAlign={i === actions.length - 1 ? 'end' : 'center'}

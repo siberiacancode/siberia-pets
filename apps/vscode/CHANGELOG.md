@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+
+- Updated dog sprites and animations in the shared pet catalog.
+- Added falling and held animations for Akita.
+
 ## 1.0.0
 
 - First release: a Pets section in the Explorer with 13 scenes in light and dark, hundreds of pets, shiny variants and ball play.

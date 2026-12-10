@@ -2,7 +2,7 @@
   "publisher": "siberiacancode",
   "name": "vscode-pixel-pets",
   "displayName": "VSCode Pixel Pets",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Pixel pets that walk and play in a tiny world in your VS Code sidebar.",
   "license": "MIT",

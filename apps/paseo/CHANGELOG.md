@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0
+
+- Updated dog sprites and animations in the shared pet catalog.
+- Added falling and held animations for Akita.
+
 ## 0.7.0
 
 - New Winter Valley scene in place of Winter Forest, and a sharp full-size Sakura Forest. Your chosen scene stays selected.

@@ -24,7 +24,7 @@ export const speciesRows: readonly SpeciesRow[] = [
   ['animals', 'cockatiel', 'whiteface', 0, null, 'idle run swipe walk walk_fast with_ball'],
   ['animals', 'crab', 'red', 0, null, 'idle run swipe walk walk_fast with_ball'],
   ['animals', 'deno', 'green', 0, null, 'idle run swipe walk walk_fast with_ball'],
-  ['animals', 'dog', 'akita', 0, null, 'idle lie run swipe walk walk_fast with_ball'],
+  ['animals', 'dog', 'akita', 0, null, 'idle lie run swipe walk walk_fast with_ball held fall'],
   ['animals', 'dog', 'black', 0, null, 'idle lie run swipe walk walk_fast with_ball'],
   ['animals', 'dog', 'brown', 0, null, 'idle lie run swipe walk walk_fast with_ball'],
   ['animals', 'dog', 'red', 0, null, 'idle lie run swipe walk walk_fast with_ball'],

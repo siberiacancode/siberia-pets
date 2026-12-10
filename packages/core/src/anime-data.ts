@@ -24,7 +24,10 @@ export const animeCharacters = [
       walk: 'anime/akita-inu/walk.gif',
       run: 'anime/akita-inu/run.gif',
       sleep: 'anime/akita-inu/sleep.gif',
-      happy: 'anime/akita-inu/happy.gif'
+      happy: 'anime/akita-inu/happy.gif',
+      with_ball: 'anime/akita-inu/with_ball.gif',
+      held: 'anime/akita-inu/held.gif',
+      fall: 'anime/akita-inu/fall.gif'
     }
   },
   {

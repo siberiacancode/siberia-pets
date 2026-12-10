@@ -14,7 +14,7 @@ export const shadowBounds: Record<string, readonly [number, number]> = {
   'animals:cockatiel:whiteface': [64, 90],
   'animals:crab:red': [138, 150],
   'animals:deno:green': [32, 34],
-  'animals:dog:akita': [47, 64],
+  'animals:dog:akita': [42, 64],
   'animals:dog:black': [47, 64],
   'animals:dog:brown': [47, 64],
   'animals:dog:red': [47, 64],

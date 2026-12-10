@@ -541,6 +541,52 @@ console.log(
   'Fixed anime action timings, one-cycle gestures, no repeats and event interruptions passed.'
 );
 
+// Should show each dog's ball animation after catching, then resume its normal behavior.
+for (const [id, nextState] of [
+  ['anime:akita-inu:default', 'idle'],
+  ['animals:dog:akita', 'walkRight']
+]) {
+  const species = catalog.find((entry) => entry.id === id);
+  const start = {
+    ...initialFrame({ id: 'dog-ball', species: id }, species, 1000, 64, () => 0.5),
+    x: 100
+  };
+  const result = step(
+    start,
+    species,
+    1000,
+    200,
+    64,
+    1,
+    { x: 132, y: 4, vx: 0, vy: 0, age: 0 },
+    'idle',
+    0.1
+  );
+  assert(result.caught, id);
+  assert.equal(sprite(result.frame, species), species.frames.with_ball, id);
+  assert.equal(result.frame.remaining, 3, id);
+  const rest = step(
+    { ...result.frame, remaining: 0 },
+    species,
+    1000,
+    200,
+    64,
+    1,
+    null,
+    'idle',
+    0.1,
+    () => 0
+  ).frame;
+  assert.equal(rest.state, nextState, id);
+  assert.equal(sprite(rest, species), nextState === 'idle' ? species.idle : species.walk, id);
+
+  const held = core.moveHeldPet(core.pickUp(start, species), 100, 80, 320, 200, 64);
+  assert(species.frames.held && species.frames.fall, `${id}: dedicated airborne sprites`);
+  assert.equal(sprite(held, species), species.frames.held, id);
+  const dropped = core.dropPet(held, species, held.heldAt + 200);
+  assert.equal(sprite(dropped, species), species.frames.fall, id);
+}
+
 // Should hold Naruto without autonomous movement, then fall, land and resume walking.
 {
   const naruto = catalog.find((s) => s.id === 'anime:naruto:default');

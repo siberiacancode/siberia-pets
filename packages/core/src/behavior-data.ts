@@ -226,7 +226,7 @@ export function createWeightedBehavior(
   const rest: Transition[] = [{ state: 'idle', weight: 1 }];
   const states: Partial<Record<string, BehaviorState>> = {};
   for (const state of Object.keys(frames)) {
-    if (state === 'held' || state === 'fall') continue;
+    if (state === 'held' || state === 'fall' || state === 'with_ball') continue;
     const seconds = durations[state] ?? 5;
     states[state] = {
       bodyMotion:
@@ -254,11 +254,12 @@ export function createWeightedBehavior(
     duration: [Infinity, Infinity],
     next
   };
+  const ballHold = frames.with_ball ? 3 : frames.happy ? source.happyDuration : 5;
   states.idleWithBall = {
-    sprite: frames.happy ? 'happy' : 'idle',
+    sprite: frames.with_ball ? 'with_ball' : frames.happy ? 'happy' : 'idle',
     motion: 'still',
     speed: 0,
-    duration: [frames.happy ? source.happyDuration : 5, frames.happy ? source.happyDuration : 5],
+    duration: [ballHold, ballHold],
     next: rest
   };
   return {

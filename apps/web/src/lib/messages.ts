@@ -1,6 +1,10 @@
 export const messages: Record<'en' | 'ru' | 'zh', Record<string, string>> = {
   ru: {},
   zh: {
+    Взаимодействие: '互动',
+    'Перемещение и бросание питомцев': '移动和抛出宠物',
+    Мяч: '球',
+    'Позволяет бросать мяч на сцену': '允许向场景中投球',
     'Язык интерфейса': '界面语言',
     'Тема виджета': '小组件主题',
     'Ссылка скопирована': '链接已复制',
@@ -55,6 +59,10 @@ export const messages: Record<'en' | 'ru' | 'zh', Record<string, string>> = {
     'Управление виджетом': '小组件操作'
   },
   en: {
+    Взаимодействие: 'Interaction',
+    'Перемещение и бросание питомцев': 'Move and throw pets',
+    Мяч: 'Ball',
+    'Позволяет бросать мяч на сцену': 'Allows throwing a ball onto the scene',
     'Язык интерфейса': 'Interface language',
     'Тема виджета': 'Widget theme',
     'Ссылка скопирована': 'Link copied',

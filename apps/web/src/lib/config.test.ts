@@ -68,3 +68,27 @@ it('Should migrate per-pet sizes to a shared size for old links', () => {
 it('Should reject an unsupported shared size', () => {
   assert.throws(() => decodeConfig(raw({ ...defaultConfig, size: 'giant' })));
 });
+
+it('Should enable interactions when opening a link created before interaction settings', () => {
+  const legacy = {
+    ...defaultConfig,
+    throwBall: undefined,
+    throwPets: undefined,
+    petOnClick: undefined
+  };
+  assert.deepEqual(decodeConfig(raw(legacy)), defaultConfig);
+});
+
+it('Should preserve independent interaction settings in widget links', () => {
+  for (const throwBall of [false, true])
+    for (const throwPets of [false, true])
+      for (const petOnClick of [false, true]) {
+        const config = { ...defaultConfig, throwBall, throwPets, petOnClick };
+        assert.deepEqual(decodeConfig(encodeConfig(config)), config);
+      }
+});
+
+it('Should reject non-boolean interaction settings', () => {
+  for (const key of ['throwBall', 'throwPets', 'petOnClick'])
+    assert.throws(() => decodeConfig(raw({ ...defaultConfig, [key]: 'false' })));
+});

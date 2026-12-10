@@ -5,6 +5,7 @@ import type { SceneLayers } from '@siberia-pets/core';
 import {
   BALL_RADII,
   ballGeometry,
+  canPickUp,
   crispSize,
   footOffset,
   PET_SIZES,
@@ -114,12 +115,14 @@ export const PetScene = ({ config }: { config: WidgetConfig }) => {
   return (
     <div ref={rootRef} aria-label='Сцена с питомцами' className='pet-scene' style={{ height: 240 }}>
       {layers && <Scenery height={height} layers={layers} width={width} />}
-      <button
-        {...scene.functions.ballHandlers}
-        aria-label='Бросить мяч'
-        className='scene-throw'
-        type='button'
-      />
+      {config.throwBall && (
+        <button
+          {...scene.functions.ballHandlers}
+          aria-label='Бросить мяч'
+          className='scene-throw'
+          type='button'
+        />
+      )}
       {config.pets.map((pet) => {
         const species = byId.get(pet.species)!;
         const size = crispSize(PET_SIZES[config.size] * scale, ratio);
@@ -161,9 +164,11 @@ export const PetScene = ({ config }: { config: WidgetConfig }) => {
           <button
             key={pet.id}
             {...scene.functions.petHandlers(pet.id)}
-            aria-label={`Погладить ${species.name}`}
+            aria-label={config.petOnClick ? `Погладить ${species.name}` : species.name}
             className='scene-pet'
+            data-draggable={config.throwPets && canPickUp(species)}
             data-pet={pet.id}
+            disabled={!config.petOnClick && !config.throwPets}
             style={{ bottom: ground - sink, width: size, height: size }}
             type='button'
           >

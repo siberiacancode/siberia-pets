@@ -78,7 +78,8 @@ export const usePetScene = ({
     },
     [radius]
   );
-  const placeBall = (x: number, y: number, vx: number, vy: number) =>
+  const placeBall = (x: number, y: number, vx: number, vy: number) => {
+    if (!config.throwBall) return;
     showBall({
       x: Math.max(radius, Math.min(Math.max(radius, width - radius), x)),
       y: Math.max(
@@ -89,11 +90,13 @@ export const usePetScene = ({
       vy,
       age: 0
     });
+  };
   const local = (event: PointerEvent) => {
     const rect = rootRef.current!.getBoundingClientRect();
     return { x: event.clientX - rect.left, y: event.clientY - rect.top };
   };
   const greet = (id: string) => {
+    if (!config.petOnClick) return;
     const frame = framesRef.current.get(id);
     const species = frame && byId.get(frame.species);
     if (frame && species) framesRef.current.set(id, cheer(frame, species));
@@ -198,7 +201,8 @@ export const usePetScene = ({
           if (event.detail === 0) placeBall(width / 2, height / 3, 4, 5);
         },
         onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
-          if (event.button !== 0 || ballDragRef.current || petDragRef.current) return;
+          if (!config.throwBall || event.button !== 0 || ballDragRef.current || petDragRef.current)
+            return;
           event.currentTarget.setPointerCapture(event.pointerId);
           const { x, y } = local(event);
           ballDragRef.current = {
@@ -256,7 +260,8 @@ export const usePetScene = ({
           greet(id);
         },
         onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
-          if (event.button !== 0 || petDragRef.current || ballDragRef.current) return;
+          if (!config.throwPets || event.button !== 0 || petDragRef.current || ballDragRef.current)
+            return;
           suppressClickRef.current = null;
           const frame = framesRef.current.get(id);
           const species = frame && byId.get(frame.species);

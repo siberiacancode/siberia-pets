@@ -23,7 +23,10 @@ export const configSchema = z.object({
   scene: z.string().refine((id) => scenes.some((scene) => scene.id === id), 'Неизвестная сцена'),
   theme: z.enum(['light', 'dark']),
   speed: z.enum(['slow', 'normal', 'fast']),
-  size: z.enum(['nano', 'small', 'medium', 'large']).default('large')
+  size: z.enum(['nano', 'small', 'medium', 'large']).default('large'),
+  throwBall: z.boolean().default(true),
+  throwPets: z.boolean().default(true),
+  petOnClick: z.boolean().default(true)
 });
 export type WidgetConfig = z.infer<typeof configSchema>;
 export const defaultConfig: WidgetConfig = {
@@ -35,7 +38,10 @@ export const defaultConfig: WidgetConfig = {
   scene: 'ancient-ruins',
   theme: 'dark',
   speed: 'normal',
-  size: 'large'
+  size: 'large',
+  throwBall: true,
+  throwPets: true,
+  petOnClick: true
 };
 export function encodeConfig(config: WidgetConfig) {
   const hash = LZString.compressToEncodedURIComponent(JSON.stringify(configSchema.parse(config)));

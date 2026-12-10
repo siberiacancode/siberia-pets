@@ -680,6 +680,63 @@ const BuilderContent = ({
               onChange={(value) => update({ speed: value as WidgetConfig['speed'] })}
             />
           </div>
+          <div className='setting-row'>
+            <div className='setting-label'>
+              <label htmlFor='interactions'>{t('Взаимодействие')}</label>
+              <span className='setting-help-container'>
+                <button
+                  aria-describedby='interactions-tooltip'
+                  aria-label={t('Взаимодействие')}
+                  className='setting-help'
+                  type='button'
+                >
+                  <span aria-hidden='true'>?</span>
+                </button>
+                <span className='setting-tooltip' id='interactions-tooltip' role='tooltip'>
+                  {t('Перемещение и бросание питомцев')}
+                </span>
+              </span>
+            </div>
+            <input
+              checked={config.throwPets || config.petOnClick}
+              className='setting-switch'
+              id='interactions'
+              role='switch'
+              type='checkbox'
+              onChange={(event) =>
+                update({
+                  throwPets: event.currentTarget.checked,
+                  petOnClick: event.currentTarget.checked
+                })
+              }
+            />
+          </div>
+          <div className='setting-row'>
+            <div className='setting-label'>
+              <label htmlFor='throwBall'>{t('Мяч')}</label>
+              <span className='setting-help-container'>
+                <button
+                  aria-describedby='ball-tooltip'
+                  aria-label={t('Мяч')}
+                  className='setting-help'
+                  type='button'
+                >
+                  <span aria-hidden='true'>?</span>
+                </button>
+                <span className='setting-tooltip' id='ball-tooltip' role='tooltip'>
+                  {t('Позволяет бросать мяч на сцену')}
+                </span>
+              </span>
+            </div>
+            <input
+              checked={config.throwBall}
+              className='setting-switch'
+              id='throwBall'
+              role='switch'
+              type='checkbox'
+              onChange={(event) => update({ throwBall: event.currentTarget.checked })}
+            />
+          </div>
         </section>
         <div className='dialog-footer'>
           <Button size='sm' onClick={closeSettings}>

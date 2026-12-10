@@ -1,0 +1,15 @@
+{
+  "id": "paseo-pets",
+  "description": "Pixel pets that walk, play and react to your agents in a tiny world in your Paseo sidebar.",
+  "requirements": {
+    "paseo": ">=0.17.6"
+  },
+  "name": "Paseo Pets",
+  "icon": "images/icon.png",
+  "media": [
+    "images/01-sidebar.webp",
+    "images/02-catalog.webp",
+    "images/03-settings.webp",
+    "images/04-scenes.webp"
+  ]
+}

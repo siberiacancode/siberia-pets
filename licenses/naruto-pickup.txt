@@ -1,0 +1,18 @@
+Naruto pickup animations
+
+held.gif and fall.gif use poses generated with the built-in ImageGen tool,
+referencing the user's original Naruto atlas and the existing runtime sprites.
+A second ImageGen edit corrected the palette and identity drift.
+
+At sprite export, the head (rows 0-51) and central jacket panel were reused
+pixel-for-pixel from the existing idle.gif, preserving hair, face, forehead
+protector, headband, jacket and zipper. Moving limbs were mapped to the same
+23 opaque colors as idle.gif, without dithering or extra dark intermediate
+colors. This keeps identity and palette consistent across animation changes.
+
+Only held.gif and fall.gif were updated. Existing idle, walk, run, sleep and
+happy GIFs are unchanged (verified by SHA-256).
+
+Both animations have four distinct transparent frames on the existing 80x80
+canvas. Held frames use 170ms delays; fall frames use 130ms. No host-specific
+scaling or body deformations were added for these animations.

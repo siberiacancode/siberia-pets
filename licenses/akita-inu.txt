@@ -1,0 +1,60 @@
+Akita Inu
+
+Original pixel-anime dog artwork generated with OpenAI's built-in ImageGen
+tool for Siberia Pets. The user requested a coarser pixel style and approved
+the shown replacement appearance for in-project review. The current Naruto
+runtime sprite and bundled reference atlas supplied the pixel style and grid;
+the previous Akita supplied the breed identity.
+
+Prompt direction: a red Japanese Akita-inu with a broad head, small upright
+triangular ears, cream urajiro muzzle/chest/legs, sturdy quadrupedal body and
+thick curled tail, large deliberate pixel clusters and dark plum stepped
+outlines. A second generation animated the approved replacement into a
+transparent four-column, five-row atlas with idle, walk, run, sleep and happy
+poses, without scenery or baked shadows.
+
+Runtime exports: five transparent 256x256 four-frame GIFs, extracted directly
+from the replacement animation atlas at its original pixel resolution.
+No previously exported GIF was used as source and no figure downsampling was
+applied. All poses face right; airborne phases were raised above the foot
+baseline of 240. Extraction retains the main opaque component, excluding
+semi-transparent generation artifacts outside the silhouette.
+Frame delays: idle 250ms, walk 130ms, run 100ms, sleep 330ms, happy 170ms.
+The happy cycle lasts 680ms.
+
+Display scale is 0.595, matching the Labrador's standing height: at scene size
+64, Akita is 209 / 256 * 64 * 0.595 = 31.08875 pixels tall, and Labrador is
+37 / 64 * 64 * 0.84 = 31.08 pixels tall. Original facial details remain in the
+runtime source images rather than being discarded by sprite downsampling.
+
+The existing dog sprites from vscode-pets are unchanged. The legacy
+animals:dog:akita ID now displays as Labrador; its original notice still applies.
+
+Supplemental ball and pickup animations (December 2026)
+
+Generated with OpenAI's built-in ImageGen tool from the current Akita Inu
+idle appearance. A transparent four-column, three-row atlas supplies
+with_ball (one green ball held at the muzzle throughout), held (relaxed dangling
+paws while carried) and fall (spread paws bracing for descent). Character
+identity, proportions, palette and stepped pixel outlines are preserved.
+Only the main opaque component is extracted with nearest-neighbor sampling;
+semi-transparent generation artifacts outside the silhouette are excluded.
+No hands, strings, ground, scenery, baked shadows or effects are included.
+The three runtime GIFs use four 256x256 frames at 250ms each. A common
+scale gives the first ball pose the original 209-pixel standing height;
+ball and fall frames use foot baseline 240. The taller dangling poses use
+baseline 256 to keep every paw inside the canvas without changing scale.
+
+Ball color correction: the user requested a green ball in both dogs' mouths.
+ImageGen supplied green-ball edit previews. The initial runtime color pass changed
+only the existing ball-fill palette entries, matching the scene ball's green
+palette (#7dbb62). Decoded comparisons verify that all changed pixels remain
+inside the mouth ball and every other pixel, alpha value, frame delay and
+compressed animation image block is unchanged.
+
+Final ball rim cleanup: the initial fill-only palette change left shared
+red shades at the ball perimeter. A per-frame local mouth-ball mask now
+replaces those remaining red shades with dark green and neutral plum-gray
+contour colors. An exact indexed GIF export preserves every decoded pixel
+outside that mask, all transparency and the original frame delays without
+color quantization. All eight final frames were checked against the inputs.

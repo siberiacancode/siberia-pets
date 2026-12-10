@@ -1,0 +1,68 @@
+Labrador
+
+Replacement artwork generated with OpenAI's built-in ImageGen tool for
+Siberia Pets. The user approved the compact yellow Labrador design after
+comparing it directly beside the current Akita Inu on a shared background.
+The current Akita idle sprite supplied the primary style reference: compact
+proportions, short sturdy legs, rounded head, small dark eyes, dark plum
+stepped outlines, deliberate pixel clusters and restrained shading.
+
+Prompt direction: create the Akita's Labrador breed counterpart, preserving
+its visual language while using honey-yellow fur, short floppy golden ears,
+cream muzzle/chest/paws and one smooth upward-curving tail. Animate the
+approved design in a transparent four-column, seven-row atlas: idle, walk,
+run, lie, swipe, walk_fast and with_ball. The last row holds a small green ball
+at the muzzle. No scenery, baked shadows, glow or text.
+
+Runtime exports replace only the seven legacy animals/dog/akita_*_8fps.gif
+files. The stable animals:dog:akita ID, Labrador display name and original
+behavior remain unchanged. No new catalog entry was added. Existing
+vscode-pets attribution remains in vscode-pets.txt; these replacement images
+were generated anew rather than recolored from the previous GIFs.
+
+Each GIF has four transparent 64x64 frames, looped with the original
+120/130/120/130ms delays (500ms per cycle). Atlas extraction uses nearest
+neighbor sampling at a common scale, retaining each cell's main opaque
+component. The first idle silhouette is 42x37 pixels; renderScale remains
+0.84, giving a standing height of 31.08 pixels at scene size 64, matching
+Akita Inu's approximately 31.09 pixels. Grounded feet end at the canvas
+bottom; airborne running phases are raised three pixels. Shadow width is
+updated to the measured 42 pixels. Source atlases and inspection previews
+are temporary and are not runtime assets.
+
+Supplemental ball and pickup animations (December 2026)
+
+Generated with OpenAI's built-in ImageGen tool from the current Labrador
+idle appearance. A transparent four-column, three-row atlas supplies
+with_ball (one green ball held at the muzzle throughout), held (relaxed dangling
+paws while carried) and fall (spread paws bracing for descent). Character
+identity, proportions, palette and stepped pixel outlines are preserved.
+Only the main opaque component is extracted with nearest-neighbor sampling;
+semi-transparent generation artifacts outside the silhouette are excluded.
+No hands, strings, ground, scenery, baked shadows or effects are included.
+The three runtime GIFs use four 64x64 frames at the original alternating
+120/130ms delays (500ms per cycle). A common scale gives the first ball
+pose a 37-pixel height. All three rows retain the legacy bottom foot anchor.
+The held and fall files extend the existing stable dog ID and sprite paths.
+
+Targeted fall repair: ImageGen redrew only the four Labrador descent poses
+using its current idle appearance and the previous fall strip as references.
+The rounded head and short floppy ears now retain their idle silhouette,
+and the legs brace downward beneath a slightly nose-down body. The running
+leap silhouette and lifted pointed-ear shapes were removed. The existing
+64x64 canvas, bottom anchor, four-frame loop and 120/130ms delays remain.
+The common extraction scale fits the first pose to 42 pixels in width.
+
+Ball color correction: the user requested a green ball in both dogs' mouths.
+ImageGen supplied green-ball edit previews. The initial runtime color pass changed
+only the existing ball-fill palette entries, matching the scene ball's green
+palette (#7dbb62). Decoded comparisons verify that all changed pixels remain
+inside the mouth ball and every other pixel, alpha value, frame delay and
+compressed animation image block is unchanged.
+
+Final ball rim cleanup: the initial fill-only palette change left shared
+red shades at the ball perimeter. A per-frame local mouth-ball mask now
+replaces those remaining red shades with dark green and neutral plum-gray
+contour colors. An exact indexed GIF export preserves every decoded pixel
+outside that mask, all transparency and the original frame delays without
+color quantization. All eight final frames were checked against the inputs.

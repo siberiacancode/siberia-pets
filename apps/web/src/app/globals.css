@@ -472,6 +472,42 @@ h2 {
   position: relative;
   image-rendering: pixelated;
 }
+.scene-throw,
+.scene-pet {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  touch-action: none;
+  user-select: none;
+}
+.scene-throw {
+  position: absolute;
+  inset: 0;
+  cursor: default;
+}
+.scene-pet {
+  cursor: grab;
+}
+.scene-pet:active {
+  cursor: grabbing;
+}
+.scene-pet:focus-visible,
+.scene-throw:focus-visible {
+  outline: 2px solid #ffbd84;
+  outline-offset: -2px;
+}
+.scene-shadow,
+.scene-pet img,
+.scene-ball {
+  pointer-events: none;
+}
+.scene-ball {
+  position: absolute;
+  left: 0;
+  will-change: transform;
+}
+
 .widget {
   position: fixed;
   inset: 0;

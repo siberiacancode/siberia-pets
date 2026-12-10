@@ -1,26 +1,23 @@
 'use client';
 
-import type { Frame, SceneLayers } from '@siberia-pets/core';
+import type { SceneLayers } from '@siberia-pets/core';
 
 import {
-  bodyPose,
+  BALL_RADII,
+  ballGeometry,
   crispSize,
-  facing,
   footOffset,
-  initialFrame,
-  MOVEMENT_SPEEDS,
   PET_SIZES,
   petShadowGeometry,
   SCENE_HEIGHTS,
   sceneLayout,
-  sceneShadowColor,
-  sprite,
-  step
+  sceneShadowColor
 } from '@siberia-pets/core';
 import { useEffect, useRef, useState } from 'react';
 
 import type { WidgetConfig } from '../lib/config';
 
+import { usePetScene } from '../hooks/use-pet-scene';
 import { byId, scenes } from '../lib/assets';
 
 const Layer = ({
@@ -85,7 +82,8 @@ const Scenery = ({
 
 export const PetScene = ({ config }: { config: WidgetConfig }) => {
   const rootRef = useRef<HTMLDivElement>(null);
-  const [{ width, height, ratio }, setViewport] = useState({ width: 960, height: 240, ratio: 1 });
+  const [viewport, setViewport] = useState({ width: 960, height: 240, ratio: 1 });
+  const { width, height, ratio } = viewport;
   // Match VS Code: scale pets with the scene, capped at twice their normal size.
   const scale = Math.min(height / SCENE_HEIGHTS.normal, 2);
   const layers = scenes.find((scene) => scene.id === config.scene)?.[config.theme];
@@ -110,75 +108,18 @@ export const PetScene = ({ config }: { config: WidgetConfig }) => {
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    const element = rootRef.current;
-    if (!element) return;
-    const frames = new Map<string, Frame>();
-    const nodes = config.pets.map((pet) => {
-      const species = byId.get(pet.species)!;
-      const size = crispSize(PET_SIZES[config.size] * scale, ratio);
-      frames.set(pet.id, initialFrame(pet, species, width, size));
-      return {
-        pet,
-        species,
-        size,
-        shadow: element.querySelector<HTMLElement>(`[data-shadow="${pet.id}"]`),
-        node: element.querySelector<HTMLElement>(`[data-pet="${pet.id}"]`),
-        time: 0,
-        state: ''
-      };
-    });
-    let previous = performance.now();
-    let request = 0;
-    const animate = (now: number) => {
-      const seconds = Math.min((now - previous) / 1000, 0.1);
-      previous = now;
-      if (!document.hidden)
-        for (const entry of nodes) {
-          if (!entry.node) continue;
-          const { frame } = step(
-            frames.get(entry.pet.id)!,
-            entry.species,
-            width,
-            height - ground,
-            entry.size,
-            MOVEMENT_SPEEDS[config.speed],
-            null,
-            'idle',
-            seconds
-          );
-          frames.set(entry.pet.id, frame);
-          entry.time = entry.state === frame.state ? entry.time + seconds : 0;
-          entry.state = frame.state;
-          const pose = bodyPose(
-            entry.species.behavior.states[frame.state]?.bodyMotion ?? 'none',
-            entry.time,
-            entry.size * (entry.species.renderScale ?? 1),
-            false
-          );
-          if (entry.shadow) {
-            const shadow = petShadowGeometry(entry.species, entry.size, frame.y);
-            entry.shadow.style.transform = `translateX(${frame.x}px)`;
-            entry.shadow.style.width = `${shadow.width}px`;
-            entry.shadow.style.left = `${shadow.left}px`;
-            entry.shadow.style.opacity = String(shadow.opacity);
-          }
-          entry.node.style.transform = `translate(${frame.x}px, ${-frame.y}px)`;
-          const image = entry.node.querySelector('img')!;
-          const uri = sprite(frame, entry.species);
-          if (image.getAttribute('src') !== uri) image.src = uri;
-          const scale = entry.species.renderScale ?? 1;
-          image.style.transform = `translateY(${pose.offsetY}px) scale(${facing(frame, entry.species) * scale}, ${pose.scaleY * scale})`;
-        }
-      request = requestAnimationFrame(animate);
-    };
-    request = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(request);
-  }, [config, width, height, ground, scale, ratio]);
+  const radius = Math.max(2, Math.round(BALL_RADII[config.size] * scale));
+  const scene = usePetScene({ config, rootRef, width, height, ground, scale, ratio, radius });
 
   return (
     <div ref={rootRef} aria-label='Сцена с питомцами' className='pet-scene' style={{ height: 240 }}>
       {layers && <Scenery height={height} layers={layers} width={width} />}
+      <button
+        {...scene.functions.ballHandlers}
+        aria-label='Бросить мяч'
+        className='scene-throw'
+        type='button'
+      />
       {config.pets.map((pet) => {
         const species = byId.get(pet.species)!;
         const size = crispSize(PET_SIZES[config.size] * scale, ratio);
@@ -217,11 +158,14 @@ export const PetScene = ({ config }: { config: WidgetConfig }) => {
         const species = byId.get(pet.species)!;
         const size = crispSize(PET_SIZES[config.size] * scale, ratio);
         return (
-          <div
+          <button
             key={pet.id}
+            {...scene.functions.petHandlers(pet.id)}
+            aria-label={`Погладить ${species.name}`}
             className='scene-pet'
             data-pet={pet.id}
             style={{ bottom: ground - sink, width: size, height: size }}
+            type='button'
           >
             <img
               style={{
@@ -234,7 +178,7 @@ export const PetScene = ({ config }: { config: WidgetConfig }) => {
               draggable={false}
               src={species.idle}
             />
-          </div>
+          </button>
         );
       })}
       {layers?.floor && !layers.floor.behindPets && (
@@ -252,6 +196,16 @@ export const PetScene = ({ config }: { config: WidgetConfig }) => {
           width={width}
         />
       )}
+      <div
+        ref={scene.refs.ball}
+        aria-hidden='true'
+        className='scene-ball'
+        style={{ bottom: ground, width: radius * 2, height: radius * 2, display: 'none' }}
+      >
+        {ballGeometry(radius * 2).map((pixel) => (
+          <span key={`${pixel.left}:${pixel.top}`} style={{ position: 'absolute', ...pixel }} />
+        ))}
+      </div>
     </div>
   );
 };

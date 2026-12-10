@@ -132,6 +132,50 @@ export const sceneDefinitions: readonly {
     }
   },
   {
+    id: 'christmas-village',
+    name: 'Christmas Village',
+    light: {
+      background: 'scenes/christmas-village/light.webp',
+      width: 1096,
+      height: 360,
+      groundY: 346,
+      mirror: false,
+      midground: {
+        uri: 'scenes/christmas-village/light-midground.webp',
+        width: 1238,
+        height: 360
+      },
+      floor: {
+        uri: 'scenes/christmas-village/light-floor.webp',
+        width: 1112,
+        height: 360,
+        groundY: 346,
+        mirror: false,
+        behindPets: true
+      }
+    },
+    dark: {
+      background: 'scenes/christmas-village/dark.webp',
+      width: 1096,
+      height: 360,
+      groundY: 346,
+      mirror: false,
+      midground: {
+        uri: 'scenes/christmas-village/dark-midground.webp',
+        width: 1238,
+        height: 360
+      },
+      floor: {
+        uri: 'scenes/christmas-village/dark-floor.webp',
+        width: 1112,
+        height: 360,
+        groundY: 346,
+        mirror: false,
+        behindPets: true
+      }
+    }
+  },
+  {
     id: 'crystal-cave',
     name: 'Crystal Cave',
     light: {

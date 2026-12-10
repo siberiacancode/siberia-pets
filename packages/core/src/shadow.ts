@@ -35,6 +35,7 @@ export const SHADOW_COLOR = 'rgba(20, 16, 32, 0.26)';
 
 /** Supplied demo's day/night ground-shadow palette. */
 const sceneShadowColors: Partial<Record<string, readonly [string, string]>> = {
+  'christmas-village': ['rgba(70,100,170,0.28)', 'rgba(5,10,40,0.38)'],
   'winter-forest': ['rgba(70,100,170,0.28)', 'rgba(5,10,40,0.38)'],
   'ancient-ruins': ['rgba(25,60,15,0.32)', 'rgba(0,10,20,0.40)'],
   'japanese-village': ['rgba(40,35,60,0.30)', 'rgba(5,5,25,0.40)'],

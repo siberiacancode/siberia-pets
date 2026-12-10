@@ -401,5 +401,30 @@ export const animeCharacters = [
       sleep: 'anime/saitama/sleep.gif',
       happy: 'anime/saitama/happy.gif'
     }
+  },
+  {
+    id: 'colossal-titan',
+    name: 'Colossal Titan',
+    frameWidth: 64,
+    frameHeight: 64,
+    footY: 60,
+    behavior: {
+      speed: 30,
+      weights: {
+        idle: 3,
+        walk: 5,
+        run: 2,
+        sleep: 0.25,
+        happy: 2
+      },
+      happyDuration: 0.68
+    },
+    frames: {
+      idle: 'anime/colossal-titan/idle.gif',
+      walk: 'anime/colossal-titan/walk.gif',
+      run: 'anime/colossal-titan/run.gif',
+      sleep: 'anime/colossal-titan/sleep.gif',
+      happy: 'anime/colossal-titan/happy.gif'
+    }
   }
 ] as const;

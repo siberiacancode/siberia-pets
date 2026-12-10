@@ -299,5 +299,80 @@ export const animeCharacters = [
       sleep: 'anime/kvvelian/sleep.gif',
       happy: 'anime/kvvelian/happy.gif'
     }
+  },
+  {
+    id: 'gintoki',
+    name: 'Gintoki Sakata',
+    frameWidth: 64,
+    frameHeight: 64,
+    footY: 60,
+    behavior: {
+      speed: 30,
+      weights: {
+        idle: 3,
+        walk: 5,
+        run: 2,
+        sleep: 0.25,
+        happy: 2
+      },
+      happyDuration: 0.68
+    },
+    frames: {
+      idle: 'anime/gintoki/idle.gif',
+      walk: 'anime/gintoki/walk.gif',
+      run: 'anime/gintoki/run.gif',
+      sleep: 'anime/gintoki/sleep.gif',
+      happy: 'anime/gintoki/happy.gif'
+    }
+  },
+  {
+    id: 'ichigo-hollow',
+    name: 'Hollow Ichigo',
+    frameWidth: 64,
+    frameHeight: 64,
+    footY: 60,
+    behavior: {
+      speed: 30,
+      weights: {
+        idle: 3,
+        walk: 5,
+        run: 2,
+        sleep: 0.25,
+        happy: 2
+      },
+      happyDuration: 0.68
+    },
+    frames: {
+      idle: 'anime/ichigo-hollow/idle.gif',
+      walk: 'anime/ichigo-hollow/walk.gif',
+      run: 'anime/ichigo-hollow/run.gif',
+      sleep: 'anime/ichigo-hollow/sleep.gif',
+      happy: 'anime/ichigo-hollow/happy.gif'
+    }
+  },
+  {
+    id: 'saitama',
+    name: 'Saitama',
+    frameWidth: 64,
+    frameHeight: 64,
+    footY: 60,
+    behavior: {
+      speed: 30,
+      weights: {
+        idle: 3,
+        walk: 5,
+        run: 2,
+        sleep: 0.25,
+        happy: 2
+      },
+      happyDuration: 0.68
+    },
+    frames: {
+      idle: 'anime/saitama/idle.gif',
+      walk: 'anime/saitama/walk.gif',
+      run: 'anime/saitama/run.gif',
+      sleep: 'anime/saitama/sleep.gif',
+      happy: 'anime/saitama/happy.gif'
+    }
   }
 ] as const;

@@ -1256,12 +1256,15 @@ export const shadowBounds: Record<string, readonly [number, number]> = {
   'anime:gojo:default': [39, 80],
   'anime:luffy:default': [44, 80],
   'anime:chainsaw-man:default': [51, 80],
-  'anime:makima:default': [39, 80],
+  'anime:makima:default': [35, 80],
   'anime:yuji-itadori:default': [38, 80],
   'anime:seishiro-nagi:default': [38, 80],
   'anime:yoichi-isagi:default': [38, 80],
   'anime:izede:default': [34, 80],
   'anime:siberiacancode:default': [34, 80],
-  'anime:vlad:default': [31, 80],
-  'anime:kvvelian:default': [41, 80]
+  'anime:vlad:default': [33, 80],
+  'anime:kvvelian:default': [41, 80],
+  'anime:gintoki:default': [40, 80],
+  'anime:ichigo-hollow:default': [53, 80],
+  'anime:saitama:default': [38, 80]
 };

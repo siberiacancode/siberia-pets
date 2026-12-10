@@ -26,8 +26,16 @@ pipeline {
                     }
 
                     anyOf {
-                        changeset 'apps/web/**'
+                        triggeredBy 'UserIdCause'
                         expression { env.BUILD_NUMBER == '1' }
+                        changeset 'apps/web/**'
+                        changeset 'packages/core/**'
+                        changeset 'packages/assets/**'
+                        changeset 'package.json'
+                        changeset 'pnpm-lock.yaml'
+                        changeset 'pnpm-workspace.yaml'
+                        changeset 'tsconfig.base.json'
+                        changeset '.dockerignore'
                     }
                 }
             }
@@ -59,8 +67,16 @@ pipeline {
                     }
 
                     anyOf {
-                        changeset 'apps/web/**'
+                        triggeredBy 'UserIdCause'
                         expression { env.BUILD_NUMBER == '1' }
+                        changeset 'apps/web/**'
+                        changeset 'packages/core/**'
+                        changeset 'packages/assets/**'
+                        changeset 'package.json'
+                        changeset 'pnpm-lock.yaml'
+                        changeset 'pnpm-workspace.yaml'
+                        changeset 'tsconfig.base.json'
+                        changeset '.dockerignore'
                     }
                 }
             }

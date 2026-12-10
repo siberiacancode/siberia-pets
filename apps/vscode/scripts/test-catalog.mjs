@@ -86,7 +86,7 @@ compileFunction(result.outputFiles[0].text, ['require', 'module', 'exports'])(
   module.exports
 );
 const { showPetPicker, createCatalog } = module.exports;
-const { catalog } = createCatalog((path) => path);
+const { catalog, byId } = createCatalog((path) => path);
 const added = [];
 showPetPicker(catalog, async (id) => {
   added.push(id);
@@ -108,14 +108,19 @@ current.change('anim');
 assert.equal(current.items.length, 2);
 await current.category('anime');
 assert.equal(current.step, 2);
-assert(current.items.every((item) => item.id.startsWith('anime:')));
+assert(current.items.every((item) => byId.get(item.id)?.pack === 'anime'));
+assert(!current.items.some((item) => item.id === 'anime:akita-inu:default'));
 assert.deepEqual(added, [], 'Category selection never creates a pet');
 current.back();
 assert.equal(current.step, 1);
 assert.equal(current.value, '');
 await current.category('animals');
 assert.equal(current.step, 2);
-assert(current.items.every((item) => item.id.startsWith('animals:')));
+assert(current.items.every((item) => byId.get(item.id)?.pack === 'animals'));
+assert(
+  current.items.some((item) => item.id === 'anime:akita-inu:default'),
+  'Akita Inu belongs to Animals while keeping its saved ID'
+);
 current.change('dog brown');
 assert(current.items.some((item) => item.id === 'animals:dog:brown'));
 current.back();

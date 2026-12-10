@@ -1,5 +1,6 @@
 // Visible width and canvas extent of each idle sprite, measured from its alpha channel.
 export const shadowBounds: Record<string, readonly [number, number]> = {
+  'anime:akita-inu:default': [209, 256],
   'animals:chicken:brown': [85, 111],
   'animals:chicken:gray': [85, 111],
   'animals:chicken:white': [85, 111],

@@ -1,0 +1,31 @@
+Akita Inu
+
+Original pixel-anime dog artwork generated with OpenAI's built-in ImageGen
+tool for Siberia Pets. The user requested a coarser pixel style and approved
+the shown replacement appearance for in-project review. The current Naruto
+runtime sprite and bundled reference atlas supplied the pixel style and grid;
+the previous Akita supplied the breed identity.
+
+Prompt direction: a red Japanese Akita-inu with a broad head, small upright
+triangular ears, cream urajiro muzzle/chest/legs, sturdy quadrupedal body and
+thick curled tail, large deliberate pixel clusters and dark plum stepped
+outlines. A second generation animated the approved replacement into a
+transparent four-column, five-row atlas with idle, walk, run, sleep and happy
+poses, without scenery or baked shadows.
+
+Runtime exports: five transparent 256x256 four-frame GIFs, extracted directly
+from the replacement animation atlas at its original pixel resolution.
+No previously exported GIF was used as source and no figure downsampling was
+applied. All poses face right; airborne phases were raised above the foot
+baseline of 240. Extraction retains the main opaque component, excluding
+semi-transparent generation artifacts outside the silhouette.
+Frame delays: idle 250ms, walk 130ms, run 100ms, sleep 330ms, happy 170ms.
+The happy cycle lasts 680ms.
+
+Display scale is 0.595, matching the Labrador's standing height: at scene size
+64, Akita is 209 / 256 * 64 * 0.595 = 31.08875 pixels tall, and Labrador is
+37 / 64 * 64 * 0.84 = 31.08 pixels tall. Original facial details remain in the
+runtime source images rather than being discarded by sprite downsampling.
+
+The existing dog sprites from vscode-pets are unchanged. The legacy
+animals:dog:akita ID now displays as Labrador; its original notice still applies.

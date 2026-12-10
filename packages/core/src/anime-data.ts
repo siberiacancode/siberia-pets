@@ -1,6 +1,33 @@
 // Runtime metadata imported from the Anime Pets reference.
 export const animeCharacters = [
   {
+    id: 'akita-inu',
+    name: 'Akita Inu',
+    pack: 'animals',
+    frameWidth: 256,
+    frameHeight: 256,
+    footY: 240,
+    renderScale: 0.595,
+    behavior: {
+      speed: 30,
+      weights: {
+        idle: 3,
+        walk: 5,
+        run: 2,
+        sleep: 0.25,
+        happy: 1
+      },
+      happyDuration: 0.68
+    },
+    frames: {
+      idle: 'anime/akita-inu/idle.gif',
+      walk: 'anime/akita-inu/walk.gif',
+      run: 'anime/akita-inu/run.gif',
+      sleep: 'anime/akita-inu/sleep.gif',
+      happy: 'anime/akita-inu/happy.gif'
+    }
+  },
+  {
     id: 'naruto',
     name: 'Naruto',
     frameWidth: 64,

@@ -51,15 +51,19 @@ export const spritePaths: readonly string[] = [
  */
 export function createCatalog(resolve: (path: string) => string) {
   const catalog: Species[] = speciesRows.map(([pack, name, variant, generation, dexId, states]) => {
+    // Keep the legacy ID and sprite paths so saved dogs still resolve.
+    const isLabrador = pack === 'animals' && name === 'dog' && variant === 'akita';
     const frames: Record<string, string> = {};
     for (const state of states.split(' '))
       frames[state] = resolve(spritePath(pack, name, variant, generation, state));
     return {
       id: `${pack}:${name}:${variant}`,
-      name: name.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()),
+      name: isLabrador
+        ? 'Labrador'
+        : name.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()),
       pack,
       renderScale: pack === 'pokemon' ? 0.9 : name === 'dog' ? 0.84 : 1,
-      variant,
+      variant: isLabrador ? 'default' : variant,
       generation,
       ...(dexId == null ? {} : { dexId }),
       frames,
@@ -75,8 +79,8 @@ export function createCatalog(resolve: (path: string) => string) {
     catalog.push({
       id: `anime:${character.id}:default`,
       name: character.name,
-      pack: 'anime',
-      renderScale: 1.25,
+      pack: 'pack' in character ? character.pack : 'anime',
+      renderScale: 'renderScale' in character ? character.renderScale : 1.25,
       variant: 'default',
       generation: 0,
       frames,

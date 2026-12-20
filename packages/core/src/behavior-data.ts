@@ -8,27 +8,19 @@ const speeds: Record<string, number> = {
   chicken: 3,
   deno: 2,
   dog: 3,
-  finley: 3,
   fox: 4,
   frog: 3,
   crab: 2,
-  clippy: 2,
-  mod: 3,
   totoro: 3,
   snail: 1,
   snake: 1,
   squirrel: 5,
-  rubberduck: 4,
-  zappy: 5,
-  rocky: 0,
   cockatiel: 3,
   monkey: 3,
   rat: 3,
   turtle: 1,
   horse: 3,
   panda: 2,
-  morph: 3,
-  skeleton: 3,
   raccoon: 3
 };
 
@@ -125,7 +117,7 @@ export function createAnimalBehavior(
     : (sequences[key] ?? (sheet ? sequences.dog : simpleTransitions));
   const states: Partial<Record<string, BehaviorState>> = {};
   for (const [state, action] of Object.entries(sheet ? animalSheetStates : animationStates)) {
-    // Horses and skeletons pause facing the direction they were walking.
+    // Horses pause facing the direction they were walking.
     const animation = sheet && action === 'stand' && transitions[state] ? 'idle' : action;
     const walking = /^(?:walk|run)/.test(state);
     if (!frames[animation] && !walking && !['chase', 'idleWithBall', 'sitIdle'].includes(state))
@@ -140,13 +132,7 @@ export function createAnimalBehavior(
             : state === 'jumpDownLeft'
               ? 'fall'
               : 'still';
-    const duration = walking
-      ? speeds[key] === 0
-        ? state.startsWith('run')
-          ? 13
-          : 6
-        : Infinity
-      : (holds[state] ?? 5);
+    const duration = walking ? Infinity : (holds[state] ?? 5);
     states[state] = {
       bodyMotion:
         motion === 'chase' || state.startsWith('run')
@@ -197,8 +183,7 @@ export function createAnimalBehavior(
     if (state) state.next = state.next.filter((choice) => states[choice.state]);
   }
   Object.assign(states, createPickupStates(frames, 'sitIdle'));
-  // A stationary legacy rock had no fetch animation. Its new sprite can roll after a ball.
-  const speed = pokemon ? 3 : Math.max(sheet ? 1 : 0, speeds[key] ?? 3);
+  const speed = pokemon ? 3 : (speeds[key] ?? 3);
   return {
     initial: 'sitIdle',
     initialHold: 5,

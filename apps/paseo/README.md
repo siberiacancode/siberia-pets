@@ -61,7 +61,7 @@ See [Data access](OVERVIEW.md#data-access) for details.
 
 Pokémon sprites are © The Pokémon Company, Nintendo and Game Freak. Anime characters belong to their creators and publishers. Paseo Pets is a fan project and is not affiliated with or endorsed by them.
 
-The Animals collection includes original sprites made for Siberia Pets and Finley © Microsoft (MIT). Credits and license notices are in [`packages/assets/licenses`](../../packages/assets/licenses) and ship with the plugin. Source and other plugins: [Siberia Pets](../../README.md).
+The Animals collection includes original sprites made for Siberia Pets. Credits and license notices are in [`packages/assets/licenses`](../../packages/assets/licenses) and ship with the plugin. Source and other plugins: [Siberia Pets](../../README.md).
 
 ## Other plugins
 

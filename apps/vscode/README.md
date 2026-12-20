@@ -53,7 +53,7 @@ Progress stays local to this VS Code installation. The extension stores counters
 
 Pokémon sprites are © The Pokémon Company, Nintendo and Game Freak. Anime characters belong to their creators and publishers. Pixel Pets is a fan project and is not affiliated with or endorsed by them, or by Microsoft.
 
-The Animals collection includes original sprites made for Siberia Pets and Finley © Microsoft (MIT). Credits and license notices ship with the extension in `licenses/`. Source and other plugins: [Siberia Pets](https://github.com/siberiacancode/siberia-pets).
+The Animals collection includes original sprites made for Siberia Pets. Credits and license notices ship with the extension in `licenses/`. Source and other plugins: [Siberia Pets](https://github.com/siberiacancode/siberia-pets).
 
 ## Other plugins
 

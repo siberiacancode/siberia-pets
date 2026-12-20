@@ -17,6 +17,15 @@ An ImageGen edit of the profile close-ups matched the eye shape and
 palette of the approved front view in walk and run. Only the eye areas
 changed in this pass.
 
+The final palette uses an approved ImageGen close-up for the grey
+irises, pupils and eye whites. The skin tone was adjusted slightly
+across all eight animations. The original poses and timing are unchanged.
+
+An approved ImageGen portrait edit added shading beneath the fringe,
+around the ears and along the jaw. The profile includes a small nose
+and mouth. The front view keeps the area above the mouth clear.
+These details were aligned to the seven awake animations.
+
 Each transparent 80 by 80 GIF has four frames with a foot anchor of 75.
 The 750 ms ball toss starts at contact and loops for three seconds.
 The happy cycle lasts 680 ms.

@@ -1,7 +1,9 @@
 'use client';
 
+import type { Species } from '@siberia-pets/core';
 import type { MouseEvent } from 'react';
 
+import { searchCatalog } from '@siberia-pets/core';
 import { useEffect, useRef, useState } from 'react';
 import { IntlProvider, useIntl } from 'react-intl';
 
@@ -34,7 +36,7 @@ const BuilderContent = ({
   const [ready, setReady] = useState(false);
   const [search, setSearch] = useState('');
   const [visibleCount, setVisibleCount] = useState(60);
-  const [pack, setPack] = useState('pokemon');
+  const [pack, setPack] = useState<Species['pack']>('pokemon');
   const [activeDialog, setActiveDialog] = useState<'pets' | 'scenes' | 'settings' | null>(null);
   const builderRef = useRef<HTMLElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -121,23 +123,7 @@ const BuilderContent = ({
 
   const hash = encodeConfig(config);
   const widgetUrl = origin ? `${origin}/pets/widget/#${hash}` : '';
-  const query = search.trim().toLowerCase().replace(/^#/, '');
-  const filtered = catalog
-    .filter(
-      (species) =>
-        species.pack === pack &&
-        (!query ||
-          `${species.name} ${species.variant}`.toLowerCase().includes(query) ||
-          (species.dexId != null &&
-            /^\d+$/.test(query) &&
-            (species.dexId === Number(query) ||
-              String(species.dexId).padStart(3, '0').startsWith(query))))
-    )
-    .sort((a, b) =>
-      pack === 'pokemon'
-        ? (a.dexId ?? Infinity) - (b.dexId ?? Infinity) || a.variant.localeCompare(b.variant)
-        : a.name.localeCompare(b.name)
-    );
+  const filtered = searchCatalog(catalog, pack, search);
   const update = (patch: Partial<WidgetConfig>) => {
     setConfig((current) => ({ ...current, ...patch }));
     setMessage('');
@@ -462,11 +448,13 @@ const BuilderContent = ({
               />
             </div>
             <div aria-label={t('Категория питомцев')} className='category-tabs' role='group'>
-              {[
-                ['pokemon', 'Pokémon'],
-                ['animals', t('Животные')],
-                ['anime', t('Аниме')]
-              ].map(([value, name]) => (
+              {(
+                [
+                  ['pokemon', 'Pokémon'],
+                  ['animals', t('Животные')],
+                  ['anime', t('Аниме')]
+                ] as const
+              ).map(([value, name]) => (
                 <button
                   key={value}
                   aria-pressed={pack === value}

@@ -25,7 +25,7 @@ Open the builder at `/pets/`, add pets, choose a background, and copy the widget
 
 Pokémon sprites are © The Pokémon Company, Nintendo and Game Freak. Anime characters belong to their creators and publishers. Siberia Pets is a fan project and is not affiliated with or endorsed by them.
 
-The Animals collection includes original sprites made for Siberia Pets and Finley © Microsoft (MIT). Credits and license notices are in [`packages/assets/licenses`](../../packages/assets/licenses). The code is [MIT](../../LICENSE) licensed.
+The Animals collection includes original sprites made for Siberia Pets. Credits and license notices are in [`packages/assets/licenses`](../../packages/assets/licenses). The code is [MIT](../../LICENSE) licensed.
 
 ## Other apps
 

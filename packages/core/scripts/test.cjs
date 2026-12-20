@@ -148,15 +148,6 @@ for (let i = 0; i < 500; i++) {
   b = advanceBall(b, 200, 100, 4);
   assert(b.x >= 4 && b.x <= 196 && b.y >= 4 && b.y <= 96);
 }
-assert.equal(
-  initialFrame(
-    { id: '2', species: 'rocky' },
-    { ...animal, name: 'rocky', behavior: core.createAnimalBehavior('rocky', animal.frames) },
-    200,
-    30
-  ).speed,
-  0
-);
 for (let i = 0; i < 1000; i++) {
   next = step(next, animal, 200, 100, 30, 1, null, 'idle').frame;
   assert(next.x >= 0 && next.x <= 160 && next.y >= 0 && next.y <= 70);
@@ -272,7 +263,61 @@ for (const shiny of [false, true]) {
   assert(searchCatalog(catalog, 'pokemon', '#025', shiny).some((p) => p.name === 'Pikachu'));
   assert(searchCatalog(catalog, 'pokemon', 'pikachu', shiny).every((p) => p.dexId === 25));
 }
-assert(searchCatalog(catalog, 'animals', 'dog', false).every((p) => p.pack === 'animals'));
+assert.deepEqual(
+  new Set(searchCatalog(catalog, 'pokemon', '#025').map((p) => p.variant)),
+  new Set(['default', 'shiny'])
+);
+const animals = searchCatalog(catalog, 'animals', '');
+const labels = animals.map((pet) => `${pet.name} ${pet.variant}`);
+assert.equal(new Set(labels).size, animals.length, 'Animal labels must be unique');
+for (const pet of animals) {
+  assert.notEqual(pet.variant.toLowerCase(), 'default', pet.id);
+  assert(searchCatalog(catalog, 'animals', `${pet.name} ${pet.variant}`).includes(pet), pet.id);
+}
+assert.deepEqual(
+  searchCatalog(catalog, 'animals', 'dino').map((pet) => [pet.name, pet.variant]),
+  [
+    ['Dinosaur', 'Brachiosaurus'],
+    ['Dinosaur', 'T-Rex'],
+    ['Dinosaur', 'Triceratops']
+  ]
+);
+const parrots = searchCatalog(catalog, 'animals', 'parrot');
+assert.deepEqual(
+  parrots.map((pet) => pet.variant),
+  ['Brown', 'Gray', 'Pied Pearl', 'Whiteface']
+);
+assert(parrots.every((pet) => pet.name === 'Parrot'));
+assert.deepEqual(searchCatalog(catalog, 'animals', 'cockatiel'), parrots);
+for (const [oldQuery, label] of [
+  ['deno green', 'Dinosaur Brachiosaurus'],
+  ['cockatiel piedpearl', 'Parrot Pied Pearl'],
+  ['cockatiel pied pearl', 'Parrot Pied Pearl'],
+  ['horse magical', 'Horse Unicorn'],
+  ['horse warrior', 'Horse Flame'],
+  ['panda black', 'Panda Giant'],
+  ['red panda', 'Panda Red']
+]) {
+  const [pet] = searchCatalog(catalog, 'animals', oldQuery);
+  assert.equal(`${pet.name} ${pet.variant}`, label);
+}
+const dogs = searchCatalog(catalog, 'animals', 'dog');
+assert.equal(dogs.length, 7);
+assert(dogs.every((dog) => dog.name === 'Dog' && dog.pack === 'animals'));
+for (const [id, breed, color] of [
+  ['anime:akita-inu:default', 'Akita Inu'],
+  ['animals:corgi:default', 'Corgi'],
+  ['animals:dog:akita', 'Labrador'],
+  ['animals:dog:black', 'Border Collie', 'black'],
+  ['animals:dog:brown', 'Beagle', 'brown'],
+  ['animals:dog:red', 'Cocker Spaniel', 'red'],
+  ['animals:dog:white', 'Samoyed', 'white']
+]) {
+  const dog = dogs.find((entry) => entry.id === id);
+  assert.equal(dog?.variant, breed);
+  assert.deepEqual(searchCatalog(catalog, 'animals', breed.toLowerCase()), [dog]);
+  if (color) assert.deepEqual(searchCatalog(catalog, 'animals', `dog ${color}`), [dog]);
+}
 
 // Agent reactions
 const cat = { ...animal, frames: { ...animal.frames, lie: 'lie', swipe: 'swipe' } };
@@ -314,6 +359,14 @@ for (const [id, name] of [
 }
 assert(anime.every((s) => s.geometry.footY <= s.geometry.height));
 const naruto = anime.find((s) => s.name === 'Naruto');
+const [totoro] = searchCatalog(catalog, 'anime', 'Totoro', false);
+assert.equal(totoro.id, 'animals:totoro:gray');
+assert.equal(totoro.variant, 'default');
+assert.equal(searchCatalog(catalog, 'animals', 'Totoro', false).length, 0);
+// The first idle frames have 37 and 59 visible rows on different canvases.
+const totoroHeight = (37 * totoro.renderScale) / totoro.geometry.height;
+const narutoHeight = (59 * naruto.renderScale) / naruto.geometry.height;
+assert(totoroHeight > narutoHeight && totoroHeight < narutoHeight * 1.2);
 const animeSeed = {
   ...initialFrame({ id: 'anime', species: naruto.id }, naruto, 1000, 64),
   x: 100,
@@ -531,7 +584,7 @@ function animationSeconds(file) {
   return milliseconds / 1000;
 }
 const interactionActions = ['held', 'fall', 'with_ball'];
-for (const species of anime) {
+for (const species of catalog.filter((entry) => entry.id.startsWith('anime:'))) {
   const [, id] = species.id.split(':');
   const { frames } = species;
   for (const action of [...basicActions, ...interactionActions])
@@ -603,31 +656,22 @@ console.log(
   'Fixed anime action timings, one-cycle gestures, no repeats and event interruptions passed.'
 );
 
-// Saved selections store species IDs, including the original keys for both renamed dogs.
+// Saved selections store the original species IDs.
 const savedAnimals = {
   chicken: 'brown gray white',
-  clippy: 'black brown green yellow',
   cockatiel: 'brown gray piedpearl whiteface',
   crab: 'red',
   deno: 'green',
   dog: 'akita black brown red white',
-  finley: 'blue',
   fox: 'red white',
   horse: 'black brown magical warrior white',
-  mod: 'purple',
   monkey: 'gray',
-  morph: 'purple',
-  panda: 'black brown',
+  panda: 'black',
   raccoon: 'gray',
   rat: 'brown gray white',
-  rocky: 'gray',
-  'rubber-duck': 'yellow',
-  skeleton: 'blue brown green orange pink purple red warrior white yellow',
   snail: 'brown',
   snake: 'green',
-  totoro: 'gray',
-  turtle: 'green orange',
-  zappy: 'yellow'
+  turtle: 'green orange'
 };
 const restored = core.createCatalog((file) => file).byId;
 for (const [name, variants] of Object.entries(savedAnimals)) {
@@ -638,15 +682,12 @@ for (const [name, variants] of Object.entries(savedAnimals)) {
   }
 }
 assert.equal(restored.get('anime:akita-inu:default')?.pack, 'animals');
-assert.equal(restored.get('animals:dog:akita')?.name, 'Labrador');
 for (const [query, min] of [
   ['cat', 3],
-  ['dinosaur', 2],
+  ['dinosaur', 3],
   ['chicken', 3],
-  ['corgi', 1],
   ['raccoon', 1],
-  ['panda', 2],
-  ['red panda', 1]
+  ['panda', 2]
 ]) {
   const matches = searchCatalog(catalog, 'animals', query, false).filter(
     (pet) => pet.name.toLowerCase() === query
@@ -656,10 +697,10 @@ for (const [query, min] of [
 }
 
 // Each animal should immediately show the ball, facing the direction it was chasing.
-for (const species of catalog.filter((entry) => entry.pack === 'animals')) {
+for (const species of catalog.filter((entry) => entry.pack === 'animals' || entry === totoro)) {
   const { id, frames } = species;
   const { states } = species.behavior;
-  if (species.name === 'Horse' || species.name === 'Skeleton') {
+  if (species.name === 'Horse') {
     assert.equal(states.standLeft.sprite, 'idle', id);
     assert.equal(states.standRight.sprite, 'idle', id);
   }

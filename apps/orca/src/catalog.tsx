@@ -65,7 +65,7 @@ export const Catalog = ({ onAdd, full }: { onAdd: (species: string) => void; ful
         {items.map((item) => (
           <li key={item.id}>
             <button
-              aria-label={`Add ${item.name}`}
+              aria-label={`Add ${item.name}${item.variant === 'default' ? '' : ` · ${item.variant}`}`}
               className='item'
               disabled={full}
               type='button'

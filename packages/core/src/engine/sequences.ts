@@ -1,14 +1,5 @@
 // State transitions for each animal sprite set.
 export const sequences: Record<string, Partial<Record<string, string[]>>> = {
-  clippy: {
-    sitIdle: ['walkRight', 'runRight'],
-    walkRight: ['walkLeft', 'runLeft'],
-    runRight: ['walkLeft', 'runLeft'],
-    walkLeft: ['sitIdle'],
-    runLeft: ['sitIdle'],
-    chase: ['idleWithBall'],
-    idleWithBall: ['walkRight', 'walkLeft', 'runLeft', 'runRight']
-  },
   raccoon: {
     sitIdle: ['walkRight', 'runRight', 'lie'],
     lie: ['walkRight', 'walkLeft'],
@@ -72,15 +63,6 @@ export const sequences: Record<string, Partial<Record<string, string[]>>> = {
     chase: ['idleWithBall'],
     idleWithBall: ['walkRight', 'walkLeft', 'runLeft', 'runRight']
   },
-  finley: {
-    sitIdle: ['walkRight', 'runRight'],
-    walkRight: ['walkLeft', 'runLeft'],
-    runRight: ['walkLeft', 'runLeft'],
-    walkLeft: ['sitIdle', 'walkRight', 'runRight'],
-    runLeft: ['sitIdle', 'walkRight', 'runRight'],
-    chase: ['idleWithBall'],
-    idleWithBall: ['sitIdle', 'walkRight', 'walkLeft', 'runLeft', 'runRight']
-  },
   squirrel: {
     sitIdle: ['walkRight', 'walkLeft'],
     standRight: ['walkRight', 'runRight', 'walkLeft'],
@@ -107,21 +89,6 @@ export const sequences: Record<string, Partial<Record<string, string[]>>> = {
     runLeft: ['sitIdle', 'walkRight', 'runRight'],
     chase: ['idleWithBall'],
     idleWithBall: ['walkRight', 'walkLeft', 'runLeft', 'runRight']
-  },
-  skeleton: {
-    sitIdle: ['walkRight'],
-    standRight: ['walkRight', 'walkRight', 'walkLeft', 'standRight'],
-    standLeft: ['walkRight', 'walkLeft', 'walkLeft', 'standLeft'],
-    walkRight: ['walkLeft', 'standRight'],
-    walkLeft: ['walkRight', 'standLeft'],
-    chase: ['idleWithBall'],
-    swipe: ['sitIdle'],
-    idleWithBall: ['walkRight', 'walkLeft']
-  },
-  rocky: {
-    sitIdle: ['walkRight', 'runRight'],
-    walkRight: ['sitIdle', 'runRight'],
-    runRight: ['sitIdle', 'walkRight']
   },
   crab: {
     sitIdle: ['walkRight', 'runRight'],
@@ -172,15 +139,6 @@ export const sequences: Record<string, Partial<Record<string, string[]>>> = {
     swipe: ['sitIdle'],
     idleWithBall: ['runRight', 'runLeft', 'standRight', 'standLeft']
   },
-  rubberduck: {
-    sitIdle: ['walkRight', 'runRight'],
-    walkRight: ['walkLeft', 'runLeft'],
-    runRight: ['walkLeft', 'runLeft'],
-    walkLeft: ['sitIdle'],
-    runLeft: ['sitIdle'],
-    chase: ['idleWithBall'],
-    idleWithBall: ['walkRight', 'walkLeft', 'runLeft', 'runRight']
-  },
   cat: {
     sitIdle: ['walkRight', 'runRight'],
     walkRight: ['walkLeft', 'runLeft'],
@@ -194,15 +152,6 @@ export const sequences: Record<string, Partial<Record<string, string[]>>> = {
     chase: ['idleWithBall'],
     idleWithBall: ['walkRight', 'walkLeft', 'runLeft', 'runRight']
   },
-  morph: {
-    sitIdle: ['walkRight', 'runRight'],
-    walkRight: ['walkLeft', 'runLeft'],
-    runRight: ['walkLeft', 'runLeft'],
-    walkLeft: ['sitIdle'],
-    runLeft: ['sitIdle'],
-    chase: ['idleWithBall'],
-    idleWithBall: ['walkRight', 'walkLeft', 'runLeft', 'runRight']
-  },
   chicken: {
     sitIdle: ['walkRight', 'runRight', 'swipe'],
     walkRight: ['walkLeft', 'runLeft'],
@@ -212,15 +161,6 @@ export const sequences: Record<string, Partial<Record<string, string[]>>> = {
     chase: ['idleWithBall'],
     swipe: ['sitIdle'],
     idleWithBall: ['walkRight', 'walkLeft', 'runLeft', 'runRight', 'swipe']
-  },
-  zappy: {
-    sitIdle: ['walkRight', 'runRight'],
-    walkRight: ['walkLeft', 'runLeft'],
-    runRight: ['walkLeft', 'runLeft'],
-    walkLeft: ['sitIdle'],
-    runLeft: ['sitIdle'],
-    chase: ['idleWithBall'],
-    idleWithBall: ['walkRight', 'walkLeft', 'runLeft', 'runRight']
   },
   monkey: {
     sitIdle: ['walkRight'],
@@ -254,15 +194,6 @@ export const sequences: Record<string, Partial<Record<string, string[]>>> = {
     runRight: ['walkLeft', 'runLeft'],
     walkLeft: ['sitIdle', 'walkRight', 'runRight'],
     runLeft: ['sitIdle', 'walkRight', 'runRight'],
-    chase: ['idleWithBall'],
-    idleWithBall: ['walkRight', 'walkLeft', 'runLeft', 'runRight']
-  },
-  mod: {
-    sitIdle: ['walkRight', 'runRight'],
-    walkRight: ['walkLeft', 'runLeft'],
-    runRight: ['walkLeft', 'runLeft'],
-    walkLeft: ['sitIdle'],
-    runLeft: ['sitIdle'],
     chase: ['idleWithBall'],
     idleWithBall: ['walkRight', 'walkLeft', 'runLeft', 'runRight']
   }

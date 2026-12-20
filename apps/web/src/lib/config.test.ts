@@ -13,6 +13,16 @@ it('Should accept an empty scene', () => {
   const config = { ...defaultConfig, pets: [] };
   assert.deepEqual(decodeConfig(encodeConfig(config)), config);
 });
+it('Should keep the other pets and original size when a saved pet was removed', () => {
+  const panda = { id: 'panda', species: 'animals:panda:black' };
+  const legacy = {
+    ...defaultConfig,
+    size: undefined,
+    pets: [{ id: 'brown', species: 'animals:panda:brown', size: 'small' }, panda]
+  };
+  assert.deepEqual(decodeConfig(raw(legacy)), { ...defaultConfig, size: 'small', pets: [panda] });
+  assert.throws(() => encodeConfig({ ...defaultConfig, pets: legacy.pets }));
+});
 it('Should reject invalid fragments and unsupported configuration', () => {
   for (const hash of [
     '',

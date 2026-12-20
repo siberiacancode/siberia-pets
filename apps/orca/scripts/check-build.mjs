@@ -40,13 +40,7 @@ const scenes = (await readdir('../../packages/assets/scenes', { recursive: true 
   f.endsWith('.webp')
 );
 for (const file of scenes) await stat(`dist/assets/scenes/${file}`);
-for (const file of [
-  'README.md',
-  'LICENSE',
-  'licenses/animals.txt',
-  'licenses/finley.txt',
-  manifest.icon
-])
+for (const file of ['README.md', 'LICENSE', 'licenses/animals.txt', manifest.icon])
   await readFile(`dist/${file}`);
 // eslint-disable-next-line no-console -- Report build or validation results to the terminal.
 console.log(

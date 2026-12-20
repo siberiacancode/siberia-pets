@@ -185,7 +185,7 @@ export const CatalogPopover = ({ theme: hostTheme, close, layout }: PluginPopove
           }
           renderItem={({ item }) => (
             <MenuRow
-              accessibilityLabel={`Add ${item.name}`}
+              accessibilityLabel={`Add ${item.name}${item.variant === 'default' ? '' : ` · ${item.variant}`}`}
               colors={colors}
               disabled={!ready || pending || full}
               height={ROW}

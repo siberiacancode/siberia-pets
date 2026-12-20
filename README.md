@@ -24,7 +24,7 @@ Pixel pets that walk and play in a **tiny world** right in your editor's sidebar
 
 Pokémon sprites are © The Pokémon Company, Nintendo and Game Freak. Anime characters belong to their creators and publishers. Siberia Pets is a fan project and is not affiliated with or endorsed by them.
 
-The Animals collection includes original sprites made for Siberia Pets and Finley © Microsoft (MIT). Credits and license notices are in [`packages/assets/licenses`](packages/assets/licenses) and ship with each plugin.
+The Animals collection includes original sprites made for Siberia Pets. Credits and license notices are in [`packages/assets/licenses`](packages/assets/licenses) and ship with each plugin.
 
 The code is [MIT](LICENSE) licensed.
 

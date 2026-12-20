@@ -48,7 +48,7 @@ Orca saves your pets and their progress in the plugin's own local storage and yo
 
 Pokémon sprites are © The Pokémon Company, Nintendo and Game Freak. Anime characters belong to their creators and publishers. Pets for Orca is a fan project and is not affiliated with or endorsed by them, or by Orca.
 
-The Animals collection includes original sprites made for Siberia Pets and Finley © Microsoft (MIT). Credits and license notices are in [`licenses/`](../../packages/assets/licenses) and ship with the plugin. Source and other plugins: [Siberia Pets](../../README.md).
+The Animals collection includes original sprites made for Siberia Pets. Credits and license notices are in [`licenses/`](../../packages/assets/licenses) and ship with the plugin. Source and other plugins: [Siberia Pets](../../README.md).
 
 ## Other plugins
 

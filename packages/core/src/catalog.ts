@@ -21,8 +21,68 @@ export interface Species {
   pack: keyof typeof PACK_LABELS;
   /** Visual scale around the foot anchor, independent of movement speed. */
   renderScale?: number;
+  /** Former labels and alternate names that still work in search. */
+  searchAliases?: readonly string[];
   variant: string;
   walk: string;
+}
+
+// Labels can change independently of the saved IDs, sprite folders and behavior keys.
+const ANIMAL_LABELS: Partial<Record<string, Pick<Species, 'name' | 'searchAliases' | 'variant'>>> =
+  {
+    'animals:cockatiel:brown': {
+      name: 'Parrot',
+      variant: 'Brown',
+      searchAliases: ['cockatiel brown']
+    },
+    'animals:cockatiel:gray': {
+      name: 'Parrot',
+      variant: 'Gray',
+      searchAliases: ['cockatiel gray']
+    },
+    'animals:cockatiel:piedpearl': {
+      name: 'Parrot',
+      variant: 'Pied Pearl',
+      searchAliases: ['cockatiel pied pearl', 'cockatiel piedpearl']
+    },
+    'animals:cockatiel:whiteface': {
+      name: 'Parrot',
+      variant: 'Whiteface',
+      searchAliases: ['cockatiel whiteface']
+    },
+    'animals:deno:green': {
+      name: 'Dinosaur',
+      variant: 'Brachiosaurus',
+      searchAliases: ['deno green', 'dinosaur green']
+    },
+    'animals:dinosaur:t-rex': {
+      name: 'Dinosaur',
+      variant: 'T-Rex',
+      searchAliases: ['dinosaur t rex', 'tyrannosaurus rex']
+    },
+    'anime:akita-inu:default': { name: 'Dog', variant: 'Akita Inu' },
+    'animals:corgi:default': { name: 'Dog', variant: 'Corgi' },
+    'animals:dog:akita': { name: 'Dog', variant: 'Labrador' },
+    'animals:dog:black': { name: 'Dog', variant: 'Border Collie', searchAliases: ['dog black'] },
+    'animals:dog:brown': { name: 'Dog', variant: 'Beagle', searchAliases: ['dog brown'] },
+    'animals:dog:red': { name: 'Dog', variant: 'Cocker Spaniel', searchAliases: ['dog red'] },
+    'animals:dog:white': { name: 'Dog', variant: 'Samoyed', searchAliases: ['dog white'] },
+    'animals:horse:magical': {
+      name: 'Horse',
+      variant: 'Unicorn',
+      searchAliases: ['horse magical']
+    },
+    'animals:horse:warrior': { name: 'Horse', variant: 'Flame', searchAliases: ['horse warrior'] },
+    'animals:panda:black': {
+      name: 'Panda',
+      variant: 'Giant',
+      searchAliases: ['giant panda', 'panda black']
+    },
+    'animals:red-panda:default': { name: 'Panda', variant: 'Red', searchAliases: ['red panda'] }
+  };
+
+function displayName(value: string) {
+  return value.replace(/[_-]/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
 /** Path of a sprite inside packages/assets. */
@@ -51,21 +111,22 @@ export const spritePaths: readonly string[] = [
  */
 export function createCatalog(resolve: (path: string) => string) {
   const catalog: Species[] = speciesRows.map(([pack, name, variant, generation, dexId, states]) => {
-    // Keep the legacy ID and sprite paths so saved dogs still resolve.
-    const isLabrador = pack === 'animals' && name === 'dog' && variant === 'akita';
+    // Display names and categories can change without breaking saved IDs or sprite paths.
+    const id = `${pack}:${name}:${variant}`;
+    const isTotoro = pack === 'animals' && name === 'totoro';
     const frames: Record<string, string> = {};
     for (const state of states.split(' '))
       frames[state] = resolve(spritePath(pack, name, variant, generation, state));
     const hasAnimalSheet = pack === 'animals' && Boolean(frames.sleep);
     return {
-      id: `${pack}:${name}:${variant}`,
-      name: isLabrador
-        ? 'Labrador'
-        : name.replace(/[_-]/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()),
-      pack,
-      renderScale: pack === 'pokemon' ? 0.9 : hasAnimalSheet || isLabrador ? 0.84 : 1,
+      id,
+      ...(ANIMAL_LABELS[id] ?? {
+        name: displayName(name),
+        variant: isTotoro ? 'default' : pack === 'animals' ? displayName(variant) : variant
+      }),
+      pack: isTotoro ? 'anime' : pack,
+      renderScale: pack === 'pokemon' ? 0.9 : isTotoro ? 1.8 : 0.84,
       ...(hasAnimalSheet ? { geometry: { width: 64, height: 64, footY: 60 } } : {}),
-      variant: isLabrador ? 'default' : variant,
       generation,
       ...(dexId == null ? {} : { dexId }),
       frames,
@@ -75,15 +136,15 @@ export function createCatalog(resolve: (path: string) => string) {
     };
   });
   for (const character of animeCharacters) {
+    const id = `anime:${character.id}:default`;
     const frames = Object.fromEntries(
       Object.entries(character.frames).map(([state, path]) => [state, resolve(path)])
     );
     catalog.push({
-      id: `anime:${character.id}:default`,
-      name: character.name,
+      id,
+      ...(ANIMAL_LABELS[id] ?? { name: character.name, variant: 'default' }),
       pack: 'pack' in character ? character.pack : 'anime',
       renderScale: 'renderScale' in character ? character.renderScale : 1.25,
-      variant: 'default',
       generation: 0,
       frames,
       idle: frames.idle,

@@ -58,3 +58,22 @@ replaces those remaining red shades with dark green and neutral plum-gray
 contour colors. An exact indexed GIF export preserves every decoded pixel
 outside that mask, all transparency and the original frame delays without
 color quantization. All eight final frames were checked against the inputs.
+
+December 2026 redesign for the Animals collection
+
+The user approved a new Akita Inu alongside the other dogs. OpenAI's
+built-in ImageGen used the previous Akita for breed identity and the
+Samoyed, Beagle and Corgi for proportions and pixel style. The approved
+red puppy has a short, sturdy body, upright ears, cream socks and cheeks,
+and a curled tail. ImageGen redrew its poses on two transparent sheets
+with four columns each, one for five everyday actions and one for the
+three interactions. The earlier export notes above describe the old art.
+
+All eight current GIFs use a transparent 64x64 canvas, foot anchor 60
+and display scale 0.84. The first idle frame measures 42x37 pixels.
+The export isolates each pose, aligns the feet or suspended head, and
+matches the tennis ball to the shared green palette. The four frames
+per action loop at 250 ms each for idle, 130 for walk, 100 for run,
+330 for sleep and 170 for happy. Interaction delays in milliseconds
+are 210/150/210/150 for held, 140/110/140/110 for fall, and
+200/150/250/150 for with_ball. The saved ID remains anime:akita-inu:default.

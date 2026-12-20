@@ -21,13 +21,13 @@ function animeSprites(id: string) {
 // Runtime metadata imported from the Anime Pets reference.
 export const animeCharacters = [
   {
-    id: 'akita-inu',
+    ...animeSprites('akita-inu'),
     name: 'Akita Inu',
     pack: 'animals',
-    frameWidth: 256,
-    frameHeight: 256,
-    footY: 240,
-    renderScale: 0.595,
+    frameWidth: 64,
+    frameHeight: 64,
+    footY: 60,
+    renderScale: 0.84,
     behavior: {
       speed: 30,
       weights: {
@@ -38,16 +38,6 @@ export const animeCharacters = [
         happy: 1
       },
       happyDuration: 0.68
-    },
-    frames: {
-      idle: 'anime/akita-inu/idle.gif',
-      walk: 'anime/akita-inu/walk.gif',
-      run: 'anime/akita-inu/run.gif',
-      sleep: 'anime/akita-inu/sleep.gif',
-      happy: 'anime/akita-inu/happy.gif',
-      with_ball: 'anime/akita-inu/with_ball.gif',
-      held: 'anime/akita-inu/held.gif',
-      fall: 'anime/akita-inu/fall.gif'
     }
   },
   {
@@ -293,7 +283,7 @@ export const animeCharacters = [
   {
     ...animeSprites('toji-fushiguro'),
     name: 'Toji Fushiguro',
-    renderScale: 1.225,
+    renderScale: 1.176,
     behavior: {
       speed: 30,
       weights: {

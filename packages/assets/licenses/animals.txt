@@ -1,19 +1,16 @@
 Siberia Pets | Animals
 
-The built-in OpenAI ImageGen tool generated 58 four-column animation
+The built-in OpenAI ImageGen tool generated 38 four-column animation
 sheets for this collection. The project's Akita Inu supplied the pixel
 style and action layout. Each animal and colour variant has a separate
-sheet. Clippy, Mod, Morph, Rocky, Totoro and Zappy also use the previous
-sprites as character references. The runtime animations use full poses
-for idle, walk, run, sleep, happy, held, fall and with_ball.
+sheet. Totoro appears in the Anime catalog and uses the previous
+sprites as references. The runtime animations use full poses for idle,
+walk, run, sleep, happy, held, fall and with_ball.
 Additional sheets provide wall climbing for the cats and
 Totoro. The transparency masks preserve detached tennis balls.
 
 The original Akita Inu and Labrador animations remain in use.
 See akita-inu.txt and labrador.txt for their sources.
-Finley's original sprites and character are © Microsoft Corporation
-under the MIT license in finley.txt. The new held and fall sprites
-use those sprites as ImageGen references.
 
 The following notice is retained for earlier sprite references.
 

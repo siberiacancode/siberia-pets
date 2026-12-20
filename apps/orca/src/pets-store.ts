@@ -1,13 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { call, orca } from './orca';
+import { orca } from './orca';
+import { Progress } from './progress';
 
 export interface Pet {
   id: string;
   species: string;
 }
 
-const KEY = 'pets';
+/** Orca's own plugin storage, or localStorage outside Orca (the preview page). */
+async function load(key: string): Promise<unknown> {
+  if (!orca?.host.has('storage.get')) return JSON.parse(localStorage.getItem(key) ?? '[]');
+  const stored = await orca.host.call<{ value: unknown }>('storage.get', { key });
+  return stored.value;
+}
+
+async function save(key: string, value: unknown) {
+  if (!orca?.host.has('storage.set')) localStorage.setItem(key, JSON.stringify(value));
+  else await orca.host.call('storage.set', { key, value });
+}
+
 let counter = 0;
 export const newPet = (species: string): Pet => ({ id: `${Date.now()}-${counter++}`, species });
 
@@ -23,57 +35,62 @@ const isPets = (value: unknown): value is Pet[] =>
       typeof p.species === 'string'
   );
 
-/** Reads the saved pets: Orca's plugin storage, or localStorage outside Orca (the preview page). */
-async function load(): Promise<Pet[]> {
-  if (orca?.host.has('storage.get')) {
-    const stored = await call<{ value: unknown }>('storage.get', { key: KEY });
-    return isPets(stored?.value) ? stored.value : [];
-  }
-  try {
-    const local: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]');
-    return isPets(local) ? local : [];
-  } catch {
-    return [];
-  }
-}
-
-async function save(pets: Pet[]) {
-  if (orca?.host.has('storage.set')) {
-    await call('storage.set', { key: KEY, value: pets });
-  } else {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(pets));
-    } catch {
-      // Storage can be unavailable; the pets then last until the panel closes.
-    }
-  }
-}
-
 export function usePets() {
   const [pets, setPets] = useState<Pet[]>([]);
   const [ready, setReady] = useState(false);
+  const [progress] = useState(() => new Progress(save));
   const currentRef = useRef(pets);
   useEffect(() => {
     let live = true;
-    void load().then((saved) => {
+    const start = async () => {
+      const saved = (await load('pets')) ?? [];
       if (!live) return;
-      currentRef.current = saved;
-      setPets(saved);
-      setReady(true);
-    });
+      if (isPets(saved)) {
+        progress.open(saved);
+        currentRef.current = saved;
+        setPets(saved);
+      }
+      return load('petStats');
+    };
+    void start().then(
+      (history) => {
+        if (!live) return;
+        progress.restore(history);
+        setReady(true);
+      },
+      () => {
+        // Keep playing in memory. An unreadable history must never be overwritten.
+        if (live) setReady(true);
+      }
+    );
+    const flush = () => void progress.flush();
+    const onVisibility = () => {
+      if (document.hidden) flush();
+    };
+    const timer = window.setInterval(flush, 10_000);
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', onVisibility);
     return () => {
       live = false;
+      window.clearInterval(timer);
+      window.removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', onVisibility);
+      flush();
     };
-  }, []);
-  const change = useCallback((next: (pets: Pet[]) => Pet[]) => {
-    const value = next(currentRef.current);
-    currentRef.current = value;
-    setPets(value);
-    void save(value);
-  }, []);
+  }, [progress]);
+  const change = useCallback(
+    (next: (pets: Pet[]) => Pet[]) => {
+      const value = next(currentRef.current);
+      currentRef.current = value;
+      progress.change(value);
+      setPets(value);
+    },
+    [progress]
+  );
   return {
     pets,
     ready,
+    progress,
     add: useCallback((species: string) => change((list) => [...list, newPet(species)]), [change]),
     remove: useCallback(
       (id: string) => change((list) => list.filter((p) => p.id !== id)),

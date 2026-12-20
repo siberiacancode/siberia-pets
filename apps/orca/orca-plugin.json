@@ -61,6 +61,7 @@
       {
         "key": "scene",
         "title": "Scene",
+        "description": "Use Choose scene in the Pets panel to preview backgrounds.",
         "type": "string",
         "enum": [
           "none",

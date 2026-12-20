@@ -2,6 +2,7 @@ import type { PluginSidebarItemProps } from '@getpaseo/plugin/client';
 import type { Ball, Frame, Species } from '@siberia-pets/core';
 import type { GestureResponderEvent } from 'react-native';
 
+import { useSettings } from '@getpaseo/plugin/client';
 import { Icon, SidebarRow } from '@getpaseo/plugin/client/ui';
 import {
   advanceBall,
@@ -33,6 +34,7 @@ import { useInterval } from '@siberiacancode/reactuse';
 import { memo, useEffect, useRef, useState } from 'react';
 import { Animated, PixelRatio, Pressable, Text, View } from 'react-native';
 
+import { petProgressSettings } from '../shared/pet-progress';
 import { petsStore } from '../stores/pets.store';
 import { settingsStore } from '../stores/settings.store';
 import { themeStore } from '../stores/theme.store';
@@ -40,6 +42,8 @@ import { useAgentActivity } from './agent-activity';
 import { backgrounds, useSceneMode } from './backgrounds';
 import { byId, catalog } from './catalog';
 import { CatalogPopover, newPet } from './catalog-popover';
+import { liveProgress } from './live-progress';
+import { ProgressSession } from './progress-session';
 import { useReducedMotion } from './reduced-motion';
 import { RemovePopover } from './remove-popover';
 import { SceneLayer } from './scene-layer';
@@ -196,6 +200,22 @@ export const Pets = (
 ) => {
   const footer = props.placement === 'footer';
   const { doc, update, ready } = useSurface(props.theme);
+  const savedProgress = useSettings(petProgressSettings);
+  const [progress] = useState(() => new ProgressSession());
+  const pets = doc.status === 'ready' ? doc.values.pets : undefined;
+  useEffect(() => {
+    progress.update(pets, savedProgress);
+  }, [pets, savedProgress, progress]);
+  useEffect(() => {
+    const host = props.host.id;
+    liveProgress.set(host, progress);
+    const timer = setInterval(() => void progress.flush(), 12_000);
+    return () => {
+      if (liveProgress.get(host) === progress) liveProgress.delete(host);
+      clearInterval(timer);
+      void progress.flush();
+    };
+  }, [progress, props.host.id]);
   const settings = settingsStore.use();
   const roster = petsStore.use((s) => s.pets);
   const theme = themeStore.use((s) => s.theme) ?? props.theme;
@@ -341,6 +361,7 @@ export const Pets = (
         reduced ? 'idle' : activity,
         seconds
       );
+      if (pets) progress.record(f, next, species, size, seconds, scene.id);
       framesRef.current.set(id, next.frame);
       const v = visualsRef.current.get(id)!;
       v.bodyTime =
@@ -398,6 +419,11 @@ export const Pets = (
       label: 'Remove pets',
       disabled: !ready || roster.length === 0,
       action: () => props.openPopover(RemovePopover)
+    },
+    {
+      name: 'ChartColumn',
+      label: 'Pet stats',
+      action: () => props.openScreen({ screenId: 'statistics' })
     },
     { name: 'Settings', label: 'Settings', action: props.openSettings }
   ];
@@ -614,6 +640,7 @@ export const Pets = (
                           if (!frame) return;
                           const species = byId.get(frame.species)!;
                           const dropped = dropPet(frame, species);
+                          if (!d.moved && settings.petOnClick) progress.pat(id);
                           framesRef.current.set(
                             id,
                             d.moved || !settings.petOnClick ? dropped : cheer(dropped, species)
@@ -629,6 +656,7 @@ export const Pets = (
                 onGreet={() => {
                   if (!settings.petOnClick) return;
                   const frame = framesRef.current.get(id)!;
+                  progress.pat(id);
                   framesRef.current.set(id, cheer(frame, byId.get(frame.species)!));
                 }}
               />

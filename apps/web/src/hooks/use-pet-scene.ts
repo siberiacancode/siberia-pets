@@ -1,4 +1,4 @@
-import type { Ball, Frame } from '@siberia-pets/core';
+import type { Ball, Frame, PetProgress } from '@siberia-pets/core';
 import type { MouseEvent, PointerEvent, RefObject } from 'react';
 
 import {
@@ -28,6 +28,7 @@ interface UsePetSceneParams {
   config: WidgetConfig;
   ground: number;
   height: number;
+  progress?: PetProgress;
   radius: number;
   ratio: number;
   rootRef: RefObject<HTMLDivElement | null>;
@@ -37,6 +38,7 @@ interface UsePetSceneParams {
 
 export const usePetScene = ({
   config,
+  progress,
   rootRef,
   width,
   height,
@@ -151,8 +153,9 @@ export const usePetScene = ({
         }
         for (const entry of nodes) {
           if (!entry.node) continue;
-          const { frame, caught } = step(
-            frames.get(entry.pet.id)!,
+          const before = frames.get(entry.pet.id)!;
+          const next = step(
+            before,
             entry.species,
             width,
             height - ground,
@@ -162,8 +165,10 @@ export const usePetScene = ({
             'idle',
             seconds
           );
+          progress?.record(before, next, entry.species, entry.size, seconds);
+          const frame = next.frame;
           frames.set(entry.pet.id, frame);
-          if (caught) showBall(null);
+          if (next.caught) showBall(null);
           entry.time = entry.state === frame.state ? entry.time + seconds : 0;
           entry.state = frame.state;
           const pose = bodyPose(
@@ -191,7 +196,7 @@ export const usePetScene = ({
     };
     request = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(request);
-  }, [config, width, height, ground, scale, ratio, radius, rootRef, showBall]);
+  }, [config, progress, width, height, ground, scale, ratio, radius, rootRef, showBall]);
 
   return {
     refs: { ball: ballNodeRef },

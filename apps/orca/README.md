@@ -17,6 +17,14 @@ Pick from hundreds of pets, drop them into one of 13 pixel-art scenes with light
 
 Install **Pets for Orca** from the [Orca plugin directory](https://orca.dev/plugins/siberiacancode/siberia-pets), then open the paw tab in the right sidebar. Add pets from the list under the scene.
 
+Use **Choose scene** in the toolbar to preview backgrounds and see which one is active. Select the bar chart in the toolbar to open **Pet statistics**.
+
+- Rank pets by distance, active time or balls caught. Statistics refresh every five seconds. Each full step counts as one metre. At 1,000 metres the display switches to kilometres.
+- Select a pet in the leaderboard or under **In the scene** to view its profile, including how often you pet it and where it has spent the most time.
+- The leaderboard previews the three closest goals. **Show all 20 achievements** expands the list in place. **Show less** collapses it.
+- Select any achievement to see its badge, unlock condition, progress and how much is left.
+- All pets contribute to **Shared achievements**. Distance and catches still count when a pet leaves the scene.
+
 ## Features
 
 - Anime characters, animals and hundreds more in one searchable catalog, with colour and shiny variants
@@ -34,13 +42,13 @@ Install **Pets for Orca** from the [Orca plugin directory](https://orca.dev/plug
 
 ## Data access
 
-Your pets are saved in the plugin's own Orca storage and its options in Orca's settings. Nothing leaves your computer: the panel has no network access.
+Orca saves your pets and their progress in the plugin's own local storage and your options in Orca's settings. The panel has no network access.
 
 ## Credits
 
 Pokémon sprites are © The Pokémon Company, Nintendo and Game Freak. Anime characters belong to their creators and publishers. Pets for Orca is a fan project and is not affiliated with or endorsed by them, or by Orca.
 
-Animal sprites come from [VS Code Pets](https://github.com/tonybaloney/vscode-pets) (MIT) and Finley is © Microsoft (MIT). Their licenses are in [`licenses/`](../../packages/assets/licenses) and ship with the plugin. Source and other plugins: [Siberia Pets](../../README.md).
+The Animals collection includes original sprites made for Siberia Pets and Finley © Microsoft (MIT). Credits and license notices are in [`licenses/`](../../packages/assets/licenses) and ship with the plugin. Source and other plugins: [Siberia Pets](../../README.md).
 
 ## Other plugins
 

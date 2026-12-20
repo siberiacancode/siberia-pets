@@ -13,9 +13,10 @@ const app = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const result = await build({
   stdin: {
     contents: `export { Scene as VscodeScene } from './src/webview/scene';
+      export { ScenePicker } from './src/webview/scene-picker';
       export { Scene as OrcaScene } from '../orca/src/scene';
       export { scenes as orcaScenes } from '../orca/src/assets';
-      export { createCatalog, createScenes } from '@siberia-pets/core';`,
+      export { createCatalog, createScenes, PetProgress } from '@siberia-pets/core';`,
     resolveDir: app,
     loader: 'tsx'
   },
@@ -47,8 +48,42 @@ compileFunction(result.outputFiles[0].text, ['require', 'module', 'exports'])(
   module,
   module.exports
 );
-const { VscodeScene, OrcaScene, createCatalog, createScenes, orcaScenes } = module.exports;
+const {
+  VscodeScene,
+  OrcaScene,
+  ScenePicker,
+  createCatalog,
+  createScenes,
+  orcaScenes,
+  PetProgress
+} = module.exports;
 const assets = { ...createCatalog((path) => path), scenes: createScenes((path) => path) };
+// Every choice has its own day or night preview, and exactly one carries the active marker.
+for (const mode of ['light', 'dark']) {
+  const html = renderToStaticMarkup(
+    createElement(ScenePicker, { mode, scenes: assets.scenes, value: 'sakura-forest' })
+  );
+  const choices = [
+    ...html.matchAll(/<button[^>]*aria-pressed="(true|false)"[^>]*>(.*?)<\/button>/g)
+  ];
+  assert.equal(choices.length, assets.scenes.length);
+  for (const [i, scene] of assets.scenes.entries()) {
+    const [, pressed, content] = choices[i];
+    assert.equal(pressed, String(scene.id === 'sakura-forest'));
+    assert(content.includes(scene.name));
+    const layers = scene[mode];
+    const images = [...content.matchAll(/<img\b[^>]+src="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(
+      [...new Set(images)],
+      [
+        layers?.background,
+        layers?.midground?.uri,
+        layers?.landmark?.uri,
+        layers?.floor?.uri
+      ].filter(Boolean)
+    );
+  }
+}
 const pets = ['anime:izede:default', 'animals:panda:black', 'pokemon:pikachu:default'].map(
   (species, i) => ({ id: String(i), species })
 );
@@ -93,6 +128,7 @@ try {
         createElement(Component, {
           assets,
           pets,
+          progress: new PetProgress(),
           settings: { ...settings, scene: scene.id },
           mode: 'dark',
           reduced: false,

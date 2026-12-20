@@ -1,7 +1,30 @@
+import type { SceneLayers } from './scenes';
+
 export interface SceneMetrics {
   groundY: number;
   height: number;
   width: number;
+}
+
+/** Static picker artwork, ordered back to front and tiled like the live scene. */
+export function sceneThumbnail(layers: SceneLayers, width: number, height: number) {
+  const images = [
+    { uri: layers.background, mirror: layers.mirror, geometry: sceneLayout(layers, width, height) }
+  ];
+  for (const layer of [layers.midground, layers.landmark, layers.floor]) {
+    if (!layer) continue;
+    images.push({
+      uri: layer.uri,
+      mirror: layer === layers.floor ? (layers.floor.mirror ?? true) : false,
+      geometry: sceneLayout(
+        { ...layer, groundY: layer.height },
+        width,
+        height,
+        layer !== layers.landmark
+      )
+    });
+  }
+  return images;
 }
 
 /** A scene is never taller than its width divided by this, so narrow sidebars show more of a panorama. */

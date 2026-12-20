@@ -2,6 +2,8 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
+require('./test-progress.cjs');
+
 const manifest = JSON.parse(fs.readFileSync('orca-plugin.json', 'utf8'));
 const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 assert.equal(manifest.version, pkg.version, 'orca-plugin.json and package.json versions differ');

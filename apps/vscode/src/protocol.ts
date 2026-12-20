@@ -1,3 +1,5 @@
+import type { AchievementRecords, PetStats, PetTotals } from '@siberia-pets/core';
+
 // Messages between the extension and the Pets view.
 export interface Settings {
   maxPets: number;
@@ -17,11 +19,46 @@ export interface Pet {
   species: string;
 }
 
-export type ToView =
-  | { type: 'resume' }
-  | { type: 'state'; settings: Settings; pets: Pet[]; assets: string }
-  | { type: 'throwBall' };
+export interface PetLife {
+  favoriteLanguage?: string;
+  favoriteScene?: string;
+  lines: number;
+  pats: number;
+  projects: number;
+  sessions: number;
+}
 
-export interface FromView {
-  type: 'ready';
+export interface SceneReport {
+  scene?: string;
+  stats: PetStats[];
+}
+
+export type ToView =
+  | { type: 'chooseScene' }
+  | { type: 'resume' }
+  | { type: 'snapshotStats'; request: number }
+  | { type: 'state'; settings: Settings; pets: Pet[]; stats: PetStats[]; assets: string }
+  | { type: 'throwBall' }
+  | { type: 'watchStats'; enabled: boolean };
+
+export type FromView =
+  | ({ type: 'liveStats' | 'saveStats' } & SceneReport)
+  | ({ type: 'snapshotStats'; request: number } & SceneReport)
+  | { type: 'pat'; id: string }
+  | { type: 'ready' }
+  | { type: 'selectScene'; scene: string };
+
+export interface FromStatistics {
+  type: 'addPet' | 'ready';
+}
+
+export interface ToStatistics {
+  assets: string;
+  life?: Record<string, PetLife>;
+  records: AchievementRecords;
+  scene: string;
+  sceneTheme: Settings['sceneTheme'];
+  stats: PetStats[];
+  totals: PetTotals;
+  type: 'stats';
 }

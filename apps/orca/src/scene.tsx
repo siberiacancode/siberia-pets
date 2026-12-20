@@ -28,6 +28,7 @@ import {
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import type { Pet } from './pets-store';
+import type { Progress } from './progress';
 import type { Settings } from './settings';
 
 import { byId, scenes } from './assets';
@@ -35,7 +36,7 @@ import { byId, scenes } from './assets';
 type Geometry = ReturnType<typeof sceneLayout>;
 
 /** One image across the scene; with `clipTop`, only the part below that row (a panorama's own floor). */
-const Layer = memo(
+export const Layer = memo(
   ({
     src,
     geometry,
@@ -71,6 +72,7 @@ const Layer = memo(
 interface Props {
   mode: 'dark' | 'light';
   pets: Pet[];
+  progress: Progress;
   reduced: boolean;
   settings: Settings;
 }
@@ -84,7 +86,7 @@ interface Nodes {
   uri: string;
 }
 
-export const Scene = ({ settings, pets, mode, reduced }: Props) => {
+export const Scene = ({ settings, pets, progress, mode, reduced }: Props) => {
   const boxRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(240);
   useLayoutEffect(() => {
@@ -265,6 +267,7 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
           'idle',
           seconds
         );
+        progress.record(f, next, species, sz, seconds, s.scene);
         framesRef.current.set(id, next.frame);
         const n = nodesRef.current.get(id);
         if (n) paint(n, next.frame, species, seconds);
@@ -272,7 +275,7 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
       }
     }, 1000 / 30);
     return () => clearInterval(timer);
-  }, []);
+  }, [progress]);
 
   const bind = (id: string, part: 'img' | 'root' | 'shadow') => (el: HTMLElement | null) => {
     const n = nodesRef.current.get(id) ?? {
@@ -299,6 +302,7 @@ export const Scene = ({ settings, pets, mode, reduced }: Props) => {
     const frame = framesRef.current.get(id);
     const species = frame && byId.get(frame.species);
     if (!frame || !species) return;
+    progress.pat(id);
     const next = cheer(frame, species);
     framesRef.current.set(id, next);
     const node = nodesRef.current.get(id);

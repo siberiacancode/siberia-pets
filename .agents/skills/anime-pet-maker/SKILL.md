@@ -1,76 +1,75 @@
 ---
 name: anime-pet-maker
-description: Create or edit pixel anime companions for Siberia Pets and integrate their GIF animations into the shared catalog used by VS Code, Paseo and Orca. Use for character requests, sprite sheets, outfits and size adjustments; exclude ChatGPT Work Pets and standalone illustrations.
+description: Create or edit Siberia Pets anime companions, their eight pixel animations and shared catalog entries for VS Code, Paseo, Orca and web. Use for sprites, outfits, proportions, pickup, falling and tossing a ball. Excludes ChatGPT Work Pets and standalone illustrations.
 ---
 
 # Anime Pet Maker
 
-The user supplies a character name or an edit request. Handle generation, preparation and integration without requiring a separate project configuration or source-art archive.
+Work from the Siberia Pets repository root. Read `packages/core/src/anime-data.ts` and inspect the relevant GIFs before editing. The shared catalog and behavior graph drive all four hosts.
 
-## Reference and style
+## Preserve the model
 
-Inspect [the Naruto reference atlas](assets/reference.png) before generating a character. It defines the style only: large head and small body, dark plum outlines, deliberate pixel clusters, restrained colors and clear silhouettes. Give the requested character their own recognizable hair, face and clothes. Match the reference's apparent scale at native size, accounting for bulky hair and hats.
+Inspect [the Naruto atlas](assets/reference.png) for the base grid, compact proportions, deliberate pixel clusters, dark plum outlines and restrained colors. Use the user's reference for identity. For an existing pet, use its own original GIFs as the primary model. Inspect `packages/assets/anime/vlad/` for an example of a complete set.
 
-## Show the first generation and wait for approval
+At **80×80** measure the visible height, head width, crown to chin, eye line, chin to clothing hem and hem to soles. Include these proportions and the character's own features in the image prompt. Measure bulky hats, hair and accessories separately. A matching total height can hide a smaller head and much longer legs. Compare the same pet at identical scale in idle and in each new action.
 
-For a new character or a visual redesign, use this order: **generate the first candidate → show it to the user → wait for their approval → prepare animations and integrate the approved direction**. Show the first generated image or atlas before generating further variants or additional animation assets. If the first output is already a full atlas, show that output; do not generate it again just to create an approval step. Briefly identify the character's appearance and any visible defects. Do not present an unverified candidate as finished.
+Use the available ImageGen tool for fresh full-body poses with genuine transparency. Ask for the same face, outfit, palette, pixel density, limb lengths and silhouette throughout. Regenerate a drifting pose using the original as reference. Avoid cutting up and rotating limbs, stretching body parts or warping an idle sprite to simulate motion. Technical cropping, registration, uniform scaling and palette matching belong in export.
 
-Before approval, keep all candidates outside runtime assets. Saving images and preparing temporary native-size or animated previews are allowed; copying GIFs into `packages/assets/anime/`, registering or modifying catalog entries, replacing working sprites or changing project provenance files is not. A request to create a character authorizes generation, but does not by itself approve the generated appearance. Wait for an actual reply; elapsed time is not approval.
+## Preview and approval
 
-Clear approval of the shown candidate, such as “I like it,” “approved” or “use this,” authorizes continuing with that direction and its integration. Do not ask for the same approval again. Requested appearance changes are feedback: make them, show the revised candidate and wait for approval before integration. If later work materially changes the approved identity, proportions, outfit or style, show the revision for approval again.
+For a new character or visual redesign, show the first image or atlas before generating further variants or additional animation assets. Keep candidates, templates and previews in a temporary directory. A native-size or animated preview is fine. Identify visible defects. Wait for the user's actual approval before changing runtime assets, the catalog or provenance. If the first result is a full atlas, show it directly.
 
-After approval, finish the required animations, extraction, alignment and visual checks before integrating. Approval of appearance does not waive animation or transparency checks. A narrow repair explicitly requested for an already approved character, such as fixing frame alignment or applying a specified size factor while preserving its design, may proceed without reopening approval of that same design. Follow any explicit session instruction to skip or change this approval workflow.
+Clear approval authorizes finishing that direction and integrating it. Requested changes to the design call for another preview. Reopen approval only if the appearance changes materially. Narrow requested repairs and size adjustments to an approved design can proceed directly. Follow explicit session instructions about approval and batch scope.
 
-## Monorepo integration
+## Generate the poses
 
-Work from the repository root. This skill and its reference are checked into `.agents/skills/anime-pet-maker`; no sibling repository or personal installation is required.
+For a new pet, prepare five base actions and three interactions. Prefer two sheets with four equal columns and clear margins. A combined eight-row sheet also works in the order below. Use complete isolated figures without text, cell borders, ground, shadows, cursor, strings or scenery. Inspect the grid before slicing.
 
-- Integrate only after the user has approved the shown visual candidate under the workflow above and the required quality checks pass. Before that, leave runtime sprites, the shared catalog and project provenance files unchanged.
-- Register characters in `packages/core/src/anime-data.ts`. Each entry has `id`, a ready-to-display `name`, `frameWidth`, `frameHeight`, `footY`, weighted `behavior` and `frames` paths.
-- Store runtime GIFs in `packages/assets/anime/<id>/{idle,walk,run,sleep,happy}.gif`. Catalog paths are relative to `packages/assets`, for example `anime/izede/idle.gif`.
-- Use existing entries as the schema reference. Behavior has `speed`, weights for the five animations and `happyDuration` in seconds, measured as the sum of all frame delays in one cycle of the actual happy GIF/WebP. Do not use `holdMin`/`holdMax`: the shared engine fixes idle at 5 seconds, walk at 10, run at 4 and sleep at 20; happy lasts one animation cycle and returns to idle. Ordinary choices exclude the current action. Preserve requested name spelling and case: interfaces display `name` directly.
-- The shared catalog in `packages/core/src/catalog.ts` turns entries into `Species` with IDs `anime:<id>:default`. `createWeightedBehavior` converts their weights to the common state graph. Keep generation independent of host interfaces; existing menus and build pipelines include registered characters automatically.
-- Scenes and pixel shadows are supplied by the common renderer. Do not bake a ground, shadow or scenery into character images, or introduce a second engine or app.
-- Keep source atlases, PNG strips and previews in a temporary directory unless the user requests permanent editable sources. The runtime consumes GIFs. Avoid adding unused GIFs: the core checks require every runtime sprite to be registered and used.
-- Record new artwork provenance in `packages/assets/licenses/` alongside the existing Anime Pets notes when it is available. Preserve existing notices.
+| Row and GIF     | Action from left to right                                                                                                                                                 | Typical frame delays in ms |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| 1 · `idle`      | Rest, inhale, blink, exhale                                                                                                                                               | 250 × 4                    |
+| 2 · `walk`      | Four right-facing phases with opposite arm and foot swings                                                                                                                | 130 × 4                    |
+| 3 · `run`       | Right-facing push-off, flight, opposite push-off, flight                                                                                                                  | 100 × 4                    |
+| 4 · `sleep`     | Lying down throughout, breathing gently                                                                                                                                   | 330 × 4                    |
+| 5 · `happy`     | Anticipation, gesture, peak, recovery. Specify a jump or grounded gesture                                                                                                 | 170 × 4                    |
+| 6 · `held`      | Shoulders up, loose hands, gentle countertilt. Left foot lifts, feet apart, right foot lifts, relaxed return. Keep both short legs visibly separate even in passing poses | 210, 150, 210, 150         |
+| 7 · `fall`      | Arms spread for balance, clothes and hair lift, knees alternate. Preserve the usual eye shape                                                                             | 140, 110, 140, 110         |
+| 8 · `with_ball` | Ball in an open palm, release, peak, descent. Follow the ball with the eyes and head                                                                                      | 200, 150, 250, 150         |
 
-Keep stable IDs when editing an existing character so saved pets continue to resolve. If the user explicitly renames its ID or asset folder, update the catalog ID, directory and all frame paths together.
+On the separate interactions sheet, rows 6–8 become rows 1–3. Show exactly one small green ball in every frame of `with_ball` only. Keep its size and palette consistent with `packages/core/src/ball-sprite.ts`. Preserve the gap between the ball and the hand in flight. The descent should loop smoothly back to the open palm.
 
-## New character
+For existing pets, change only the requested actions. Build a separate reference grid for each pet from its own idle and happy GIFs. The following commands use the workspace's Next.js installation of Sharp. Replace `vlad` with the pet ID or point the helper at temporary base GIFs.
 
-Use the available image-generation tool and follow its imagegen instructions. Supply the bundled atlas as style/grid reference and request genuine transparency. Preserve the character's identity across all frames.
-
-For this atlas format, generate four columns and five rows, in this order:
-
-1. Idle: neutral, inhale, blink, exhale.
-2. Walk: four distinct right-facing poses, alternating feet and opposing arms.
-3. Run: four right-facing athletic poses, alternating feet and airborne phases.
-4. Sleep: lying down in every frame, gentle breathing.
-5. Happy: anticipation, personality-specific gesture, peak, recovery. Specify a grounded wave or jump as appropriate.
-
-Keep equal cells, consistent figure proportions and enough margin for every accessory. No labels, grid, drawn ground or baked shadows. Inspect the result; don't assume the generator obeyed the grid or poses.
-
-Prepare transparent 64×64 frames, horizontal 256×64 strips, four-frame GIFs and a 64×64 preview when the engine uses this format. Standard FPS are 4/8/10/3/6, foot baseline 60. Follow the actual catalog if its contract differs. Match an occupied idle figure height near 45 pixels, then check visually beside the reference character.
-
-A bundled macOS helper can extract a compatible generated atlas:
-
-```text
-swift -module-cache-path /tmp/anime-pet-maker-swift-cache .agents/skills/anime-pet-maker/scripts/extract-atlas.swift SOURCE_ATLAS TEMP_OUTPUT [--grounded-happy] [--scale=NUMBER]
+```sh
+skill=.agents/skills/anime-pet-maker
+work=$(mktemp -d)
+node "$skill/scripts/interaction-template.cjs" packages/assets/anime/vlad "$work/template.png"
 ```
 
-The bundled helper requires macOS and Swift (AppKit and ImageIO). On another OS use an available image-processing tool to produce the same frame and GIF contract; do not assume Swift is available. Create the temporary output directory first. The helper uses nearest-neighbor sampling, keeps grounded feet at row 60 and raises airborne phases. It keeps only the largest opaque component in a cell: inspect that it has not discarded a detached accessory. It assumes this exact four-column/five-row format; adapt processing when necessary. Use a writable temporary module cache if Swift requires it.
+Inspect the template and supply it to ImageGen as the model and grid for the three new actions. Use the original color palette for GIF export where practical. Keep the existing five GIFs unchanged when adding interactions.
 
-After the user's visual approval and the required quality checks, copy only the five finished GIFs to `packages/assets/anime/<id>/` and register their paths and behavior in `packages/core/src/anime-data.ts`. Keep the generated strips and preview in the temporary output for inspection.
+## Export and verify
 
-## Edit existing character
+Export transparent 80×80 GIFs with horizontal 320×80 working strips and a foot anchor of 75. On macOS the [Swift extractor](scripts/extract-atlas.swift) uses AppKit and ImageIO. With the two generated sheets saved under `$work`, run these from the root.
 
-Read the current catalog entry and inspect the existing runtime images. Use those as the edit reference; the Naruto atlas remains the style guide. Change the requested feature while preserving other identity details, frame order, animation timing and grounded/airborne behavior.
+```sh
+swift -module-cache-path "$work/cache" "$skill/scripts/extract-atlas.swift" "$work/base.png" "$work/out" --layout=base
+swift -module-cache-path "$work/cache" "$skill/scripts/extract-atlas.swift" "$work/interactions.png" "$work/out" --layout=interactions
+```
 
-For size-only requests, resample the current figure inside each frame with nearest-neighbor pixels, preserving the canvas, horizontal center and foot baseline. Apply the requested factor to the current size: another 5% reduction means current size × 0.95. Do not generate a different-looking character just to shrink it. Update all five runtime GIFs. If editable strips or previews were requested or are being used for this edit, update those too; small changes round to whole pixels.
+- Use `--layout=full` for the combined 4×8 sheet or `--layout=interactions` for the 4×3 sheet. The default is `base` (4×5). The helper expects approximately square cells. Check row boundaries, detached accessories and alpha after export.
+- For a grounded happy pose use `--grounded-happy`. Use `--scale=0.90` for a 10% reduction of the entire sheet. Use `--aligned` for a sheet already registered on a uniform grid, to preserve its offsets and airborne phases. Leave scale at 1 for an exact grid.
+- On other platforms use an available image tool with the same layout, transparency, alignment, frame delays and loop rules. Custom clips can have intermediate frames. Preserve their timing when editing.
+- Keep the head steady when held, the feet planted for tosses and each detached ball in its original position relative to the body. Inspect all frames for stray pixels, clipping, duplicated poses, palette drift, sliding feet or jumping at loop boundaries.
+- For display-only resizing use the existing `renderScale` (default 1.25) and apply relative adjustments to the current value. For a requested asset resize, resample all eight GIFs uniformly with nearest-neighbor pixels around their anchor, preserving delays and loops.
 
-## Finish
+## Integrate and test
 
-Verify transparency, all poses, loop continuity, direction and alignment. Compare the rendered result beside an existing character on light and dark backgrounds, including a narrow scene. From the repository root, run:
+Copy only approved runtime GIFs to `packages/assets/anime/<id>/`. Keep source art and previews temporary unless requested. Add a new entry using `...animeSprites('<id>')` in `packages/core/src/anime-data.ts`, with the requested `name` and `behavior`. Preserve spelling, case and saved IDs (`anime:<id>:default`). Follow a neighboring Anime entry for speed and weights. Keep the existing provenance notices and record new artwork in `packages/assets/licenses/`.
+
+Only idle, walk, run, sleep and happy receive autonomous weights. Idle lasts 5 seconds, walk 10, run 4 and sleep 20. Set `happyDuration` to one cycle in seconds, measured from the actual GIF. The shared graph in `packages/core/src/behavior-data.ts` maps pickup to `held`, release to `dropped` using `fall.gif`, and pursuit to `chase` using `run.gif`. On contact, enter `idleWithBall` immediately and loop `with_ball.gif` for four 750 ms cycles (3 seconds) before idle. All eight GIFs loop. Keep physics, ball ownership and rendering in the shared engine.
+
+For a new pet or changed idle silhouette, run `node tooling/import-shadow-bounds.cjs` and inspect the resulting diff in `packages/core/src/shadow-bounds.ts`. Check the catalog, behavior and host builds.
 
 ```sh
 pnpm --filter @siberia-pets/core test
@@ -78,8 +77,6 @@ pnpm typecheck
 pnpm build
 ```
 
-The core check verifies registered files and behavior graphs; builds check host-specific asset delivery, including Orca's sprite packs. These checks do not prove visual quality: inspect the animations as well. If a live app or UI automation is unavailable, state which visual checks remain unverified.
+Check a light, dark and narrow scene. Compare with a neighboring pet, drag and release, re-grab during a drop, throw a ball and watch through the return to idle. Confirm there is never a second scene ball at contact. Keep shared assets in the monorepo. Rebuild installable packages when requested. Publishing or installing needs authorization.
 
-Rebuild the installable package when that is part of the established task; do not publish or install it without authorization.
-
-Report the character, meaningful change, preview/package paths and checks briefly in the user's language. For generated art, report the generation tool and prompt as required by its instructions, without creating a permanent project archive by default.
+Report the result, previews, actual checks and any gaps in the user's language. For generated art include the tool and prompt or a link to it.

@@ -99,3 +99,78 @@ img {
   outline: 1px solid currentColor;
   outline-offset: 2px;
 }
+
+.scene-picker {
+  width: min(100%, 400px);
+  max-width: 100%;
+  max-height: 100%;
+  padding: 0;
+  border: 0;
+  color: var(--vscode-foreground);
+  background: var(--vscode-quickInput-background, var(--vscode-sideBar-background));
+}
+.scene-picker[open] {
+  display: flex;
+  flex-direction: column;
+}
+.scene-picker::backdrop {
+  background: rgb(0 0 0 / 0.32);
+}
+.scene-picker header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 6px 3px 10px;
+  font-weight: 600;
+}
+.scene-picker button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.scene-picker header button {
+  width: 24px;
+  height: 24px;
+  font-size: 17px;
+}
+.scene-picker button:hover {
+  background: var(--vscode-list-hoverBackground);
+}
+.scene-picker button:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: -1px;
+}
+.scene-options {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.scene-options button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 10px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.scene-options button[aria-pressed='true'] {
+  background: var(--vscode-list-activeSelectionBackground);
+  color: var(--vscode-list-activeSelectionForeground);
+}
+.scene-options span:first-of-type {
+  flex: 1;
+}
+.scene-swatch {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  border-radius: 3px;
+}
+.scene-swatch:empty {
+  background: repeating-conic-gradient(#8885 0% 25%, #8882 0% 50%) 0 0 / 12px 12px;
+}
+.scene-swatch img {
+  image-rendering: auto;
+}

@@ -17,8 +17,8 @@ await build({
   legalComments: 'none'
 });
 await build({
-  entryPoints: ['src/webview/main.tsx'],
-  outfile: 'dist/webview.js',
+  entryPoints: { webview: 'src/webview/main.tsx', statistics: 'src/webview/statistics.tsx' },
+  outdir: 'dist',
   bundle: true,
   platform: 'browser',
   format: 'iife',
@@ -28,9 +28,9 @@ await build({
   legalComments: 'none',
   define: { 'process.env.NODE_ENV': '"production"' }
 });
-await cp('src/webview/styles.css', 'dist/webview.css');
 for (const dir of ['animals', 'pokemon', 'anime', 'scenes'])
   await cp(`${ASSETS}/${dir}`, `dist/assets/${dir}`, { recursive: true });
+await rm('licenses', { recursive: true, force: true });
 await cp(`${ASSETS}/licenses`, 'licenses', { recursive: true });
 await cp('../../LICENSE', 'LICENSE');
 // eslint-disable-next-line no-console -- Report build or validation results to the terminal.

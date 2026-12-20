@@ -65,6 +65,7 @@ assert.equal(core.sceneShadowColor('winter-forest', 'light'), 'rgba(70,100,170,0
 assert.equal(core.sceneShadowColor('winter-forest', 'dark'), 'rgba(5,10,40,0.38)');
 assert.equal(core.sceneShadowColor('none', 'dark'), core.SHADOW_COLOR);
 const { shadowBounds } = load('src/shadow-bounds.ts');
+assert.equal(Object.keys(shadowBounds).length, catalog.length, 'No unused sprite bounds');
 for (const species of catalog) {
   assert(shadowBounds[species.id], `${species.id}: measured visible bounds are present`);
   for (const size of [20, 64, 128]) {
@@ -163,6 +164,31 @@ for (let i = 0; i < 1000; i++) {
 }
 
 assert.equal(backgrounds.length, 14);
+// Should preview each theme using the still panorama and a single centered landmark.
+for (const scene of backgrounds) {
+  for (const mode of ['light', 'dark']) {
+    const layers = scene[mode];
+    if (scene.id === 'none') {
+      assert.equal(layers, null);
+      continue;
+    }
+    const thumbnail = core.sceneThumbnail(layers, 80, 36);
+    assert.deepEqual(
+      thumbnail.map((item) => item.uri),
+      [layers.background, layers.midground?.uri, layers.landmark?.uri, layers.floor?.uri].filter(
+        Boolean
+      )
+    );
+    assert.equal(thumbnail[0].mirror, layers.mirror);
+    for (const item of thumbnail) {
+      assert.equal(item.geometry.tileHeight, 36);
+      if (item.uri === layers.landmark?.uri) {
+        assert.equal(item.geometry.drawTiles.length, 1);
+        assert.equal(item.mirror, false);
+      }
+    }
+  }
+}
 let count = 0;
 let layouts = 0;
 for (const bg of backgrounds.filter((bg) => bg.id !== 'none'))
@@ -280,7 +306,8 @@ assert(anime.length >= 18);
 for (const [id, name] of [
   ['naruto', 'Naruto'],
   ['toji-fushiguro', 'Toji Fushiguro'],
-  ['megumi-fushiguro', 'Megumi Fushiguro']
+  ['megumi-fushiguro', 'Megumi Fushiguro'],
+  ['yuji-itadori', 'Yuji Itadori']
 ]) {
   const [species] = searchCatalog(catalog, 'anime', name, false);
   assert.equal(species?.id, `anime:${id}:default`);
@@ -503,7 +530,7 @@ function animationSeconds(file) {
   assert(milliseconds > 0, `Animation has no duration: ${file}`);
   return milliseconds / 1000;
 }
-const interactionActions = ['held', 'fall', 'catch', 'with_ball'];
+const interactionActions = ['held', 'fall', 'with_ball'];
 for (const species of anime) {
   const [, id] = species.id.split(':');
   const { frames } = species;
@@ -541,29 +568,26 @@ for (const species of anime) {
   assert.equal(reactToActivity(start, species, 'error', false).remaining, 20);
   assert.equal(reactToActivity(start, species, 'completed', false).remaining, happySeconds);
 
-  // A ball wakes the pet. Catch once, then toss four times before returning to idle.
+  // Contact should start the four tosses immediately, with no second approach animation.
   const tick = (frame, ball = null) => step(frame, species, 320, 200, 64, 1, ball, 'idle').frame;
   const ball = { x: 220, y: 4, vx: 0, vy: 0, age: 0 };
   const chasing = tick({ ...start, x: 40, state: 'sleep', remaining: 19 }, ball);
   assert.equal(chasing.state, 'chase', id);
   assert.equal(sprite(chasing, species), species.frames.run, id);
   const contact = { ...ball, x: chasing.x + 32 };
-  const { caught, frame: catching } = step(chasing, species, 320, 200, 64, 1, contact, 'idle');
+  const overhead = tick(chasing, { ...contact, y: 96 });
+  assert.equal(overhead.state, 'chase', id);
+  const { caught, frame: withBall } = step(overhead, species, 320, 200, 64, 1, contact, 'idle');
   assert(caught, id);
-  assert.equal(catching.state, 'catch', id);
-  assert.equal(sprite(catching, species), frames.catch, id);
-  assert.equal(animationSeconds(frames.catch), 0.64, id);
-  assert.equal(catching.remaining, 0.64, id);
-  let frame = catching;
-  for (let i = 0; i < 6; i++) frame = tick(frame, ball);
-  assert.equal(frame.state, 'catch', id);
-  const withBall = tick(frame, ball);
   assert.equal(withBall.state, 'idleWithBall', id);
   assert.equal(sprite(withBall, species), frames.with_ball, id);
   assert.equal(animationSeconds(frames.with_ball), 0.75, id);
   assert.equal(withBall.remaining, 3, id);
   assert.equal(tick(withBall, ball).state, 'idleWithBall', id);
-  assert.equal(tick({ ...withBall, remaining: 0 }).state, 'idle', id);
+  let frame = withBall;
+  for (let i = 0; i < 29; i++) frame = tick(frame);
+  assert.equal(frame.state, 'idleWithBall', id);
+  assert.equal(tick(frame).state, 'idle', id);
 
   // Picking up the pet during the ball interaction cancels it, including after landing.
   const held = core.moveHeldPet(core.pickUp(frame, species), 100, 80, 320, 200, 64);
@@ -579,14 +603,78 @@ console.log(
   'Fixed anime action timings, one-cycle gestures, no repeats and event interruptions passed.'
 );
 
-// Should show each dog's ball animation after catching, then resume its normal behavior.
-for (const [id, nextState] of [
-  ['anime:akita-inu:default', 'idle'],
-  ['animals:dog:akita', 'walkRight']
+// Saved selections store species IDs, including the original keys for both renamed dogs.
+const savedAnimals = {
+  chicken: 'brown gray white',
+  clippy: 'black brown green yellow',
+  cockatiel: 'brown gray piedpearl whiteface',
+  crab: 'red',
+  deno: 'green',
+  dog: 'akita black brown red white',
+  finley: 'blue',
+  fox: 'red white',
+  horse: 'black brown magical warrior white',
+  mod: 'purple',
+  monkey: 'gray',
+  morph: 'purple',
+  panda: 'black brown',
+  raccoon: 'gray',
+  rat: 'brown gray white',
+  rocky: 'gray',
+  'rubber-duck': 'yellow',
+  skeleton: 'blue brown green orange pink purple red warrior white yellow',
+  snail: 'brown',
+  snake: 'green',
+  totoro: 'gray',
+  turtle: 'green orange',
+  zappy: 'yellow'
+};
+const restored = core.createCatalog((file) => file).byId;
+for (const [name, variants] of Object.entries(savedAnimals)) {
+  for (const variant of variants.split(' ')) {
+    const key = `animals:${name}:${variant}`;
+    assert.equal(restored.get(key)?.id, key);
+    assert.equal(restored.get(key)?.pack, 'animals');
+  }
+}
+assert.equal(restored.get('anime:akita-inu:default')?.pack, 'animals');
+assert.equal(restored.get('animals:dog:akita')?.name, 'Labrador');
+for (const [query, min] of [
+  ['cat', 3],
+  ['dinosaur', 2],
+  ['chicken', 3],
+  ['corgi', 1],
+  ['raccoon', 1],
+  ['panda', 2],
+  ['red panda', 1]
 ]) {
-  const species = catalog.find((entry) => entry.id === id);
+  const matches = searchCatalog(catalog, 'animals', query, false).filter(
+    (pet) => pet.name.toLowerCase() === query
+  );
+  assert(matches.length >= min, query);
+  assert.equal(new Set(matches.map((pet) => pet.idle)).size, matches.length, query);
+}
+
+// Each animal should immediately show the ball, facing the direction it was chasing.
+for (const species of catalog.filter((entry) => entry.pack === 'animals')) {
+  const { id, frames } = species;
+  const { states } = species.behavior;
+  if (species.name === 'Horse' || species.name === 'Skeleton') {
+    assert.equal(states.standLeft.sprite, 'idle', id);
+    assert.equal(states.standRight.sprite, 'idle', id);
+  }
+  if (species.name === 'Cat' || species.name === 'Totoro') {
+    assert(
+      states.walkLeft.next.some((choice) => choice.state === 'climbWallLeft'),
+      id
+    );
+    assert.equal(states.climbWallLeft.sprite, 'wallclimb', id);
+    assert.equal(states.wallHangLeft.sprite, 'wallgrab', id);
+    assert.equal(states.jumpDownLeft.sprite, 'fall_from_grab', id);
+    assert.equal(states.land.sprite, 'land', id);
+  }
   const start = {
-    ...initialFrame({ id: 'dog-ball', species: id }, species, 1000, 64, () => 0.5),
+    ...initialFrame({ id: 'animal-ball', species: id }, species, 1000, 64, () => 0.5),
     x: 100
   };
   const result = step(
@@ -601,10 +689,14 @@ for (const [id, nextState] of [
     0.1
   );
   assert(result.caught, id);
-  assert.equal(sprite(result.frame, species), species.frames.with_ball, id);
-  assert.equal(result.frame.remaining, 3, id);
+  assert(frames.with_ball, id);
+  const play = result.frame;
+  assert.equal(play.state, 'idleWithBall', id);
+  assert.equal(sprite(play, species), frames.with_ball, id);
+  assert.equal(play.direction, 1, id);
+  assert.equal(play.remaining, 3, id);
   const rest = step(
-    { ...result.frame, remaining: 0 },
+    { ...play, remaining: 0 },
     species,
     1000,
     200,
@@ -615,10 +707,11 @@ for (const [id, nextState] of [
     0.1,
     () => 0
   ).frame;
-  assert.equal(rest.state, nextState, id);
-  assert.equal(sprite(rest, species), nextState === 'idle' ? species.idle : species.walk, id);
+  assert.notEqual(rest.state, 'idleWithBall', id);
+  if (id === 'anime:akita-inu:default') assert.equal(rest.state, 'idle');
+  if (id === 'animals:dog:akita') assert.equal(rest.state, 'walkRight');
 
-  const held = core.moveHeldPet(core.pickUp(start, species), 100, 80, 320, 200, 64);
+  const held = core.moveHeldPet(core.pickUp(play, species), 100, 80, 320, 200, 64);
   assert(species.frames.held && species.frames.fall, `${id}: dedicated airborne sprites`);
   assert.equal(sprite(held, species), species.frames.held, id);
   const dropped = core.dropPet(held, species, held.heldAt + 200);
@@ -760,4 +853,271 @@ for (const species of catalog) {
   assert.equal(grabbed.fallSpeed, 0);
   const launch = core.dropPet({ ...moved, y: 0 }, species, 1060);
   assert.equal(launch.state, 'dropped', 'An upward throw can launch from ground level');
+}
+
+// Should count ground travel, sleep and successful catches separately for each instance.
+{
+  const joined = 1_798_000_000_000;
+  const day = 86_400_000;
+  const first = { id: `${joined}-0`, species: naruto.id };
+  const sibling = { id: 'same-species', species: naruto.id };
+  const tracker = new core.PetProgress();
+  tracker.sync([first, sibling], joined + day);
+  assert.equal(tracker.get(first.id).joinedAt, joined);
+  assert.equal(tracker.get(sibling.id).joinedAt, joined + day);
+  const tick = (before, ball = null, seconds = 0.1) => {
+    const next = step(before, naruto, 1000, 200, 64, 1, ball, 'idle', seconds);
+    tracker.record(before, next, naruto, 64, seconds);
+    return next.frame;
+  };
+  const start = { ...animeSeed, ...first, speed: 64 };
+  let walking = start;
+  for (let i = 0; i < 4; i++) walking = tick(walking);
+  assert.equal(tracker.get(first.id).steps, 1);
+  tick({ ...walking, state: 'sleep' }, null, 30);
+  assert.equal(tracker.get(first.id).sleepMs, 100);
+  assert.equal(tracker.get(first.id).activeMs, 400);
+  tick({ ...walking, state: 'dropped', y: 30, throwSpeed: 80 });
+  tick({ ...walking, state: 'held' });
+  assert.equal(tracker.get(first.id).steps, 1);
+  const ball = { x: walking.x + 32, y: 8, vx: 0, vy: 0, age: 0 };
+  const caught = tick(walking, ball);
+  assert.equal(caught.state, 'idleWithBall');
+  tick(caught, ball);
+  assert.equal(tracker.get(first.id).balls, 1);
+  assert.equal(tracker.get(sibling.id).balls, 0);
+  assert.equal(tracker.get(sibling.id).activeMs, 0);
+
+  // Should merge an asynchronous restore exactly once, ignore corrupt entries and prune removals.
+  const snapshot = tracker.snapshot();
+  const resumed = new core.PetProgress();
+  resumed.sync([sibling, first], joined + 2 * day);
+  resumed.record(start, { frame: walking, caught: false }, naruto, 64, 0.05);
+  resumed.restore([
+    null,
+    { ...snapshot[1], steps: -1 },
+    { ...snapshot[1], balls: 0.5 },
+    { ...snapshot[1], species: 'old', steps: 99 },
+    snapshot[0],
+    ...snapshot
+  ]);
+  resumed.restore(snapshot);
+  assert.deepEqual(resumed.get(first.id), {
+    ...snapshot[0],
+    steps: 2,
+    activeMs: snapshot[0].activeMs + 50
+  });
+  assert.deepEqual(resumed.get(sibling.id), snapshot[1]);
+  snapshot[0].balls = 9999;
+  assert.equal(resumed.get(first.id).balls, 1);
+  // Should pick up newer per-counter totals from another panel without double counting.
+  const remote = { ...snapshot[0], balls: 3, steps: 1, joinedAt: joined + day };
+  resumed.merge([remote]);
+  resumed.merge([remote]);
+  assert.equal(resumed.get(first.id).balls, 3);
+  assert.equal(resumed.get(first.id).steps, 2);
+  assert.equal(resumed.get(first.id).joinedAt, joined);
+  resumed.sync([first]);
+  assert.equal(resumed.get(sibling.id), undefined);
+  resumed.sync([{ ...first, species: 'changed' }], joined + 3 * day);
+  assert.equal(resumed.get(first.id).balls, 0);
+
+  // Should unlock only reached milestones.
+  const record = { ...tracker.get(first.id), steps: 999.99, balls: 72 };
+  const summary = core.progressSummary(record, joined + 7 * day - 1);
+  assert.equal(summary.togetherMs, 7 * day - 1);
+  assert.equal(summary.days, 6);
+  assert.deepEqual(
+    summary.achievements.map((a) => [a.id, a.value, a.goal, a.unlocked]),
+    [
+      ['firstBall', 1, 1, true],
+      ['steps', 999, 1000, false],
+      ['week', 6, 7, false],
+      ['balls', 72, 100, false]
+    ]
+  );
+  const complete = core.progressSummary({ ...record, steps: 1000, balls: 100 }, joined + 7 * day);
+  assert.equal(complete.achievements.length, 4);
+  assert(complete.achievements.every((a) => a.unlocked));
+
+  // Keep whole metres below 1 km and round displayed kilometres to the nearest tenth.
+  for (const [steps, expected] of [
+    [0, '0 m'],
+    [0.99, '0 m'],
+    [1, '1 m'],
+    [999.999, '999 m'],
+    [1000, '1 km'],
+    [1001.99, '1 km'],
+    [1050, '1.1 km'],
+    [1950, '2 km'],
+    [7149.99, '7.1 km'],
+    [7150, '7.2 km'],
+    [7249, '7.2 km'],
+    [7250, '7.3 km']
+  ]) {
+    assert.equal(core.formatPetDistance(steps), expected);
+  }
+  assert.equal(core.formatPetDistance(1234, 'ru'), '1,2 км');
+  assert.equal(core.formatPetDistance(800, 'zh'), '800米');
+  const distance = summary.achievements.find((goal) => goal.id === 'steps');
+  assert.equal(core.formatGoalProgress(distance), '999 m / 1 km');
+  assert.equal(core.formatGoalProgress(distance, 'ru'), '999 м / 1 км');
+  assert.equal(core.formatGoalProgress(summary.achievements[3]), '72 / 100');
+  assert.equal(core.petMilestones.steps.hint(distance), 'Let your pets walk 1 m more');
+  assert.equal(core.petMilestones.steps.hint({ ...distance, value: 0 }), 'Let your pets walk 1 km');
+  assert.equal(core.petMilestones.steps.completed, 'Walked 1 km together');
+
+  // The previews rank unfinished goals by fraction complete. One pet must satisfy
+  // all three All-rounder requirements, even after its profile is archived.
+  const totals = { steps: 24_600, balls: 92, joinedAt: joined };
+  const perPet = {
+    ...core.emptyAchievementRecords(),
+    activeMs: 452 * 60_000,
+    work: { projects: 1, sessions: 8, actions: 64 }
+  };
+  const board = core.sharedAchievements(totals, perPet, 'paseo', joined + 14 * day);
+  assert.deepEqual(
+    board.closest.map((goal) => goal.name),
+    ['Trailblazers', 'Day shift', 'Fetch champion']
+  );
+  assert.deepEqual(board.closest, board.all.slice(0, 3));
+  assert.equal(board.all.length, 24);
+  assert.equal(new Set(board.all.map((goal) => goal.badge)).size, 24);
+  assert.equal(board.all.find((goal) => goal.name === 'Mission control').progress, '64 / 100');
+  assert.equal(board.all.find((goal) => goal.name === 'Day shift').progress, '7h 32m / 8h');
+  for (const { badge, value, goal } of board.all) {
+    const { svg } = core.badgeArtwork(badge);
+    assert.match(svg, /<path /);
+    assert.doesNotMatch(svg, /undefined|NaN/);
+    const locked = core.badgeArtwork(badge, false);
+    assert.notEqual(locked.svg, svg);
+    for (const { fill } of locked.layers) assert.match(fill, /^#([0-9a-f]{2})\1\1$/i);
+    assert.equal(core.badgeArtwork(badge, true).svg, svg);
+    assert.ok(value >= 0 && value <= goal);
+  }
+  const nearly = core.sharedAchievements({ ...totals, steps: 24_999 }, perPet, 'vscode', joined);
+  assert.equal(nearly.closest[0].progress, '1 m left');
+  assert.equal(nearly.all.find((g) => g.name === 'Four digits').progress, '64 / 1,000');
+  const details = (collection, badge) =>
+    core.achievementDetails(collection.all.find((item) => item.badge === badge));
+  assert.deepEqual(details(board, 'mountain'), {
+    condition: 'Walk 25 km together',
+    percent: '98%',
+    remaining: '400 m left'
+  });
+  assert.deepEqual(details(board, 'trophy'), {
+    condition: 'Catch 100 balls together',
+    percent: '92%',
+    remaining: '8 more balls'
+  });
+  assert.deepEqual(details(board, 'boot'), {
+    condition: 'Walk 1 km together',
+    percent: '100%',
+    remaining: undefined
+  });
+  assert.equal(details(board, 'sun').remaining, '28 min left');
+  const partialMinute = core.sharedAchievements(
+    totals,
+    { ...perPet, activeMs: 201 * 60_000 + 35_000 },
+    'paseo',
+    joined
+  );
+  assert.equal(details(partialMinute, 'sun').remaining, '4h 39m left');
+  const leaders = [
+    { pet: { id: 'a', activeMs: 2000 } },
+    { pet: { id: 'b', activeMs: perPet.activeMs } }
+  ];
+  const personal = board.all.find((item) => item.badge === 'sun');
+  assert.equal(core.achievementCompanion(personal, leaders), leaders[1]);
+  assert.equal(core.achievementCompanion(personal, leaders.slice(0, 1)), undefined);
+  assert.equal(core.achievementCompanion(board.closest[0], leaders), undefined);
+  assert.equal(details(board, 'star').remaining, '36 more requests');
+  assert.equal(details(nearly, 'star').remaining, '936 more lines');
+  assert.equal(details(nearly, 'mountain').percent, '99%');
+  assert.equal(details(nearly, 'mountain').remaining, '1 m left');
+  const pending = core.sharedAchievements(
+    totals,
+    { ...core.emptyAchievementRecords(), homeMs: 3_599_999, places: ['a', 'b'] },
+    'paseo',
+    joined
+  );
+  assert.deepEqual(details(pending, 'star'), {
+    condition: 'Complete 100 requests with one pet',
+    percent: '—',
+    remaining: undefined
+  });
+  assert.equal(details(pending, 'map').remaining, '1 more location');
+  assert.equal(details(pending, 'tent').remaining, '<1 min left');
+  assert.equal(details(pending, 'tent').percent, '99%');
+  const allScenes = Object.fromEntries(core.sceneDefinitions.map(({ id }) => [id, 3_600_000]));
+  const champion = core.petAchievementRecords(
+    { ...record, steps: 100_000, balls: 100, activeMs: 8 * 3_600_000, sleepMs: 3_600_000 },
+    { pats: 100, scenes: allScenes },
+    { projects: 3, sessions: 10, actions: 1000 }
+  );
+  assert.equal(champion.places.length, 13);
+  assert.equal(champion.allRounder, 3);
+  const allDone = { ...champion, friends: 3, catchers: 3 };
+  for (const host of ['paseo', 'vscode', 'orca']) {
+    const collection = core.sharedAchievements(
+      { steps: 100_000, balls: 100, joinedAt: joined },
+      allDone,
+      host,
+      joined + 30 * day
+    );
+    assert.equal(collection.unlocked, host === 'orca' ? 20 : 24);
+    assert.equal(collection.all.length, collection.unlocked);
+    assert.equal(collection.closest.length, 3);
+    assert.ok(collection.all.every((item) => item.value === item.goal));
+  }
+  const lastGoal = core.sharedAchievements(
+    { steps: 100_000, balls: 100, joinedAt: joined },
+    { ...allDone, catchers: 2 },
+    'vscode',
+    joined + 30 * day
+  );
+  assert.deepEqual(
+    lastGoal.closest.map((item) => item.name),
+    ['Team play']
+  );
+
+  // Show at most two complete units, with a special label for the first partial minute.
+  const minute = 60_000;
+  const hour = 60 * minute;
+  const year = 365 * day;
+  for (const [ms, expected] of [
+    [0, '0m'],
+    [1, '<1m'],
+    [minute - 1, '<1m'],
+    [minute, '1m'],
+    [hour - 1, '59m'],
+    [hour, '1h'],
+    [hour + 3 * minute - 1, '1h 2m'],
+    [day - 1, '23h 59m'],
+    [day, '1d'],
+    [day + 2 * hour, '1d 2h'],
+    [year - 1, '364d 23h'],
+    [year, '1y'],
+    [year + 2 * day, '1y 2d']
+  ]) {
+    assert.equal(core.formatPetTime(ms), expected, `Duration of ${ms} ms`);
+  }
+  assert.equal(core.formatPetTime(minute - 1, 'ru'), '<1 мин');
+  assert.equal(core.formatPetTime(hour + 2 * minute, 'ru'), '1 ч 2 мин');
+  assert.equal(core.formatPetTime(day + 2 * hour, 'ru'), '1 дн 2 ч');
+  assert.equal(core.formatPetTime(year + 2 * day, 'ru'), '1 г 2 дн');
+  assert.equal(core.formatPetTime(hour, 'zh'), '1小时');
+  assert.equal(core.formatPetTime(day + 2 * hour, 'zh'), '1天 2小时');
+  assert.equal(core.formatPetTime(year + 2 * day, 'zh'), '1年 2天');
+  assert.equal(core.formatTimeTogether(minute - 1), 'Together for less than a minute');
+  assert.equal(core.formatTimeTogether(minute), 'Together for 1 minute');
+  assert.equal(core.formatTimeTogether(hour - 1), 'Together for 59 minutes');
+  assert.equal(core.formatTimeTogether(hour), 'Together for 1 hour');
+  assert.equal(core.formatTimeTogether(128 * day), 'Together for 128 days');
+  assert.equal(core.formatTimeTogether(year), 'Together for 1 year');
+  assert.equal(core.formatTimeTogether(2 * hour, 'ru'), '2 часа вместе');
+  assert.equal(core.formatTimeTogether(5 * year, 'ru'), '5 лет вместе');
+  assert.equal(core.formatTimeTogether(day, 'zh'), '相伴 1天');
+  // eslint-disable-next-line no-console -- Report build or validation results to the terminal.
+  console.log('Pet progress, history and achievement checks passed.');
 }

@@ -32,6 +32,7 @@ export default defineConfig({
         await mkdir('dist/client', { recursive: true });
         await copyFile('dist/index.client.js', 'dist/client/bundle.js');
         await cp('src/shared', 'dist/shared', { recursive: true });
+        await cp('src/server', 'dist/server', { recursive: true });
         await writeFile(
           'dist/index.server.ts',
           await (await import('node:fs/promises')).readFile('src/index.server.ts', 'utf8')

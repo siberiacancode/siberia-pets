@@ -56,13 +56,15 @@ export function createCatalog(resolve: (path: string) => string) {
     const frames: Record<string, string> = {};
     for (const state of states.split(' '))
       frames[state] = resolve(spritePath(pack, name, variant, generation, state));
+    const hasAnimalSheet = pack === 'animals' && Boolean(frames.sleep);
     return {
       id: `${pack}:${name}:${variant}`,
       name: isLabrador
         ? 'Labrador'
-        : name.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()),
+        : name.replace(/[_-]/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()),
       pack,
-      renderScale: pack === 'pokemon' ? 0.9 : name === 'dog' ? 0.84 : 1,
+      renderScale: pack === 'pokemon' ? 0.9 : hasAnimalSheet || isLabrador ? 0.84 : 1,
+      ...(hasAnimalSheet ? { geometry: { width: 64, height: 64, footY: 60 } } : {}),
       variant: isLabrador ? 'default' : variant,
       generation,
       ...(dexId == null ? {} : { dexId }),

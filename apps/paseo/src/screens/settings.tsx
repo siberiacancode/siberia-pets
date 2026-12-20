@@ -11,7 +11,7 @@ import { Text, View } from 'react-native';
 
 import type { Settings } from '../shared/preferences';
 
-import { backgrounds } from '../client/backgrounds';
+import { SceneSelect } from '../client/scene-select';
 import { SpawnPoolSelect } from '../client/spawn-pool-select';
 import { useSurface } from '../client/use-surface';
 import { defaults } from '../shared/preferences';
@@ -49,10 +49,10 @@ export const SettingsScreen = ({ theme }: PluginSurfaceProps) => {
             value={s.showToolbar}
             onValueChange={(v) => change('showToolbar', v)}
           />
-          <SettingsSelect
+          <SceneSelect
             disabled={!ready}
-            label='Scene'
-            options={backgrounds.map((b) => ({ label: b.name, value: b.id }))}
+            sceneTheme={s.sceneTheme}
+            theme={theme}
             value={s.scene}
             onValueChange={(v) => change('scene', v)}
           />

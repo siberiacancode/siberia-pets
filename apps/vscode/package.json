@@ -77,6 +77,18 @@
         "category": "Pixel Pets"
       },
       {
+        "command": "pixelPets.chooseScene",
+        "title": "Choose scene",
+        "category": "Pixel Pets",
+        "icon": "$(file-media)"
+      },
+      {
+        "command": "pixelPets.showStats",
+        "title": "Pet statistics",
+        "category": "Pixel Pets",
+        "icon": "$(graph)"
+      },
+      {
         "command": "pixelPets.openSettings",
         "title": "Settings",
         "category": "Pixel Pets",
@@ -101,9 +113,19 @@
           "group": "navigation@3"
         },
         {
-          "command": "pixelPets.openSettings",
+          "command": "pixelPets.chooseScene",
           "when": "view == pixelPets.view",
           "group": "navigation@4"
+        },
+        {
+          "command": "pixelPets.showStats",
+          "when": "view == pixelPets.view",
+          "group": "navigation@5"
+        },
+        {
+          "command": "pixelPets.openSettings",
+          "when": "view == pixelPets.view",
+          "group": "navigation@6"
         }
       ]
     },
@@ -145,7 +167,7 @@
             "Winter Valley"
           ],
           "default": "sakura-forest",
-          "description": "Scene behind the pets.",
+          "markdownDescription": "Scene behind the pets. [Choose a scene with previews](command:pixelPets.chooseScene).",
           "order": 0
         },
         "pixelPets.sceneTheme": {
@@ -275,13 +297,14 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p .",
-    "test": "node scripts/test-app.cjs && node scripts/test-scene.mjs && node scripts/test-scene-timer.mjs && node scripts/test-catalog.mjs",
+    "test": "node scripts/test-app.cjs && node scripts/test-scene.mjs && node scripts/test-scene-timer.mjs && node scripts/test-catalog.mjs && node scripts/test-editor-activity.mjs && node scripts/test-journal.mjs && node scripts/test-view.mjs && node scripts/test-statistics.mjs",
     "build": "node scripts/build.mjs && node scripts/check-build.mjs",
     "package": "vsce package --no-dependencies --out dist-vsix/vscode-pixel-pets.vsix",
     "test:extension": "pnpm build && node scripts/smoke.mjs"
   },
   "dependencies": {
     "@siberia-pets/core": "workspace:*",
+    "@siberia-pets/pet-card": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

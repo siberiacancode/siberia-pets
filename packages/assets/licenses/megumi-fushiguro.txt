@@ -3,13 +3,20 @@ Megumi Fushiguro (Jujutsu Kaisen)
 Fan artwork for Siberia Pets. The original character belongs to its
 respective creators and rights holders.
 
-OpenAI's built-in ImageGen tool generated a nine-row pixel atlas using the
-user's character reference and the project's anime style atlas. The design
-features spiky black hair, dark grey eyes, a high navy collar, gold buttons
-and brown boots. A second ImageGen edit replaced the round eyes in all four
-falling poses with Megumi's usual narrow eyes. Only the eye regions were
-transferred to the original frames.
+OpenAI's built-in ImageGen tool generated the original nine-row pixel atlas
+using the user's character reference and the project's anime style atlas.
+The design features spiky black hair, dark grey eyes, a high navy collar,
+gold buttons and brown boots. A second ImageGen edit replaced the round
+eyes in all four falling poses with Megumi's usual narrow eyes. Only the
+eye regions were transferred to the original frames.
+
+The redesign uses the user-supplied pixel artwork and the project's
+Itadori, Toji and Gojo sprites as style references. The approved pose
+and new ImageGen animation frames were aligned to the native pixel grid.
+An ImageGen edit of the profile close-ups matched the eye shape and
+palette of the approved front view in walk and run. Only the eye areas
+changed in this pass.
 
 Each transparent 80 by 80 GIF has four frames with a foot anchor of 75.
-The 640 ms catch plays once before the 750 ms ball toss loops for three
-seconds. The happy cycle lasts 680 ms.
+The 750 ms ball toss starts at contact and loops for three seconds.
+The happy cycle lasts 680 ms.

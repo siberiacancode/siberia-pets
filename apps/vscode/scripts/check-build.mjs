@@ -1,12 +1,18 @@
 import assert from 'node:assert/strict';
-import { readdir, readFile, stat } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 
 const ext = await readFile('dist/extension.js', 'utf8');
 assert(ext.includes('registerWebviewViewProvider'), 'Extension entry is missing the Pets view');
 assert(!/require\("@siberia-pets/.test(ext), 'The shared core must be bundled into the extension');
 const view = await readFile('dist/webview.js', 'utf8');
 assert(view.includes('acquireVsCodeApi'), 'Webview script is incomplete');
-await stat('dist/webview.css');
+const styles = await readFile('dist/webview.css', 'utf8');
+assert(styles.includes('.scene-swatch'), 'Missing scene preview styles');
+assert(ext.includes('createWebviewPanel'), 'Missing statistics editor');
+const statistics = await readFile('dist/statistics.js', 'utf8');
+assert(statistics.includes('acquireVsCodeApi'), 'Missing statistics script');
+const pageStyles = await readFile('dist/statistics.css', 'utf8');
+assert(pageStyles.includes('.statistics-page'), 'Missing statistics page styles');
 const files = (dir) =>
   readdir(dir, { recursive: true }).then((l) => l.filter((f) => /\.(?:gif|webp)$/.test(f)));
 for (const dir of ['animals', 'pokemon', 'anime', 'scenes']) {

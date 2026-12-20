@@ -58,6 +58,14 @@ const animationStates: Record<string, string> = {
   idleWithBall: 'with_ball',
   chase: 'run'
 };
+// The new animal sheets use one running cycle for both roaming and fetching.
+const animalSheetStates = {
+  ...animationStates,
+  runLeft: 'run',
+  runRight: 'run',
+  lie: 'sleep',
+  swipe: 'happy'
+};
 const simpleTransitions = {
   sitIdle: ['walkLeft', 'walkRight'],
   walkLeft: ['sitIdle', 'walkRight'],
@@ -111,11 +119,14 @@ export function createAnimalBehavior(
   pokemon = false
 ): Behavior {
   const key = name.toLowerCase().replace(/[-_ ]/g, '');
+  const sheet = !pokemon && Boolean(frames.sleep && frames.happy);
   const transitions: Partial<Record<string, readonly string[]>> = pokemon
     ? simpleTransitions
-    : (sequences[key] ?? simpleTransitions);
+    : (sequences[key] ?? (sheet ? sequences.dog : simpleTransitions));
   const states: Partial<Record<string, BehaviorState>> = {};
-  for (const [state, animation] of Object.entries(animationStates)) {
+  for (const [state, action] of Object.entries(sheet ? animalSheetStates : animationStates)) {
+    // Horses and skeletons pause facing the direction they were walking.
+    const animation = sheet && action === 'stand' && transitions[state] ? 'idle' : action;
     const walking = /^(?:walk|run)/.test(state);
     if (!frames[animation] && !walking && !['chase', 'idleWithBall', 'sitIdle'].includes(state))
       continue;
@@ -144,7 +155,7 @@ export function createAnimalBehavior(
             ? 'walk'
             : animation === 'idle'
               ? 'breathe'
-              : animation === 'lie'
+              : animation === 'lie' || animation === 'sleep'
                 ? 'sleep'
                 : 'none',
       sprite: frames[animation] ? animation : walking || motion === 'chase' ? 'walk' : 'idle',
@@ -155,7 +166,9 @@ export function createAnimalBehavior(
         ['lie', 'standRight', 'wallNap'].includes(state) ||
         state.endsWith('Right')
           ? 1
-          : state.endsWith('Left') || ['idleWithBall', 'land', 'sitIdle'].includes(state)
+          : state.endsWith('Left') ||
+              (!sheet && ['land', 'sitIdle'].includes(state)) ||
+              (!frames.with_ball && state === 'idleWithBall')
             ? -1
             : undefined,
       motion,
@@ -172,6 +185,7 @@ export function createAnimalBehavior(
               ? 1.6
               : 1,
       duration: [duration, duration],
+      ...(animation === 'happy' ? { reactionDuration: 0.68 } : {}),
       next: weights(transitions[state] ?? transitions.sitIdle ?? simpleTransitions.sitIdle),
       atWall: motion === 'climb',
       elevated: /climb|wall|jump/i.test(state),
@@ -183,10 +197,12 @@ export function createAnimalBehavior(
     if (state) state.next = state.next.filter((choice) => states[choice.state]);
   }
   Object.assign(states, createPickupStates(frames, 'sitIdle'));
+  // A stationary legacy rock had no fetch animation. Its new sprite can roll after a ball.
+  const speed = pokemon ? 3 : Math.max(sheet ? 1 : 0, speeds[key] ?? 3);
   return {
     initial: 'sitIdle',
     initialHold: 5,
-    speed: (pokemon ? 3 : (speeds[key] ?? 3)) * 10 * (!pokemon && key === 'dog' ? 0.9 : 1),
+    speed: speed * 10 * (!pokemon && key === 'dog' ? 0.9 : 1),
     speedVariation: [0.7, 1.3],
     states,
     chase: 'chase',
@@ -208,8 +224,7 @@ export interface WeightedBehavior {
   weights: Readonly<Record<string, number>>;
 }
 
-const eventFrames = new Set(['held', 'fall', 'catch', 'with_ball']);
-const catchDuration = 0.64;
+const eventFrames = new Set(['held', 'fall', 'with_ball']);
 const tossDuration = 0.75;
 
 /** Weighted anime choices are edges in the same graph as animal sequences. */
@@ -258,15 +273,6 @@ export function createWeightedBehavior(
     duration: [Infinity, Infinity],
     next
   };
-  if (frames.catch) {
-    states.catch = {
-      sprite: 'catch',
-      motion: 'still',
-      speed: 0,
-      duration: [catchDuration, catchDuration],
-      next: [{ state: 'idleWithBall', weight: 1 }]
-    };
-  }
   const ballHold = frames.with_ball ? 4 * tossDuration : frames.happy ? source.happyDuration : 5;
   states.idleWithBall = {
     sprite: frames.with_ball ? 'with_ball' : frames.happy ? 'happy' : 'idle',
@@ -283,7 +289,7 @@ export function createWeightedBehavior(
     speedVariation: [1, 1],
     states,
     chase: 'chase',
-    caught: frames.catch ? 'catch' : 'idleWithBall',
+    caught: 'idleWithBall',
     cheer: ['happy', 'idle'],
     reactions: {
       working: ['run', 'walk', 'idle'],

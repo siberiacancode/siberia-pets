@@ -1,0 +1,32 @@
+@import '@siberia-pets/pet-card/statistics.css';
+
+body {
+  --stats-bg: var(--vscode-editor-background);
+  --stats-fg: var(--vscode-foreground);
+  --stats-border: var(--vscode-widget-border);
+  --muted: var(--vscode-descriptionForeground);
+  --stats-focus: var(--vscode-focusBorder);
+  --stats-hover: var(--vscode-toolbar-hoverBackground);
+  --stats-row-hover: var(--vscode-list-hoverBackground);
+  --stats-row-fg: var(--vscode-list-hoverForeground);
+  --stats-input-bg: var(--vscode-dropdown-background);
+  --stats-input-fg: var(--vscode-dropdown-foreground);
+  --stats-input-border: var(--vscode-dropdown-border);
+  --stats-button-bg: var(--vscode-button-background);
+  --stats-button-fg: var(--vscode-button-foreground);
+  --stats-button-hover: var(--vscode-button-hoverBackground);
+  --stats-link: var(--vscode-textLink-foreground);
+  --stats-success: var(--vscode-testing-iconPassed, var(--vscode-charts-green));
+  margin: 0;
+  padding: 0;
+  background: var(--stats-bg);
+  color: var(--stats-fg);
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+}
+.vscode-dark .day,
+.vscode-high-contrast .day,
+.vscode-light .night,
+.vscode-high-contrast-light .night {
+  display: none;
+}

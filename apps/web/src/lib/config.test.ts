@@ -37,6 +37,16 @@ it('Should strip unknown configuration fields', () => {
   assert.deepEqual(configSchema.parse({ ...defaultConfig, script: 'untrusted' }), defaultConfig);
 });
 
+it('Should keep private progress out of shared widget links', () => {
+  const scene = {
+    ...defaultConfig,
+    progress: [{ balls: 72 }],
+    pets: defaultConfig.pets.map((pet) => ({ ...pet, joinedAt: 1, steps: 1000 }))
+  };
+  assert.equal(encodeConfig(scene), encodeConfig(defaultConfig));
+  assert.deepEqual(decodeConfig(raw(scene)), defaultConfig);
+});
+
 it('Should preserve twenty pets and non-default scene settings', () => {
   const config = {
     ...defaultConfig,

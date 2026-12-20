@@ -16,9 +16,7 @@ at the muzzle. No scenery, baked shadows, glow or text.
 
 Runtime exports replace only the seven legacy animals/dog/akita_*_8fps.gif
 files. The stable animals:dog:akita ID, Labrador display name and original
-behavior remain unchanged. No new catalog entry was added. Existing
-vscode-pets attribution remains in vscode-pets.txt; these replacement images
-were generated anew rather than recolored from the previous GIFs.
+behavior remain unchanged. No new catalog entry was added.
 
 Each GIF has four transparent 64x64 frames, looped with the original
 120/130/120/130ms delays (500ms per cycle). Atlas extraction uses nearest

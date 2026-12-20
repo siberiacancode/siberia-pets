@@ -1,6 +1,6 @@
 'use client';
 
-import type { SceneLayers } from '@siberia-pets/core';
+import type { PetProgress, SceneLayers } from '@siberia-pets/core';
 
 import {
   BALL_RADII,
@@ -81,7 +81,13 @@ const Scenery = ({
   </>
 );
 
-export const PetScene = ({ config }: { config: WidgetConfig }) => {
+export const PetScene = ({
+  config,
+  progress
+}: {
+  config: WidgetConfig;
+  progress?: PetProgress;
+}) => {
   const rootRef = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState({ width: 960, height: 240, ratio: 1 });
   const { width, height, ratio } = viewport;
@@ -110,7 +116,17 @@ export const PetScene = ({ config }: { config: WidgetConfig }) => {
   }, []);
 
   const radius = Math.max(2, Math.round(BALL_RADII[config.size] * scale));
-  const scene = usePetScene({ config, rootRef, width, height, ground, scale, ratio, radius });
+  const scene = usePetScene({
+    config,
+    progress,
+    rootRef,
+    width,
+    height,
+    ground,
+    scale,
+    ratio,
+    radius
+  });
 
   return (
     <div ref={rootRef} aria-label='Сцена с питомцами' className='pet-scene' style={{ height: 240 }}>

@@ -27,8 +27,8 @@ Display scale is 0.595, matching the Labrador's standing height: at scene size
 37 / 64 * 64 * 0.84 = 31.08 pixels tall. Original facial details remain in the
 runtime source images rather than being discarded by sprite downsampling.
 
-The existing dog sprites from vscode-pets are unchanged. The legacy
-animals:dog:akita ID now displays as Labrador; its original notice still applies.
+The existing animals:dog:akita ID displays as Labrador. The Akita Inu
+keeps its separate anime:akita-inu:default ID in the Animals category.
 
 Supplemental ball and pickup animations (December 2026)
 

@@ -28,6 +28,7 @@ Install **Paseo Pets** from the [Paseo plugin registry](https://paseo.sh/plugins
 - Three scene heights: compact, normal and tall
 - Ball play, four creature sizes, three speeds
 - Optional reactions to agent activity: pets run while agents work and stop when they need you
+- Pet leaderboard, shared achievements and a personal work history for each pet
 - Respects reduced motion: pets slow down when your system asks for less movement
 
 ![Catalog](images/02-catalog.webp)
@@ -36,11 +37,31 @@ Install **Paseo Pets** from the [Paseo plugin registry](https://paseo.sh/plugins
 
 ![Scenes](images/04-scenes.webp)
 
+## Pet stats and privacy
+
+Select the bar chart next to Settings or choose **Open pet statistics** in the Command Center.
+Rank pets by distance, active time or balls caught. The leaderboard refreshes every five seconds.
+Each full step counts as one metre. Distances switch to kilometres at 1 km.
+
+The three closest achievements appear under the leaderboard. Use **Show all 24 achievements**
+to see every goal and **Show less** to collapse the list.
+Select any achievement to see its badge, unlock condition, progress and how much is left.
+
+Select a pet in the leaderboard to see when it joined,
+how often you’ve petted it and where it has spent the most time. Use the arrows to switch profiles.
+
+**Working together** shows the projects, work sessions, completed requests and favorite
+model for that pet. A pet joins in from the first request you start after adding it.
+Removing a pet clears its profile and keeps its contribution to shared achievements.
+
+The plugin stores work history locally and never saves conversations.
+See [Data access](OVERVIEW.md#data-access) for details.
+
 ## Credits
 
 Pokémon sprites are © The Pokémon Company, Nintendo and Game Freak. Anime characters belong to their creators and publishers. Paseo Pets is a fan project and is not affiliated with or endorsed by them.
 
-Animal sprites come from [VS Code Pets](https://github.com/tonybaloney/vscode-pets) (MIT) and Finley is © Microsoft (MIT). Their licenses are in [`packages/assets/licenses`](../../packages/assets/licenses) and ship with the plugin. Source and other plugins: [Siberia Pets](../../README.md).
+The Animals collection includes original sprites made for Siberia Pets and Finley © Microsoft (MIT). Credits and license notices are in [`packages/assets/licenses`](../../packages/assets/licenses) and ship with the plugin. Source and other plugins: [Siberia Pets](../../README.md).
 
 ## Other plugins
 

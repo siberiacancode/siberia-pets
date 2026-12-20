@@ -1,6 +1,6 @@
 Siberia Pets — additional animations for the original 16 Anime pets
 
-These notes cover held.gif, fall.gif, catch.gif and with_ball.gif for
+These notes cover held.gif, fall.gif and with_ball.gif for
 naruto, gojo, luffy, chainsaw-man, makima, yuji-itadori, seishiro-nagi,
 yoichi-isagi, izede, siberiacancode, vlad, kvvelian, gintoki, ichigo-hollow,
 saitama and colossal-titan. The original characters belong to their
@@ -11,6 +11,6 @@ full-body poses for each pet using that pet's existing project sprites
 as the model and palette reference. The poses were aligned and exported
 as transparent 80 by 80 GIFs. The original five animations are unchanged.
 
-Each interaction has four frames. The catch plays once in 640 ms, followed
-by four 750 ms toss cycles. The new Naruto animations supersede the earlier
+Each interaction has four frames. The ball toss starts at contact and
+loops four times at 750 ms per cycle. The new Naruto animations supersede the earlier
 pickup artwork described in naruto-pickup.txt.

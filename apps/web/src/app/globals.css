@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import '@siberia-pets/pet-card/styles.css';
 @theme inline {
   --color-background: #1c141a;
   --color-primary: #ff9a4d;
@@ -385,13 +386,29 @@ h2 {
   border-radius: 7px;
   background: #241820;
 }
-.roster-row > img {
-  width: 28px;
-  height: 28px;
+.builder .pet-card {
+  --card-bg: #1b1319;
+  --card-accent: #ff9a4d;
+  color: #f6eff2;
+  border-color: #624653;
+}
+.roster-stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  border-radius: 4px;
+}
+.roster-stats:hover {
+  color: #ff9a4d;
+}
+.roster-stats > img {
+  width: 40px;
+  height: 40px;
   object-fit: contain;
   image-rendering: pixelated;
 }
-.roster-row > span {
+.roster-stats > span {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -673,6 +690,7 @@ h2 {
   scrollbar-width: thin;
 }
 .scene-card {
+  position: relative;
   min-width: 0;
   overflow: hidden;
   padding: 0;
@@ -707,6 +725,21 @@ h2 {
   border-color: #ff9a4d;
   box-shadow: inset 0 0 0 1px #ff9a4d;
   color: #ffbc88;
+}
+.scene-card:focus-visible {
+  outline-offset: -3px;
+}
+.scene-check {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 22px;
+  height: 22px;
+  padding: 2px;
+  border-radius: 50%;
+  background: #ff9a4d;
+  color: #241209;
+  box-shadow: 0 1px 5px #0006;
 }
 .transparent-thumbnail {
   display: flex;
@@ -803,10 +836,6 @@ h2 {
 }
 .catalog-filters {
   gap: 20px;
-}
-.roster-row > img {
-  width: 40px;
-  height: 40px;
 }
 .catalog-card > img {
   width: 56px;

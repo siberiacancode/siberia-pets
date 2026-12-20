@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { loadSprites } from './assets';
 import { Panel } from './panel';
 
+import '@siberia-pets/pet-card/statistics.css';
 import './styles.css';
 
 const root = createRoot(document.getElementById('root')!);

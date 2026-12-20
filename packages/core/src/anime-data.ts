@@ -13,7 +13,6 @@ function animeSprites(id: string) {
       happy: `${folder}/happy.gif`,
       held: `${folder}/held.gif`,
       fall: `${folder}/fall.gif`,
-      catch: `${folder}/catch.gif`,
       with_ball: `${folder}/with_ball.gif`
     }
   };

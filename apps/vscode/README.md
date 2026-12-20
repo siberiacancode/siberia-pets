@@ -13,6 +13,23 @@ Pick from hundreds of pets, drop them into one of 13 pixel-art scenes with light
 
 Open the **Pets** section in the Explorer. Add pets with **+** in its title bar, or try the shuffle button for a random one. Click the scene to throw a ball.
 
+Use **Choose scene** in the title bar to preview backgrounds and see which one is active. The graph button opens **Pet statistics** in an editor tab.
+
+- Statistics refresh every five seconds. Each full step counts as one metre. At 1,000 metres the display switches to kilometres.
+- Rank the pets in your scene by distance, active time or balls caught. Select a column heading to change the ranking, or use the dropdown in a narrow editor.
+- Select a pet to see active time, distance, catches, pats and your work together. Its favorite location is the background where it has spent the most time. Use **Leaderboard** or Escape to return to the list.
+- The leaderboard previews the three closest goals. **Show all 24 achievements** expands the list in place. **Show less** collapses it.
+- Select any achievement to see its badge, unlock condition, progress and how much is left.
+- All pets contribute to **Shared achievements**. Distance and catches count even after a pet leaves the scene. The first pet’s arrival starts the clock for **A week together**.
+
+### Working together
+
+While the Pets view is visible, edits in the focused editor count for each pet in the scene. A session starts with the first edit and restarts after 30 minutes without edits. Each workspace folder you edit files in counts as one project. The most frequently edited language becomes the pet’s favorite.
+
+**Lines added** counts increases in line count in edited ranges, including pastes. Undo and redo are skipped. Formatting can also contribute.
+
+Progress stays local to this VS Code installation. The extension stores counters, dates, language IDs and hashed project identifiers. It does not store file contents or project paths. Existing pets keep their lifetime totals.
+
 ## Features
 
 - Anime characters, animals and hundreds more in one catalog with colour and shiny variants: search by name or #ID
@@ -30,13 +47,13 @@ Open the **Pets** section in the Explorer. Add pets with **+** in its title bar,
 
 ## Commands
 
-- **Pixel Pets: Add pet**, **Random pet**, **Remove all pets**, **Throw ball**, **Settings**
+- **Pixel Pets: Add pet**, **Random pet**, **Remove pets**, **Remove all pets**, **Throw ball**, **Choose scene**, **Pet statistics**, **Settings**
 
 ## Credits
 
 Pokémon sprites are © The Pokémon Company, Nintendo and Game Freak. Anime characters belong to their creators and publishers. Pixel Pets is a fan project and is not affiliated with or endorsed by them, or by Microsoft.
 
-Animal sprites come from [VS Code Pets](https://github.com/tonybaloney/vscode-pets) (MIT) and Finley is © Microsoft (MIT). Their licenses ship with the extension in `licenses/`. Source and other plugins: [Siberia Pets](https://github.com/siberiacancode/siberia-pets).
+The Animals collection includes original sprites made for Siberia Pets and Finley © Microsoft (MIT). Credits and license notices ship with the extension in `licenses/`. Source and other plugins: [Siberia Pets](https://github.com/siberiacancode/siberia-pets).
 
 ## Other plugins
 

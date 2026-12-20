@@ -45,15 +45,25 @@ for (const pack of ['Animals', 'Pokémon', 'Anime']) {
   assert.equal(setting.default, true);
 }
 
-// Every command exists, and the view's title bar shows add, random, remove and settings.
+// Every command exists, and the view's title bar includes the scene picker.
 const commands = pkg.contributes.commands.map((c) => c.command);
 const source = fs.readFileSync('src/extension.ts', 'utf8');
+const sidebar = fs.readFileSync('src/webview/main.tsx', 'utf8');
+assert.match(sidebar, /setInterval\(report, STATS_REFRESH_MS\)/);
 for (const c of commands)
   assert(source.includes(`\${SECTION}.${c.split('.')[1]}\``), `Command not registered: ${c}`);
 assert.deepEqual(
   pkg.contributes.menus['view/title'].map((m) => m.command),
-  ['pixelPets.add', 'pixelPets.random', 'pixelPets.remove', 'pixelPets.openSettings']
+  [
+    'pixelPets.add',
+    'pixelPets.random',
+    'pixelPets.remove',
+    'pixelPets.chooseScene',
+    'pixelPets.showStats',
+    'pixelPets.openSettings'
+  ]
 );
+assert.match(props['pixelPets.scene'].markdownDescription, /command:pixelPets\.chooseScene/);
 for (const file of [
   pkg.icon,
   'media/paw.svg',

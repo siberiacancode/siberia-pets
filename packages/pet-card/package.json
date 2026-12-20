@@ -1,0 +1,26 @@
+{
+  "name": "@siberia-pets/pet-card",
+  "type": "module",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Pet statistics and achievements for the DOM clients.",
+  "exports": {
+    ".": "./src/index.tsx",
+    "./dashboard": "./src/dashboard.tsx",
+    "./statistics.css": "./src/statistics.css",
+    "./styles.css": "./src/styles.css"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "peerDependencies": {
+    "react": "19.3.1"
+  },
+  "dependencies": {
+    "@siberia-pets/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.3",
+    "typescript": "^6.0.3"
+  }
+}

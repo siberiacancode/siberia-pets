@@ -1,6 +1,7 @@
 export const messages: Record<'en' | 'ru' | 'zh', Record<string, string>> = {
   ru: {},
   zh: {
+    'Статистика питомца': '宠物统计',
     Взаимодействие: '互动',
     'Перемещение и бросание питомцев': '移动和抛出宠物',
     Мяч: '球',
@@ -59,6 +60,7 @@ export const messages: Record<'en' | 'ru' | 'zh', Record<string, string>> = {
     'Управление виджетом': '小组件操作'
   },
   en: {
+    'Статистика питомца': 'Pet statistics',
     Взаимодействие: 'Interaction',
     'Перемещение и бросание питомцев': 'Move and throw pets',
     Мяч: 'Ball',

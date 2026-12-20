@@ -9,14 +9,23 @@ approved design has tousled black hair, a scar at the corner of the mouth,
 a black shirt, loose grey trousers, a dark sash and black slippers.
 
 The first atlas supplied idle, held, fall, with_ball, walk, run, sleep and
-happy. A second strip supplied four right-facing catch poses, from reaching
-out to cradling the green ball and presenting it on an open palm.
+happy.
 
 Runtime GIFs use transparent 80 by 80 canvases with a foot anchor of 75.
-The 640 ms catch includes the shared scene ball from ball-sprite.ts moving
-toward the open hands over the first 160 ms, then the three poses with the
-ball in hand. The 750 ms toss loops four times. The happy cycle lasts 680 ms.
+The 750 ms toss starts at contact and loops four times. The happy cycle
+lasts 680 ms.
 
 Eye color correction: the user's close-up reference and a built-in ImageGen
 edit supplied the grey iris palette. Only the green eye pixels were remapped
 during GIF export. All other pixels, including the ball, retain their colors.
+
+Later ImageGen studies used the existing sprites, the user's portraits
+and sprite crops, and the Itadori and Gojo sprites as style references.
+The export uses a smaller palette and aligns the grey pupils in front
+views. The half-lidded eyes from an ImageGen edit of four close-ups
+match the user's selected sprite crop. The export restores the straight
+mouth and keeps the corner scar, silhouettes, timing and ball positions.
+The sleeping pose retains its resting expression.
+
+An ImageGen edit using Itadori and Gojo as references supplied the small
+closed fists for the four falling poses.

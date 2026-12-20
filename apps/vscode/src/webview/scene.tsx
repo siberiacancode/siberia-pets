@@ -1,4 +1,4 @@
-import type { Ball, Frame, Species } from '@siberia-pets/core';
+import type { Ball, Frame, PetProgress, Species } from '@siberia-pets/core';
 
 import {
   advanceBall,
@@ -35,7 +35,7 @@ type Geometry = ReturnType<typeof sceneLayout>;
 const MAX_SCALE = 2;
 
 /** One image across the scene; with `clipTop`, only the part below that row (a panorama's own floor). */
-const Layer = memo(
+export const Layer = memo(
   ({
     src,
     geometry,
@@ -73,9 +73,11 @@ interface Props {
   available: number;
   mode: 'dark' | 'light';
   pets: Pet[];
+  progress: PetProgress;
   reduced: boolean;
   settings: Settings;
   throws: number;
+  onPat: (id: string) => void;
 }
 
 interface Nodes {
@@ -87,7 +89,17 @@ interface Nodes {
   uri: string;
 }
 
-export const Scene = ({ settings, assets, available, throws, pets, mode, reduced }: Props) => {
+export const Scene = ({
+  settings,
+  assets,
+  available,
+  throws,
+  pets,
+  progress,
+  mode,
+  onPat,
+  reduced
+}: Props) => {
   const { byId, scenes } = assets;
   const boxRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(240);
@@ -288,13 +300,14 @@ export const Scene = ({ settings, assets, available, throws, pets, mode, reduced
           'idle',
           seconds
         );
+        progress.record(f, next, species, sz, seconds);
         framesRef.current.set(id, next.frame);
         const n = nodesRef.current.get(id);
         if (n) paint(n, next.frame, species, seconds);
         if (next.caught) showBall(null);
       }
     }, resume);
-  }, [byId]);
+  }, [byId, progress]);
 
   const bind = (id: string, part: 'img' | 'root' | 'shadow') => (el: HTMLElement | null) => {
     const n = nodesRef.current.get(id) ?? {
@@ -320,7 +333,8 @@ export const Scene = ({ settings, assets, available, throws, pets, mode, reduced
     if (!settings.petOnClick) return;
     const frame = framesRef.current.get(id);
     const species = frame && byId.get(frame.species);
-    if (!frame || !species) return;
+    if (!frame || !species || frame.y > 0 || frame.state === 'held') return;
+    onPat(id);
     const next = cheer(frame, species);
     framesRef.current.set(id, next);
     const node = nodesRef.current.get(id);

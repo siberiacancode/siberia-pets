@@ -9,6 +9,12 @@ assert(html.includes('./app/panel.js'), 'Panel script missing from panel.html');
 const js = await readFile('dist/app/panel.js', 'utf8');
 assert(js.includes(pkg.version), 'Wrong bundle version');
 assert(
+  js.includes('Pet leaderboard') && js.includes('Shared achievements'),
+  'Missing statistics page'
+);
+const css = await readFile('dist/app/panel.css', 'utf8');
+assert(css.includes('.statistics-page'), 'Missing statistics styles');
+assert(
   !/https?:\/\/(?!github\.com\/siberiacancode|react\.dev|reactjs\.org)[^\s"'`]+\.(?:js|css|png|gif|webp)(?![a-z])/.test(
     js
   ),
@@ -34,7 +40,13 @@ const scenes = (await readdir('../../packages/assets/scenes', { recursive: true 
   f.endsWith('.webp')
 );
 for (const file of scenes) await stat(`dist/assets/scenes/${file}`);
-for (const file of ['README.md', 'LICENSE', 'licenses/vscode-pets.txt', manifest.icon])
+for (const file of [
+  'README.md',
+  'LICENSE',
+  'licenses/animals.txt',
+  'licenses/finley.txt',
+  manifest.icon
+])
   await readFile(`dist/${file}`);
 // eslint-disable-next-line no-console -- Report build or validation results to the terminal.
 console.log(

@@ -144,7 +144,8 @@ export function step(
   let caught = false;
   let complete = next.remaining <= 0;
 
-  if (ball && next.y === 0 && velocity > 0 && next.state !== behavior.caught) {
+  const hasBall = next.state === behavior.caught || next.state === 'idleWithBall';
+  if (ball && next.y === 0 && velocity > 0 && !hasBall) {
     if (next.state !== behavior.chase) next = enterState(next, species, behavior.chase, random);
     const chase = behavior.states[behavior.chase]!;
     next.direction = ball.x >= next.x + size / 2 ? 1 : -1;

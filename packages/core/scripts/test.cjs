@@ -276,8 +276,15 @@ console.log(
 
 // Should expose anime characters through the same catalog, resolver and search as other packs.
 const anime = catalog.filter((s) => s.pack === 'anime');
-assert(anime.length >= 3);
-assert(searchCatalog(catalog, 'anime', 'Naruto', false).some((s) => s.name === 'Naruto'));
+assert(anime.length >= 18);
+for (const [id, name] of [
+  ['naruto', 'Naruto'],
+  ['toji-fushiguro', 'Toji Fushiguro'],
+  ['megumi-fushiguro', 'Megumi Fushiguro']
+]) {
+  const [species] = searchCatalog(catalog, 'anime', name, false);
+  assert.equal(species?.id, `anime:${id}:default`);
+}
 assert(anime.every((s) => s.geometry.footY <= s.geometry.height));
 const naruto = anime.find((s) => s.name === 'Naruto');
 const animeSeed = {
@@ -318,22 +325,10 @@ for (const { state, weight } of choices) {
   assert.equal(sprite(frame, naruto), naruto.frames[state]);
   roll += weight;
 }
-// Should clamp on resize, catch balls and use supported agent reactions.
+// Should clamp on resize and use supported agent reactions.
 const small = step(animeSeed, naruto, 20, 20, 64, 1, null, 'idle').frame;
 assert.equal(small.x, 0);
 assert.equal(small.y, 0);
-const catchResult = step(
-  animeSeed,
-  naruto,
-  1000,
-  200,
-  64,
-  1,
-  { x: 132, y: 4, vx: 0, vy: 0, age: 0 },
-  'idle'
-);
-assert(catchResult.caught);
-assert.equal(sprite(catchResult.frame, naruto), naruto.frames.happy);
 for (const [activity, state] of [
   ['working', 'run'],
   ['error', 'sleep'],
@@ -352,11 +347,17 @@ assert.equal(core.footOffset(animal, 64), 0);
 const catalogPokemon = catalog.find((species) => species.pack === 'pokemon');
 assert.equal(catalogPokemon.renderScale, 0.9);
 assert.equal(core.footOffset(catalogPokemon, 64), 3.6);
+// A pack with only the original five animations still supports pickup, falling and catching.
+const basicActions = ['idle', 'walk', 'run', 'sleep', 'happy'];
+const basicFrames = Object.fromEntries(
+  basicActions.map((action) => [action, naruto.frames[action]])
+);
 const limited = {
   ...naruto,
+  frames: basicFrames,
   behavior: core.createWeightedBehavior(
     { speed: 42, happyDuration: 0.68, weights: { missing: 100, idle: 1 } },
-    naruto.frames
+    basicFrames
   )
 };
 assert.equal(
@@ -364,6 +365,20 @@ assert.equal(
     .state,
   'idle'
 );
+const catchResult = step(
+  animeSeed,
+  limited,
+  1000,
+  200,
+  64,
+  1,
+  { x: 132, y: 4, vx: 0, vy: 0, age: 0 },
+  'idle'
+);
+assert(catchResult.caught);
+assert.equal(catchResult.frame.state, 'idleWithBall');
+assert.equal(sprite(catchResult.frame, limited), limited.frames.happy);
+assert.equal(catchResult.frame.remaining, 0.68);
 
 // Should give every catalog entry a complete graph with only supported animation references.
 for (const species of catalog) {
@@ -488,8 +503,13 @@ function animationSeconds(file) {
   assert(milliseconds > 0, `Animation has no duration: ${file}`);
   return milliseconds / 1000;
 }
+const interactionActions = ['held', 'fall', 'catch', 'with_ball'];
 for (const species of anime) {
-  const happySeconds = animationSeconds(species.frames.happy);
+  const [, id] = species.id.split(':');
+  const { frames } = species;
+  for (const action of [...basicActions, ...interactionActions])
+    assert.equal(frames[action], `anime/${id}/${action}.gif`);
+  const happySeconds = animationSeconds(frames.happy);
   const expected = { idle: 5, walk: 10, run: 4, sleep: 20, happy: happySeconds };
   const start = initialFrame({ id: 'timing', species: species.id }, species, 1000, 64, () => 0.5);
   assert.equal(start.remaining, 5);
@@ -520,20 +540,38 @@ for (const species of anime) {
   assert.equal(rest.remaining, 5);
   assert.equal(reactToActivity(start, species, 'error', false).remaining, 20);
   assert.equal(reactToActivity(start, species, 'completed', false).remaining, happySeconds);
-  const caught = step(
-    { ...start, x: 100, state: 'sleep', remaining: 19 },
-    species,
-    1000,
-    200,
-    64,
-    1,
-    { x: 132, y: 4, vx: 0, vy: 0, age: 0 },
-    'idle',
-    0.1
-  ).frame;
-  assert.equal(caught.state, species.behavior.caught);
-  assert.equal(caught.remaining, happySeconds);
-  assert.deepEqual(species.behavior.states[caught.state].next, [{ state: 'idle', weight: 1 }]);
+
+  // A ball wakes the pet. Catch once, then toss four times before returning to idle.
+  const tick = (frame, ball = null) => step(frame, species, 320, 200, 64, 1, ball, 'idle').frame;
+  const ball = { x: 220, y: 4, vx: 0, vy: 0, age: 0 };
+  const chasing = tick({ ...start, x: 40, state: 'sleep', remaining: 19 }, ball);
+  assert.equal(chasing.state, 'chase', id);
+  assert.equal(sprite(chasing, species), species.frames.run, id);
+  const contact = { ...ball, x: chasing.x + 32 };
+  const { caught, frame: catching } = step(chasing, species, 320, 200, 64, 1, contact, 'idle');
+  assert(caught, id);
+  assert.equal(catching.state, 'catch', id);
+  assert.equal(sprite(catching, species), frames.catch, id);
+  assert.equal(animationSeconds(frames.catch), 0.64, id);
+  assert.equal(catching.remaining, 0.64, id);
+  let frame = catching;
+  for (let i = 0; i < 6; i++) frame = tick(frame, ball);
+  assert.equal(frame.state, 'catch', id);
+  const withBall = tick(frame, ball);
+  assert.equal(withBall.state, 'idleWithBall', id);
+  assert.equal(sprite(withBall, species), frames.with_ball, id);
+  assert.equal(animationSeconds(frames.with_ball), 0.75, id);
+  assert.equal(withBall.remaining, 3, id);
+  assert.equal(tick(withBall, ball).state, 'idleWithBall', id);
+  assert.equal(tick({ ...withBall, remaining: 0 }).state, 'idle', id);
+
+  // Picking up the pet during the ball interaction cancels it, including after landing.
+  const held = core.moveHeldPet(core.pickUp(frame, species), 100, 80, 320, 200, 64);
+  assert.equal(sprite(held, species), frames.held, id);
+  frame = core.dropPet(held, species, held.heldAt + 200);
+  assert.equal(sprite(frame, species), frames.fall, id);
+  for (let i = 0; i < 10; i++) frame = tick(frame);
+  assert.equal(frame.state, 'idle', id);
 }
 assert.equal(core.cheer(seed, animal).remaining, 3, 'Legacy animal greeting duration is preserved');
 // eslint-disable-next-line no-console -- Report build or validation results to the terminal.
@@ -587,43 +625,42 @@ for (const [id, nextState] of [
   assert.equal(sprite(dropped, species), species.frames.fall, id);
 }
 
-// Should hold Naruto without autonomous movement, then fall, land and resume walking.
+// Without dedicated airborne sprites, the pet uses idle while suspended and falling.
 {
-  const naruto = catalog.find((s) => s.id === 'anime:naruto:default');
   let frame = core.pickUp(
-    initialFrame({ id: 'pickup', species: naruto.id }, naruto, 320, 32),
-    naruto
+    initialFrame({ id: 'pickup', species: limited.id }, limited, 320, 32),
+    limited
   );
   frame = core.moveHeldPet(frame, 120, 80, 320, 200, 32);
-  assert.equal(sprite(frame, naruto), naruto.frames.idle);
+  assert.equal(sprite(frame, limited), limited.frames.idle);
   assert.deepEqual(
-    step(frame, naruto, 320, 200, 32, 1, { x: 120, y: 0 }, 'working', 0.1).frame,
+    step(frame, limited, 320, 200, 32, 1, { x: 120, y: 0 }, 'working', 0.1).frame,
     frame
   );
-  assert.deepEqual(reactToActivity(frame, naruto, 'error', false), frame);
-  assert.deepEqual(core.cheer(frame, naruto), frame);
-  frame = core.dropPet(frame, naruto, frame.heldAt + 200);
-  assert.equal(sprite(frame, naruto), naruto.frames.idle);
+  assert.deepEqual(reactToActivity(frame, limited, 'error', false), frame);
+  assert.deepEqual(core.cheer(frame, limited), frame);
+  frame = core.dropPet(frame, limited, frame.heldAt + 200);
+  assert.equal(sprite(frame, limited), limited.frames.idle);
   const startY = frame.y;
-  frame = step(frame, naruto, 320, 200, 32, 1, null, 'idle', 0.1).frame;
+  frame = step(frame, limited, 320, 200, 32, 1, null, 'idle', 0.1).frame;
   assert(frame.y < startY && frame.y > 0);
   const firstDrop = startY - frame.y;
-  const second = step(frame, naruto, 320, 200, 32, 1, null, 'idle', 0.1).frame;
+  const second = step(frame, limited, 320, 200, 32, 1, null, 'idle', 0.1).frame;
   assert(frame.y - second.y > firstDrop, 'Falling accelerates');
-  assert.equal(naruto.behavior.states.held.bodyMotion, 'none');
-  assert.equal(naruto.behavior.states.dropped.bodyMotion, 'none');
+  assert.equal(limited.behavior.states.held.bodyMotion, 'none');
+  assert.equal(limited.behavior.states.dropped.bodyMotion, 'none');
   for (let i = 0; i < 30 && frame.y > 0; i++)
-    frame = step(frame, naruto, 320, 200, 32, 1, null, 'idle', 0.1).frame;
+    frame = step(frame, limited, 320, 200, 32, 1, null, 'idle', 0.1).frame;
   assert.equal(frame.y, 0);
-  assert.equal(sprite(frame, naruto), naruto.frames.idle);
+  assert.equal(sprite(frame, limited), limited.frames.idle);
   for (let i = 0; i < 12; i++)
-    frame = step(frame, naruto, 320, 200, 32, 1, null, 'idle', 0.1).frame;
+    frame = step(frame, limited, 320, 200, 32, 1, null, 'idle', 0.1).frame;
   assert.notEqual(frame.state, 'dropped');
-  const held = core.pickUp(frame, naruto);
+  const held = core.pickUp(frame, limited);
   const clamped = core.moveHeldPet(held, -100, 500, 320, 200, 32);
   assert.equal(clamped.x, 0);
   assert.equal(clamped.y, 168);
-  assert.equal(core.dropPet(core.moveHeldPet(held, 100, 0, 320, 200, 32), naruto).state, 'idle');
+  assert.equal(core.dropPet(core.moveHeldPet(held, 100, 0, 320, 200, 32), limited).state, 'idle');
 }
 
 // Should pick up, suspend and drop every pet without requiring new animation assets.

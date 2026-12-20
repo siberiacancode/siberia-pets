@@ -1,0 +1,22 @@
+Toji Fushiguro (Jujutsu Kaisen)
+
+Fan artwork for Siberia Pets. The original character belongs to its
+respective creators and rights holders.
+
+OpenAI's built-in ImageGen tool generated the pixel artwork from the
+user-supplied character image and the project's anime style atlas. The
+approved design has tousled black hair, a scar at the corner of the mouth,
+a black shirt, loose grey trousers, a dark sash and black slippers.
+
+The first atlas supplied idle, held, fall, with_ball, walk, run, sleep and
+happy. A second strip supplied four right-facing catch poses, from reaching
+out to cradling the green ball and presenting it on an open palm.
+
+Runtime GIFs use transparent 80 by 80 canvases with a foot anchor of 75.
+The 640 ms catch includes the shared scene ball from ball-sprite.ts moving
+toward the open hands over the first 160 ms, then the three poses with the
+ball in hand. The 750 ms toss loops four times. The happy cycle lasts 680 ms.
+
+Eye color correction: the user's close-up reference and a built-in ImageGen
+edit supplied the grey iris palette. Only the green eye pixels were remapped
+during GIF export. All other pixels, including the ball, retain their colors.

@@ -1268,5 +1268,7 @@ export const shadowBounds: Record<string, readonly [number, number]> = {
   'anime:gintoki:default': [40, 80],
   'anime:ichigo-hollow:default': [53, 80],
   'anime:saitama:default': [34, 80],
-  'anime:colossal-titan:default': [36, 80]
+  'anime:colossal-titan:default': [36, 80],
+  'anime:toji-fushiguro:default': [38, 80],
+  'anime:megumi-fushiguro:default': [43, 80]
 };

@@ -208,13 +208,17 @@ export interface WeightedBehavior {
   weights: Readonly<Record<string, number>>;
 }
 
+const eventFrames = new Set(['held', 'fall', 'catch', 'with_ball']);
+const catchDuration = 0.64;
+const tossDuration = 0.75;
+
 /** Weighted anime choices are edges in the same graph as animal sequences. */
 export function createWeightedBehavior(
   source: WeightedBehavior,
   frames: Partial<Record<string, string>>
 ): Behavior {
   const next = Object.entries(source.weights)
-    .filter(([state, weight]) => weight > 0 && frames[state])
+    .filter(([state, weight]) => weight > 0 && frames[state] && !eventFrames.has(state))
     .map(([state, weight]) => ({ state, weight }));
   const durations: Record<string, number> = {
     idle: 5,
@@ -226,7 +230,7 @@ export function createWeightedBehavior(
   const rest: Transition[] = [{ state: 'idle', weight: 1 }];
   const states: Partial<Record<string, BehaviorState>> = {};
   for (const state of Object.keys(frames)) {
-    if (state === 'held' || state === 'fall' || state === 'with_ball') continue;
+    if (eventFrames.has(state)) continue;
     const seconds = durations[state] ?? 5;
     states[state] = {
       bodyMotion:
@@ -254,7 +258,16 @@ export function createWeightedBehavior(
     duration: [Infinity, Infinity],
     next
   };
-  const ballHold = frames.with_ball ? 3 : frames.happy ? source.happyDuration : 5;
+  if (frames.catch) {
+    states.catch = {
+      sprite: 'catch',
+      motion: 'still',
+      speed: 0,
+      duration: [catchDuration, catchDuration],
+      next: [{ state: 'idleWithBall', weight: 1 }]
+    };
+  }
+  const ballHold = frames.with_ball ? 4 * tossDuration : frames.happy ? source.happyDuration : 5;
   states.idleWithBall = {
     sprite: frames.with_ball ? 'with_ball' : frames.happy ? 'happy' : 'idle',
     motion: 'still',
@@ -270,7 +283,7 @@ export function createWeightedBehavior(
     speedVariation: [1, 1],
     states,
     chase: 'chase',
-    caught: 'idleWithBall',
+    caught: frames.catch ? 'catch' : 'idleWithBall',
     cheer: ['happy', 'idle'],
     reactions: {
       working: ['run', 'walk', 'idle'],

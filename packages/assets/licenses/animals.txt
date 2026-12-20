@@ -9,6 +9,10 @@ walk, run, sleep, happy, held, fall and with_ball.
 Additional sheets provide wall climbing for the cats and
 Totoro. The transparency masks preserve detached tennis balls.
 
+OpenAI ImageGen redrew the climbing and holding poses for the ginger,
+black and calico cats using their existing sprites as references.
+Both front and hind paws now meet the wall in each frame.
+
 The original Akita Inu and Labrador animations remain in use.
 See akita-inu.txt and labrador.txt for their sources.
 

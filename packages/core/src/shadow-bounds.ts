@@ -1,9 +1,8 @@
 // Visible width and canvas extent of each idle sprite, measured from its alpha channel.
 export const shadowBounds: Record<string, readonly [number, number]> = {
-  'anime:akita-inu:default': [42, 64],
+  'animals:cat:ginger': [44, 64],
   'animals:cat:black': [37, 64],
   'animals:cat:calico': [42, 64],
-  'animals:cat:ginger': [44, 64],
   'animals:chicken:brown': [31, 64],
   'animals:chicken:gray': [37, 64],
   'animals:chicken:white': [37, 64],
@@ -1239,6 +1238,7 @@ export const shadowBounds: Record<string, readonly [number, number]> = {
   'pokemon:zorua:default': [17, 32],
   'pokemon:zubat:default': [17, 32],
   'pokemon:zubat:shiny': [17, 32],
+  'anime:akita-inu:default': [42, 64],
   'anime:naruto:default': [40, 80],
   'anime:gojo:default': [39, 80],
   'anime:luffy:default': [44, 80],
@@ -1257,4 +1257,12 @@ export const shadowBounds: Record<string, readonly [number, number]> = {
   'anime:colossal-titan:default': [36, 80],
   'anime:toji-fushiguro:default': [38, 80],
   'anime:megumi-fushiguro:default': [40, 80]
+};
+
+// Reach from the sprite centre toward the wall in unscaled sprite pixels.
+export const wallBounds: Partial<Record<string, { approach: number; grip: number }>> = {
+  'animals:cat:ginger': { approach: 24, grip: 18 },
+  'animals:cat:black': { approach: 20, grip: 16 },
+  'animals:cat:calico': { approach: 23, grip: 16 },
+  'animals:totoro:gray': { approach: 18, grip: 15 }
 };

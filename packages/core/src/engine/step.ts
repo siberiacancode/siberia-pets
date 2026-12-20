@@ -2,7 +2,7 @@ import type { Activity, BehaviorState } from '../behavior';
 import type { Species } from '../catalog';
 import type { Ball } from './ball';
 
-import { shadowBounds } from '../shadow-bounds';
+import { shadowBounds, wallBounds } from '../shadow-bounds';
 
 export type { Activity } from '../behavior';
 
@@ -137,6 +137,9 @@ export function step(
     next = enterState(next, species, behavior.initial, random);
     state = behavior.states[next.state]!;
   }
+  const wall = wallBounds[species.id];
+  const pixel = (size * (species.renderScale ?? 1)) / (species.geometry?.width ?? size);
+  const min = wall ? Math.min(0, wall.approach * pixel - size / 2) : 0;
   const max = Math.max(0, Math.floor(width * 0.95) - size);
   const top = Math.max(0, height - size);
   const sizeScale = behavior.sizeSpeed?.find((entry) => size <= entry.max)?.multiplier ?? 1;
@@ -162,12 +165,12 @@ export function step(
   } else if (state.motion === 'walk') {
     next.direction = state.direction ?? next.direction;
     next.x += next.direction * velocity * state.speed * (activity === 'working' ? 1.5 : 1);
-    const edge = next.direction < 0 ? next.x <= 0 : next.x >= max;
+    const edge = next.direction < 0 ? next.x <= min : next.x >= max;
     if (state.turnAtEdge && edge) next.direction = next.direction === 1 ? -1 : 1;
     else if (edge && velocity > 0) complete = true;
     if (state.interruptRate && random() < 1 - Math.exp(-state.interruptRate * dt)) complete = true;
   } else if (state.motion === 'climb') {
-    next.x = 0;
+    next.x = min;
     next.direction = state.direction ?? next.direction;
     next.y += state.speed * dt;
     complete = next.y >= Math.min(state.maxHeight ?? top, top);
@@ -175,6 +178,8 @@ export function step(
     next.direction = state.direction ?? next.direction;
     next.y -= state.speed * dt;
     complete = next.y <= 0;
+    // Move away from the wall during the descent, reaching the normal inset at landing.
+    if (wall && frame.y > 0) next.x = complete ? 0 : next.x * (next.y / frame.y);
   } else {
     next.direction = state.direction ?? next.direction;
   }
@@ -184,8 +189,8 @@ export function step(
   const { minX, maxX } = flightBounds(species, width, size);
   const landedAtEdge = frame.x >= minX && frame.x <= maxX;
   next.x = landedAtEdge
-    ? Math.max(Math.min(0, frame.x), Math.min(Math.max(max, frame.x), next.x))
-    : Math.max(0, Math.min(max, next.x));
+    ? Math.max(Math.min(min, frame.x), Math.min(Math.max(max, frame.x), next.x))
+    : Math.max(min, Math.min(max, next.x));
   next.y = Math.max(0, Math.min(top, next.y));
   if (complete) {
     const choices = state.next.filter((choice) => {
@@ -194,7 +199,7 @@ export function step(
         choice.weight > 0 &&
         target &&
         target.motion !== 'chase' &&
-        (!target.atWall || (next.x < 2 && top > 0))
+        (!target.atWall || (next.x < min + 2 && top > 0))
       );
     });
     let roll = random() * choices.reduce((sum, choice) => sum + choice.weight, 0);
@@ -204,6 +209,8 @@ export function step(
     const chance = behavior.states[selected]?.reverseChance;
     if (chance && random() < chance) next.direction = next.direction === 1 ? -1 : 1;
   }
+  // Pin the visible paws, including the first frame after a state or size change.
+  if (wall && behavior.states[next.state]?.atWall) next.x = wall.grip * pixel - size / 2;
   return { frame: next, caught };
 }
 

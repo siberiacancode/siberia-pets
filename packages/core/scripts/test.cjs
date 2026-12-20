@@ -518,6 +518,46 @@ for (const state of [
 ])
   assert(visited.has(state), `Lost wall state: ${state}`);
 assert.equal(climbing.y, 0);
+// The mirrored climbing and hanging poses must touch the left wall even on the first tick.
+// Reach is measured from the centre to the closest paw extension across both GIFs.
+for (const [id, reach] of [
+  ['animals:cat:ginger', 18],
+  ['animals:cat:black', 16],
+  ['animals:cat:calico', 16],
+  ['animals:totoro:gray', 15]
+]) {
+  const species = catalog.find((entry) => entry.id === id);
+  const roll = () => (species.name === 'Totoro' ? 0.9 : 0.4);
+  const tick = (frame, size) =>
+    step(frame, species, 480, 240, size, 1, null, 'idle', 0.1, roll).frame;
+  const checkGrip = (frame, size) => {
+    assert.equal(facing(frame, species), -1);
+    const pawX = frame.x + size / 2 - (size * species.renderScale * reach) / 64;
+    assert(Math.abs(pawX) < 0.001, `${id} ${frame.state} at ${size}px: gap ${pawX}`);
+  };
+  for (const size of [20, 32, 64, 128]) {
+    let frame = { ...seed, x: 1, direction: -1, state: 'walkLeft', remaining: Infinity };
+    for (let i = 0; i < 30 && frame.state === 'walkLeft'; i++) frame = tick(frame, size);
+    assert.equal(frame.state, 'climbWallLeft', id);
+    checkGrip(frame, size);
+    frame = tick(frame, size);
+    assert(frame.y > 0);
+    checkGrip(frame, size);
+    frame = tick({ ...frame, y: 99 }, size);
+    assert.equal(frame.state, 'wallHangLeft', id);
+    checkGrip(frame, size);
+    checkGrip(tick(frame, size * 0.75), size * 0.75);
+    frame = tick({ ...frame, remaining: 0 }, size);
+    assert.equal(frame.state, 'jumpDownLeft', id);
+    for (let i = 0; i < 25 && frame.y > 0; i++) {
+      const previousX = frame.x;
+      frame = tick(frame, size);
+      assert(frame.x >= previousX && frame.x <= 0, id);
+    }
+    assert.equal(frame.state, 'land', id);
+    assert.equal(frame.x, 0);
+  }
+}
 // Should prevent climbing away from a wall and preserve left-facing Pokémon GIFs.
 const nearWall = { ...seed, state: 'walkLeft', x: 60, remaining: 0 };
 for (const roll of [0, 0.5, 0.99])

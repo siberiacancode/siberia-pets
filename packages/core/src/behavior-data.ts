@@ -173,7 +173,7 @@ export function createAnimalBehavior(
       duration: [duration, duration],
       ...(animation === 'happy' ? { reactionDuration: 0.68 } : {}),
       next: weights(transitions[state] ?? transitions.sitIdle ?? simpleTransitions.sitIdle),
-      atWall: motion === 'climb',
+      atWall: motion === 'climb' || animation === 'wallgrab',
       elevated: /climb|wall|jump/i.test(state),
       maxHeight: motion === 'climb' ? 100 : undefined,
       interruptRate: pokemon && walking ? -Math.log(0.99) * 10 : undefined

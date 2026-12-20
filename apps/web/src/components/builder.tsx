@@ -1,9 +1,7 @@
 'use client';
 
-import type { PetStats } from '@siberia-pets/core';
 import type { MouseEvent } from 'react';
 
-import { PetCard, usePetProgress } from '@siberia-pets/pet-card';
 import { useEffect, useRef, useState } from 'react';
 import { IntlProvider, useIntl } from 'react-intl';
 
@@ -22,18 +20,6 @@ import { Select } from './ui/select';
 const draftKey = 'siberia-pets:widget:v1';
 const sizeLabels = { nano: 'Крошечный', small: 'Маленький', medium: 'Средний', large: 'Большой' };
 const localeKey = 'siberia-pets:locale';
-const progressKey = 'siberia-pets:progress:v1';
-function parseProgress(value: string | null): unknown {
-  try {
-    return value ? JSON.parse(value) : [];
-  } catch {
-    return [];
-  }
-}
-const progressStorage = {
-  load: () => parseProgress(localStorage.getItem(progressKey)),
-  save: (stats: PetStats[]) => localStorage.setItem(progressKey, JSON.stringify(stats))
-};
 
 const BuilderContent = ({
   locale,
@@ -46,8 +32,6 @@ const BuilderContent = ({
   const t = (id: string) => intl.formatMessage({ id, defaultMessage: id });
   const [config, setConfig] = useState(defaultConfig);
   const [ready, setReady] = useState(false);
-  const [statsId, setStatsId] = useState<string>();
-  const progress = usePetProgress(config.pets, progressStorage, ready);
   const [search, setSearch] = useState('');
   const [visibleCount, setVisibleCount] = useState(60);
   const [pack, setPack] = useState('pokemon');
@@ -61,14 +45,6 @@ const BuilderContent = ({
   const [message, setMessage] = useState('');
   const [origin, setOrigin] = useState('');
   const [toast, setToast] = useState<{ message: string } | null>(null);
-
-  useEffect(() => {
-    const onStorage = (event: StorageEvent) => {
-      if (event.key === progressKey) progress.merge(parseProgress(event.newValue));
-    };
-    window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
-  }, [progress]);
 
   useEffect(() => {
     if (!toast) return;
@@ -102,13 +78,13 @@ const BuilderContent = ({
   }, [config, ready]);
 
   useEffect(() => {
-    if (!activeDialog && !statsId) return;
+    if (!activeDialog) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = previous;
     };
-  }, [activeDialog, statsId]);
+  }, [activeDialog]);
 
   useEffect(() => {
     if (activeDialog === 'pets') searchRef.current?.focus();
@@ -321,29 +297,6 @@ const BuilderContent = ({
               </svg>
             </Button>
             <Button
-              aria-haspopup='dialog'
-              aria-label={t('Статистика питомца')}
-              disabled={!ready || !config.pets.length}
-              size='sm'
-              title={t('Статистика питомца')}
-              variant='outline'
-              onClick={() => setStatsId(config.pets[0]?.id)}
-            >
-              <svg
-                aria-hidden='true'
-                fill='none'
-                height='18'
-                stroke='currentColor'
-                strokeLinecap='round'
-                strokeLinejoin='round'
-                strokeWidth='1.8'
-                viewBox='0 0 24 24'
-                width='18'
-              >
-                <path d='M4 3v17h17M9 15V9m5 6V4m5 11v-4' />
-              </svg>
-            </Button>
-            <Button
               aria-controls='settings-dialog'
               aria-haspopup='dialog'
               aria-label={t('Настройки')}
@@ -375,7 +328,7 @@ const BuilderContent = ({
         </p>
 
         <section aria-label={t('Предпросмотр виджета')} className='preview'>
-          <ScenePreview config={ready ? config : null} progress={progress} />
+          <ScenePreview config={ready ? config : null} />
         </section>
 
         <footer className='tool-footer'>
@@ -401,16 +354,6 @@ const BuilderContent = ({
         </footer>
       </div>
 
-      {statsId && (
-        <PetCard
-          byId={byId}
-          id={statsId}
-          locale={locale}
-          pets={config.pets}
-          progress={progress}
-          onClose={() => setStatsId(undefined)}
-        />
-      )}
       <dialog
         ref={dialogRef}
         aria-labelledby='pet-dialog-heading'
@@ -473,16 +416,8 @@ const BuilderContent = ({
             )}
             {config.pets.map((pet) => (
               <div key={pet.id} className='roster-row'>
-                <button
-                  aria-haspopup='dialog'
-                  aria-label={`${t('Статистика питомца')} ${byId.get(pet.species)!.name}`}
-                  className='roster-stats'
-                  title={t('Статистика питомца')}
-                  onClick={() => setStatsId(pet.id)}
-                >
-                  <img alt='' height={40} src={byId.get(pet.species)!.idle} width={40} />
-                  <span>{byId.get(pet.species)!.name}</span>
-                </button>
+                <img alt='' height={40} src={byId.get(pet.species)!.idle} width={40} />
+                <span>{byId.get(pet.species)!.name}</span>
                 <button
                   aria-label={`${t('Удалить')} ${byId.get(pet.species)!.name}`}
                   className='remove-pet'

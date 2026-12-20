@@ -1,7 +1,5 @@
 'use client';
 
-import type { PetProgress } from '@siberia-pets/core';
-
 import dynamic from 'next/dynamic';
 
 import type { WidgetConfig } from '../lib/config';
@@ -15,10 +13,5 @@ const LazyPetScene = dynamic(() => import('./pet-scene').then((module) => module
   loading: ScenePlaceholder
 });
 
-export const ScenePreview = ({
-  config,
-  progress
-}: {
-  config: WidgetConfig | null;
-  progress?: PetProgress;
-}) => (config ? <LazyPetScene config={config} progress={progress} /> : <ScenePlaceholder />);
+export const ScenePreview = ({ config }: { config: WidgetConfig | null }) =>
+  config ? <LazyPetScene config={config} /> : <ScenePlaceholder />;

@@ -1,5 +1,4 @@
 @import 'tailwindcss';
-@import '@siberia-pets/pet-card/styles.css';
 @theme inline {
   --color-background: #1c141a;
   --color-primary: #ff9a4d;
@@ -386,29 +385,13 @@ h2 {
   border-radius: 7px;
   background: #241820;
 }
-.builder .pet-card {
-  --card-bg: #1b1319;
-  --card-accent: #ff9a4d;
-  color: #f6eff2;
-  border-color: #624653;
-}
-.roster-stats {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-  border-radius: 4px;
-}
-.roster-stats:hover {
-  color: #ff9a4d;
-}
-.roster-stats > img {
+.roster-row > img {
   width: 40px;
   height: 40px;
   object-fit: contain;
   image-rendering: pixelated;
 }
-.roster-stats > span {
+.roster-row > span {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;

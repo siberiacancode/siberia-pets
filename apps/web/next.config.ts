@@ -4,7 +4,7 @@ const config: NextConfig = {
   basePath: '/pets',
   output: 'export',
   trailingSlash: true,
-  transpilePackages: ['@siberia-pets/core', '@siberia-pets/pet-card'],
+  transpilePackages: ['@siberia-pets/core'],
   images: { unoptimized: true }
 };
 export default config;

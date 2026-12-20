@@ -21,16 +21,6 @@ Open the builder at `/pets/`, add pets, choose a background, and copy the widget
 - Live scene preview and a shareable widget link for OBS or a browser
 - Interface available in English, Russian, and Chinese
 
-## Pet statistics
-
-Open the chart in the toolbar or select a pet's name in the roster. The card shows days
-together, steps, active time, sleep, catches and progress toward achievements. Each pet
-has its own history, even when two pets look alike.
-
-The builder records activity while the scene is visible and saves it in this browser.
-Removing a pet clears its progress. The OBS widget is display-only for statistics.
-Shared links contain the scene settings and roster and keep the counters private.
-
 ## Credits
 
 Pokémon sprites are © The Pokémon Company, Nintendo and Game Freak. Anime characters belong to their creators and publishers. Siberia Pets is a fan project and is not affiliated with or endorsed by them.

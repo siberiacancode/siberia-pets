@@ -155,9 +155,6 @@ importers:
       '@siberia-pets/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@siberia-pets/pet-card':
-        specifier: workspace:*
-        version: link:../../packages/pet-card
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1

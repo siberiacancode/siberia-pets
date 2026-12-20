@@ -13,7 +13,6 @@
     "@radix-ui/react-select": "^2.4.4",
     "@radix-ui/react-slot": "^1.5.3",
     "@siberia-pets/core": "workspace:*",
-    "@siberia-pets/pet-card": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lz-string": "^1.5.0",

@@ -20,8 +20,7 @@ export const PET_MENU = {
   rowHeight: 32,
   spriteSize: 28,
   width: 288,
-  // Host popover padding is 12px; keep a 4px menu inset.
-  margin: -8,
+  padding: 4,
   gap: 4
 } as const;
 

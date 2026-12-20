@@ -53,7 +53,7 @@ export const CatalogPopover = ({ theme: hostTheme, close, layout }: PluginPopove
     <View
       style={{
         width: layout.compact ? undefined : PET_MENU.width,
-        margin: PET_MENU.margin,
+        padding: PET_MENU.padding,
         gap: PET_MENU.gap
       }}
     >

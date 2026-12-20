@@ -40,7 +40,7 @@ export const RemovePopover = ({ theme: hostTheme, close, layout }: PluginPopover
     <View
       style={{
         width: layout.compact ? undefined : PET_MENU.width,
-        margin: PET_MENU.margin,
+        padding: PET_MENU.padding,
         gap: PET_MENU.gap
       }}
     >

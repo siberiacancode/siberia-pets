@@ -12,6 +12,8 @@ const commands = {};
 const sent = [];
 const updates = [];
 const panels = [];
+const scenePanels = [];
+const workspaceSettings = {};
 const executed = [];
 const writes = [];
 const activeColumn = -1;
@@ -19,12 +21,13 @@ let provider;
 let receive;
 let edit;
 let visibility;
-let workspaceValue;
+let configurationChanged;
 let snapshot;
 
 function createWebviewPanel(type, title, column, options) {
-  assert.equal(type, 'pixelPets.statistics');
-  assert.equal(title, 'Pet statistics');
+  const isScenes = type === 'pixelPets.scenes';
+  if (!isScenes) assert.equal(type, 'pixelPets.statistics');
+  assert.equal(title, isScenes ? 'Choose scene' : 'Pet statistics');
   assert.equal(column, activeColumn);
   assert.equal(options.enableScripts, true);
   const panel = {
@@ -33,7 +36,7 @@ function createWebviewPanel(type, title, column, options) {
     messages: [],
     reveals: [],
     webview: {
-      asWebviewUri: (uri) => `statistics:${uri}`,
+      asWebviewUri: (uri) => `${type}:${uri}`,
       onDidReceiveMessage: (listen) => (panel.receive = listen),
       postMessage: (message) => panel.messages.push(message)
     },
@@ -52,7 +55,8 @@ function createWebviewPanel(type, title, column, options) {
       this.close();
     }
   };
-  panels.push(panel);
+  if (isScenes) scenePanels.push(panel);
+  else panels.push(panel);
   return panel;
 }
 
@@ -80,10 +84,10 @@ const vscode = {
   workspace: {
     getWorkspaceFolder: () => ({ uri: { toString: () => 'file:///private-project' } }),
     onDidChangeTextDocument: (listen) => (edit = listen),
-    onDidChangeConfiguration() {},
+    onDidChangeConfiguration: (listen) => (configurationChanged = listen),
     getConfiguration: () => ({
-      get: (_, fallback) => fallback,
-      inspect: () => ({ workspaceValue }),
+      get: (key, fallback) => workspaceSettings[key] ?? fallback,
+      inspect: (key) => ({ workspaceValue: workspaceSettings[key] }),
       update: (...args) => updates.push(args)
     })
   }
@@ -158,35 +162,78 @@ await panel.receive({ type: 'ready' });
 expectStats(panel, [initial]);
 expectTotals(panel, 6, 0, initial.joinedAt);
 
+// The scene gallery can open alongside statistics without focusing or starting the sidebar.
 await commands['pixelPets.chooseScene']();
-assert.equal(executed.at(-1), 'pixelPets.view.focus');
+assert.deepEqual(executed, []);
+assert.equal(scenePanels.length, 1);
+const [scenes] = scenePanels;
+await scenes.receive({ type: 'ready' });
+assert.deepEqual(scenes.messages.at(-1), {
+  type: 'scenes',
+  assets: 'pixelPets.scenes:/extension/dist/assets/',
+  scene: 'sakura-forest',
+  sceneTheme: 'auto'
+});
+await scenes.receive({ type: 'selectScene', scene: 'invalid' });
+await scenes.receive({ type: 'selectTheme', sceneTheme: 'invalid' });
+await scenes.receive({ type: 'selectScene', scene: 'desert' });
+workspaceSettings.scene = 'desert';
+await scenes.receive({ type: 'selectTheme', sceneTheme: 'dark' });
+
 provider.resolveWebviewView(view);
 await receive({ type: 'ready' });
 assert.equal(lastSubscription(), true, 'A late sidebar picks up an existing statistics viewer');
 const startup = sent.filter((message) => message.type !== 'watchStats');
 assert.deepEqual(
   startup.map((m) => m.type),
-  ['state', 'chooseScene']
+  ['state']
 );
 assert.deepEqual(startup[0].stats, [initial]);
-await receive({ type: 'selectScene', scene: 'invalid' });
-await receive({ type: 'selectScene', scene: 'desert' });
-workspaceValue = 'desert';
 await receive({ type: 'selectScene', scene: 'winter-forest' });
+
+// Edits in Settings update all visible views and keep each setting's configured scope.
+workspaceSettings.sceneTheme = 'light';
+configurationChanged({ affectsConfiguration: () => true });
+assert.equal(scenes.messages.at(-1).scene, 'desert');
+assert.equal(scenes.messages.at(-1).sceneTheme, 'light');
+assert.equal(panel.messages.at(-1).scene, 'desert');
+assert.equal(sent.findLast((message) => message.type === 'state').settings.sceneTheme, 'light');
+await scenes.receive({ type: 'selectScene', scene: 'winter-forest' });
+await scenes.receive({ type: 'selectTheme', sceneTheme: 'auto' });
 assert.deepEqual(updates, [
   ['scene', 'desert', vscode.ConfigurationTarget.Global],
-  ['scene', 'winter-forest', vscode.ConfigurationTarget.Workspace]
+  ['sceneTheme', 'dark', vscode.ConfigurationTarget.Global],
+  ['scene', 'winter-forest', vscode.ConfigurationTarget.Workspace],
+  ['sceneTheme', 'auto', vscode.ConfigurationTarget.Workspace]
 ]);
 
 view.visible = false;
 visibility();
+scenes.setVisible(false);
+workspaceSettings.scene = 'winter-forest';
+configurationChanged({ affectsConfiguration: () => true });
+assert.equal(scenes.messages.at(-1).scene, 'desert');
 await commands['pixelPets.chooseScene']();
+assert.equal(scenePanels.length, 1);
+assert.equal(scenes.messages.at(-1).scene, 'winter-forest');
+assert.deepEqual(scenes.reveals, [scenes.viewColumn]);
+assert.deepEqual(executed, []);
+scenes.dispose();
+await commands['pixelPets.chooseScene']();
+assert.equal(scenePanels.length, 2);
+await scenePanels[1].receive({ type: 'ready' });
+assert.deepEqual(scenePanels[1].messages.at(-1), scenes.messages.at(-1));
+scenePanels[1].dispose();
+delete workspaceSettings.scene;
+delete workspaceSettings.sceneTheme;
 view.visible = true;
 visibility();
 assert.equal(sent.at(-1).type, 'resume');
 await receive({ type: 'ready' });
-await receive({ type: 'ready' });
-assert.equal(sent.filter((m) => m.type === 'chooseScene').length, 2);
+assert.equal(
+  sent.some((m) => m.type === 'chooseScene'),
+  false
+);
 
 const live = { ...initial, balls: 1 };
 await receive({ type: 'liveStats', stats: [live] });

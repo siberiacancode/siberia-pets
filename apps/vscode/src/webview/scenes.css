@@ -1,0 +1,163 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  padding: 0;
+  color: var(--vscode-foreground);
+  background: var(--vscode-editor-background);
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+}
+.scenes-page {
+  --line: var(--vscode-widget-border, color-mix(in srgb, currentColor 16%, transparent));
+  --tint: color-mix(in srgb, currentColor 4%, var(--vscode-editor-background));
+  --accent: var(--vscode-focusBorder);
+  width: min(1120px, 100%);
+  padding: clamp(4px, 2vw, 22px) clamp(16px, 4vw, 36px) 28px;
+  margin: 0 auto;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 0 18px;
+  background: var(--vscode-editor-background);
+}
+@media (min-height: 420px) {
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  .scene-grid button {
+    scroll-margin-top: 122px;
+  }
+}
+h1 {
+  margin: 0;
+  font-size: 1.65em;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.scene-theme {
+  display: flex;
+  padding: 3px;
+  border: 1px solid var(--line);
+  background: var(--tint);
+  border-radius: 8px;
+  gap: 2px;
+}
+.scene-theme label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 5px;
+  color: var(--vscode-descriptionForeground);
+  cursor: pointer;
+}
+.scene-theme input {
+  position: absolute;
+  opacity: 0;
+  margin: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.scene-theme label:hover {
+  color: inherit;
+  background: var(--vscode-toolbar-hoverBackground);
+}
+.scene-theme label:has(:checked) {
+  color: var(--vscode-button-foreground);
+  background: var(--vscode-button-background);
+  box-shadow: inset 0 0 0 1px var(--vscode-contrastActiveBorder, transparent);
+}
+.scene-theme label:has(:focus-visible),
+.scene-grid button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.scene-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: clamp(12px, 2vw, 20px);
+}
+.scene-grid button {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--tint);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.scene-grid button:hover {
+  border-color: var(--vscode-descriptionForeground);
+  background: var(--vscode-list-hoverBackground);
+}
+.scene-grid button[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--vscode-editor-background));
+}
+.scene-preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  overflow: hidden;
+  background: var(--vscode-sideBar-background);
+  color: var(--vscode-descriptionForeground);
+}
+.scene-preview img {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  max-width: none;
+  pointer-events: none;
+}
+.scene-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 12px;
+  gap: 6px;
+  text-align: left;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.scene-name svg {
+  background: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+  border-radius: 50%;
+  stroke-width: 2;
+}
+@media (max-width: 300px) {
+  .scene-theme label {
+    padding: 6px;
+  }
+  .scene-theme svg {
+    display: none;
+  }
+}

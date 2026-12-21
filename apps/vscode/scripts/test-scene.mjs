@@ -59,9 +59,28 @@ const {
 } = module.exports;
 const assets = { ...createCatalog((path) => path), scenes: createScenes((path) => path) };
 // Every choice has its own day or night preview, and exactly one carries the active marker.
-for (const mode of ['light', 'dark']) {
+for (const [theme, mode] of [
+  ['auto', 'light'],
+  ['auto', 'dark'],
+  ['dark', 'light'],
+  ['light', 'dark']
+]) {
   const html = renderToStaticMarkup(
-    createElement(ScenePicker, { mode, scenes: assets.scenes, value: 'sakura-forest' })
+    createElement(ScenePicker, {
+      mode,
+      theme,
+      scenes: assets.scenes,
+      value: 'sakura-forest',
+      onThemeChange() {}
+    })
+  );
+  assert.match(html, /<h1>Choose scene<\/h1>/);
+  assert.doesNotMatch(html, /<dialog/);
+  const radios = [...html.matchAll(/<input\b[^>]+type="radio"[^>]*>/g)].map(([tag]) => tag);
+  assert.equal(radios.length, 3);
+  assert.deepEqual(
+    radios.filter((tag) => tag.includes('checked')).map((tag) => tag.match(/value="([^"]+)"/)[1]),
+    [theme]
   );
   const choices = [
     ...html.matchAll(/<button[^>]*aria-pressed="(true|false)"[^>]*>(.*?)<\/button>/g)
@@ -71,7 +90,7 @@ for (const mode of ['light', 'dark']) {
     const [, pressed, content] = choices[i];
     assert.equal(pressed, String(scene.id === 'sakura-forest'));
     assert(content.includes(scene.name));
-    const layers = scene[mode];
+    const layers = scene[theme === 'auto' ? mode : theme];
     const images = [...content.matchAll(/<img\b[^>]+src="([^"]+)"/g)].map((m) => m[1]);
     assert.deepEqual(
       [...new Set(images)],

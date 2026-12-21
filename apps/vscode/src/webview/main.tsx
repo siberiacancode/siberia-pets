@@ -8,7 +8,7 @@ import { createRoot } from 'react-dom/client';
 import type { FromView, Pet, Settings, ToView } from '../protocol';
 
 import { Scene } from './scene';
-import { ScenePicker } from './scene-picker';
+import { useThemeMode } from './use-theme-mode';
 
 import './styles.css';
 
@@ -29,10 +29,6 @@ const makeAssets = (base: string) => ({
   scenes: createScenes((path) => base + path)
 });
 
-/** VS Code marks its theme on <body>: vscode-light, vscode-dark, vscode-high-contrast(-light). */
-const themeMode = (): 'dark' | 'light' =>
-  /vscode-(?:light|high-contrast-light)/.test(document.body.className) ? 'light' : 'dark';
-
 const query = matchMedia('(prefers-reduced-motion: reduce)');
 
 const View = () => {
@@ -40,10 +36,9 @@ const View = () => {
     null
   );
   const [throws, setThrows] = useState(0);
-  const [choosingScene, setChoosingScene] = useState(false);
   const [watchStats, setWatchStats] = useState(false);
   const progress = usePetProgress(state?.pets ?? [], progressStorage, state !== null);
-  const [mode, setMode] = useState(themeMode);
+  const mode = useThemeMode();
   const [reduced, setReduced] = useState(query.matches);
   const [available, setAvailable] = useState(window.innerHeight);
 
@@ -61,7 +56,6 @@ const View = () => {
       }
       if (message.type === 'resume') vscode.postMessage({ type: 'ready' });
       if (message.type === 'throwBall') setThrows((n) => n + 1);
-      if (message.type === 'chooseScene') setChoosingScene(true);
       if (message.type === 'watchStats') setWatchStats(message.enabled);
       if (message.type === 'snapshotStats') {
         vscode.postMessage({
@@ -74,15 +68,12 @@ const View = () => {
     };
     window.addEventListener('message', receive);
     vscode.postMessage({ type: 'ready' });
-    const theme = new MutationObserver(() => setMode(themeMode()));
-    theme.observe(document.body, { attributes: true, attributeFilter: ['class'] });
     const motion = () => setReduced(query.matches);
     query.addEventListener('change', motion);
     const resize = () => setAvailable(window.innerHeight);
     window.addEventListener('resize', resize);
     return () => {
       window.removeEventListener('message', receive);
-      theme.disconnect();
       query.removeEventListener('change', motion);
       window.removeEventListener('resize', resize);
     };
@@ -124,15 +115,6 @@ const View = () => {
         <p className='empty'>
           <span>Add a pet with + above</span>
         </p>
-      )}
-      {choosingScene && (
-        <ScenePicker
-          mode={sceneMode}
-          scenes={assets.scenes}
-          value={state.settings.scene}
-          onClose={() => setChoosingScene(false)}
-          onSelect={(scene) => vscode.postMessage({ type: 'selectScene', scene })}
-        />
       )}
     </main>
   );

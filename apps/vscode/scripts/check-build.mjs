@@ -7,8 +7,12 @@ assert(!/require\("@siberia-pets/.test(ext), 'The shared core must be bundled in
 const view = await readFile('dist/webview.js', 'utf8');
 assert(view.includes('acquireVsCodeApi'), 'Webview script is incomplete');
 const styles = await readFile('dist/webview.css', 'utf8');
-assert(styles.includes('.scene-swatch'), 'Missing scene preview styles');
-assert(ext.includes('createWebviewPanel'), 'Missing statistics editor');
+assert(styles.includes('.scene'), 'Missing sidebar styles');
+assert(ext.includes('createWebviewPanel'), 'Missing editor panels');
+const scenes = await readFile('dist/scenes.js', 'utf8');
+assert(scenes.includes('acquireVsCodeApi'), 'Missing scene picker script');
+const sceneStyles = await readFile('dist/scenes.css', 'utf8');
+assert(sceneStyles.includes('.scene-grid'), 'Missing scene gallery styles');
 const statistics = await readFile('dist/statistics.js', 'utf8');
 assert(statistics.includes('acquireVsCodeApi'), 'Missing statistics script');
 const pageStyles = await readFile('dist/statistics.css', 'utf8');

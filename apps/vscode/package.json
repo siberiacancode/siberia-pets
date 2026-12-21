@@ -80,7 +80,10 @@
         "command": "pixelPets.chooseScene",
         "title": "Choose scene",
         "category": "Pixel Pets",
-        "icon": "$(file-media)"
+        "icon": {
+          "light": "media/scene-light.svg",
+          "dark": "media/scene-dark.svg"
+        }
       },
       {
         "command": "pixelPets.showStats",

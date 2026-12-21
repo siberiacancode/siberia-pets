@@ -6,11 +6,13 @@ import { isDeepStrictEqual } from 'node:util';
 import * as vscode from 'vscode';
 
 import type {
+  FromScenes,
   FromStatistics,
   FromView,
   Pet,
   SceneReport,
   Settings,
+  ToScenes,
   ToStatistics,
   ToView
 } from './protocol';
@@ -57,7 +59,7 @@ function readSettings(): Settings {
 class PetsView implements vscode.WebviewViewProvider {
   private view: vscode.WebviewView | undefined;
   private readonly dist: vscode.Uri;
-  private pendingScene = false;
+  private scenes?: vscode.WebviewPanel;
   private statistics?: vscode.WebviewPanel;
   private lastStatistics?: ToStatistics;
   private readonly history: ProgressHistory;
@@ -140,7 +142,7 @@ class PetsView implements vscode.WebviewViewProvider {
     void this.view?.webview.postMessage(message);
   }
 
-  private html(webview: vscode.Webview, entry: 'statistics' | 'webview') {
+  private html(webview: vscode.Webview, entry: 'scenes' | 'statistics' | 'webview') {
     const nonce = randomBytes(16).toString('hex');
     const file = (name: string) =>
       webview.asWebviewUri(vscode.Uri.joinPath(this.dist, name)).toString();
@@ -163,13 +165,69 @@ class PetsView implements vscode.WebviewViewProvider {
     return `${webview.asWebviewUri(vscode.Uri.joinPath(this.dist, 'assets')).toString()}/`;
   }
 
-  async chooseScene() {
-    if (!this.view?.visible || !this.ready) {
-      this.pendingScene = true;
-      if (!this.view?.visible) await vscode.commands.executeCommand(`${VIEW}.focus`);
-    } else {
-      this.post({ type: 'chooseScene' });
+  private createPanel(entry: 'scenes' | 'statistics', title: string) {
+    const panel = vscode.window.createWebviewPanel(
+      `${SECTION}.${entry}`,
+      title,
+      vscode.ViewColumn.Active,
+      { enableScripts: true, localResourceRoots: [this.dist] }
+    );
+    panel.iconPath = vscode.Uri.joinPath(this.context.extensionUri, 'images', 'icon.png');
+    return panel;
+  }
+
+  chooseScene() {
+    if (this.scenes) {
+      this.scenes.reveal(this.scenes.viewColumn);
+      return;
     }
+    const panel = this.createPanel('scenes', 'Choose scene');
+    this.scenes = panel;
+    panel.onDidDispose(() => {
+      this.scenes = undefined;
+    });
+    panel.onDidChangeViewState(() => this.updateScenes());
+    panel.webview.onDidReceiveMessage((message: FromScenes) => {
+      if (message.type === 'ready') this.updateScenes();
+      if (
+        message.type === 'selectScene' &&
+        sceneDefinitions.some((scene) => scene.id === message.scene)
+      ) {
+        return this.saveSceneSetting('scene', message.scene);
+      }
+      if (
+        message.type === 'selectTheme' &&
+        ['auto', 'dark', 'light'].includes(message.sceneTheme)
+      ) {
+        return this.saveSceneSetting('sceneTheme', message.sceneTheme);
+      }
+    });
+    panel.webview.html = this.html(panel.webview, 'scenes');
+  }
+
+  private async saveSceneSetting(key: 'scene' | 'sceneTheme', value: string) {
+    const config = vscode.workspace.getConfiguration(SECTION);
+    const scope =
+      config.inspect(key)?.workspaceValue === undefined
+        ? vscode.ConfigurationTarget.Global
+        : vscode.ConfigurationTarget.Workspace;
+    try {
+      await config.update(key, value, scope);
+    } catch {
+      void vscode.window.showErrorMessage('Could not save the scene setting. Please try again.');
+    }
+  }
+
+  private updateScenes() {
+    if (!this.scenes?.visible) return;
+    const settings = readSettings();
+    const message: ToScenes = {
+      type: 'scenes',
+      assets: this.assets(this.scenes.webview),
+      scene: settings.scene,
+      sceneTheme: settings.sceneTheme
+    };
+    void this.scenes.webview.postMessage(message);
   }
 
   showStatistics() {
@@ -177,14 +235,8 @@ class PetsView implements vscode.WebviewViewProvider {
       this.statistics.reveal(this.statistics.viewColumn);
       return;
     }
-    const panel = vscode.window.createWebviewPanel(
-      'pixelPets.statistics',
-      'Pet statistics',
-      vscode.ViewColumn.Active,
-      { enableScripts: true, localResourceRoots: [this.dist] }
-    );
+    const panel = this.createPanel('statistics', 'Pet statistics');
     this.statistics = panel;
-    panel.iconPath = vscode.Uri.joinPath(this.context.extensionUri, 'images', 'icon.png');
     panel.onDidDispose(() => {
       this.statistics = undefined;
       this.lastStatistics = undefined;
@@ -226,6 +278,7 @@ class PetsView implements vscode.WebviewViewProvider {
     const pets = this.pets;
     this.history.sync(pets, this.context.globalState.get(STATS_KEY));
     this.updateStatistics();
+    this.updateScenes();
     const webview = this.view?.webview;
     if (!webview) return;
     this.post({
@@ -248,10 +301,6 @@ class PetsView implements vscode.WebviewViewProvider {
         this.ready = true;
         this.sync();
         if (this.statistics?.visible) this.post({ type: 'watchStats', enabled: true });
-        if (this.pendingScene && view.visible) {
-          this.post({ type: 'chooseScene' });
-          this.pendingScene = false;
-        }
       }
       if (message.type === 'snapshotStats') this.snapshots.get(message.request)?.(message);
       if (message.type === 'pat' && this.ready && view.visible && this.history.pat(message.id)) {
@@ -270,21 +319,6 @@ class PetsView implements vscode.WebviewViewProvider {
         if (message.type === 'liveStats' || !view.visible) this.updateStatistics();
         if (message.type === 'saveStats') await this.saveHistory();
         else this.unsaved = true;
-      }
-      if (
-        message.type === 'selectScene' &&
-        sceneDefinitions.some((scene) => scene.id === message.scene)
-      ) {
-        const config = vscode.workspace.getConfiguration(SECTION);
-        const scope =
-          config.inspect('scene')?.workspaceValue === undefined
-            ? vscode.ConfigurationTarget.Global
-            : vscode.ConfigurationTarget.Workspace;
-        try {
-          await config.update('scene', message.scene, scope);
-        } catch {
-          void vscode.window.showErrorMessage('Could not save the scene. Please try again.');
-        }
       }
     });
     const visibility = view.onDidChangeVisibility(() => {

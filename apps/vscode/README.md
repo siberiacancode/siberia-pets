@@ -13,7 +13,9 @@ Pick from hundreds of pets, drop them into one of 13 pixel-art scenes with light
 
 Open the **Pets** section in the Explorer. Add pets with **+** in its title bar, or try the shuffle button for a random one. Click the scene to throw a ball.
 
-Use **Choose scene** in the title bar to preview backgrounds and see which one is active. The graph button opens **Pet statistics** in an editor tab.
+Use **Choose scene** in the title bar to open the gallery in an editor tab. Click a preview to apply it immediately. **Auto** follows the VS Code theme. **Light** and **Dark** change the lighting in both the gallery and the Pets sidebar.
+
+The graph button opens **Pet statistics** in an editor tab.
 
 - Statistics refresh every five seconds. Each full step counts as one metre. At 1,000 metres the display switches to kilometres.
 - Rank the pets in your scene by distance, active time or balls caught. Select a column heading to change the ranking, or use the dropdown in a narrow editor.

@@ -34,7 +34,6 @@ export interface SceneReport {
 }
 
 export type ToView =
-  | { type: 'chooseScene' }
   | { type: 'resume' }
   | { type: 'snapshotStats'; request: number }
   | { type: 'state'; settings: Settings; pets: Pet[]; stats: PetStats[]; assets: string }
@@ -45,8 +44,17 @@ export type FromView =
   | ({ type: 'liveStats' | 'saveStats' } & SceneReport)
   | ({ type: 'snapshotStats'; request: number } & SceneReport)
   | { type: 'pat'; id: string }
+  | { type: 'ready' };
+
+export type FromScenes =
   | { type: 'ready' }
-  | { type: 'selectScene'; scene: string };
+  | { type: 'selectScene'; scene: string }
+  | { type: 'selectTheme'; sceneTheme: Settings['sceneTheme'] };
+
+export interface ToScenes extends Pick<Settings, 'scene' | 'sceneTheme'> {
+  assets: string;
+  type: 'scenes';
+}
 
 export interface FromStatistics {
   type: 'addPet' | 'ready';

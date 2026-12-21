@@ -2,33 +2,35 @@ import assert from 'node:assert/strict';
 import process from 'node:process';
 import * as vscode from 'vscode';
 
-const statisticsTabs = () =>
-  vscode.window.tabGroups.all
-    .flatMap((group) => group.tabs)
-    .filter((tab) => tab.input instanceof vscode.TabInputWebview && tab.label === 'Pet statistics');
-
-async function showStatistics() {
-  await vscode.commands.executeCommand('pixelPets.showStats');
+async function showPanel(command: string, title: string) {
+  const matchingTabs = () =>
+    vscode.window.tabGroups.all
+      .flatMap((group) => group.tabs)
+      .filter((tab) => tab.input instanceof vscode.TabInputWebview && tab.label === title);
+  await vscode.commands.executeCommand(command);
   // The host may acknowledge the command before the editor reports its new active tab.
-  if (!statisticsTabs().some((tab) => tab.isActive)) {
+  if (!matchingTabs().some((tab) => tab.isActive)) {
     await new Promise<void>((resolve, reject) => {
       let timeout: ReturnType<typeof setTimeout>;
       const listener = vscode.window.tabGroups.onDidChangeTabs(() => {
-        if (!statisticsTabs().some((tab) => tab.isActive)) return;
+        if (!matchingTabs().some((tab) => tab.isActive)) return;
         listener.dispose();
         clearTimeout(timeout);
         resolve();
       });
       timeout = setTimeout(() => {
         listener.dispose();
-        reject(new Error('Pet statistics did not open in an editor tab'));
+        reject(new Error(`${title} did not open in an editor tab`));
       }, 5000);
     });
   }
-  const tabs = statisticsTabs();
-  assert.equal(tabs.length, 1, 'Show statistics must reuse the existing editor');
+  const tabs = matchingTabs();
+  assert.equal(tabs.length, 1, `${title} must reuse the existing editor`);
   return tabs[0];
 }
+
+const showStatistics = () => showPanel('pixelPets.showStats', 'Pet statistics');
+const chooseScene = () => showPanel('pixelPets.chooseScene', 'Choose scene');
 
 export async function run() {
   const extension = vscode.extensions.getExtension('siberiacancode.vscode-pixel-pets');
@@ -47,9 +49,12 @@ export async function run() {
   ])
     assert(commands.includes(command), `Missing command: ${command}`);
   // Start with the empty test profile before explicitly revealing the Pets sidebar.
+  await chooseScene();
   await showStatistics();
   const readme = vscode.Uri.joinPath(extension.extensionUri, 'README.md');
   await vscode.window.showTextDocument(readme, { preview: false });
+  const scenes = await chooseScene();
+  assert(await vscode.window.tabGroups.close(scenes), 'The scene tab should close');
   const revealed = await showStatistics();
   assert(await vscode.window.tabGroups.close(revealed), 'The statistics tab should close');
   const configuration = vscode.workspace.getConfiguration('pixelPets');
@@ -62,7 +67,7 @@ export async function run() {
     await vscode.commands.executeCommand('pixelPets.random');
   }
   await vscode.commands.executeCommand('pixelPets.view.focus');
-  await vscode.commands.executeCommand('pixelPets.chooseScene');
+  await chooseScene();
   await showStatistics();
   await vscode.commands.executeCommand('pixelPets.add');
   await vscode.commands.executeCommand('pixelPets.throwBall');

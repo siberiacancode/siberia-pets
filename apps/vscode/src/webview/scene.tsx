@@ -35,7 +35,7 @@ type Geometry = ReturnType<typeof sceneLayout>;
 const MAX_SCALE = 2;
 
 /** One image across the scene; with `clipTop`, only the part below that row (a panorama's own floor). */
-export const Layer = memo(
+const Layer = memo(
   ({
     src,
     geometry,

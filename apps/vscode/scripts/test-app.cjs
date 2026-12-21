@@ -64,8 +64,11 @@ assert.deepEqual(
   ]
 );
 assert.match(props['pixelPets.scene'].markdownDescription, /command:pixelPets\.chooseScene/);
+const sceneIcon = pkg.contributes.commands.find((c) => c.command === 'pixelPets.chooseScene').icon;
 for (const file of [
   pkg.icon,
+  sceneIcon.light,
+  sceneIcon.dark,
   'media/paw.svg',
   'media/anime-face-light.svg',
   'media/anime-face-dark.svg',

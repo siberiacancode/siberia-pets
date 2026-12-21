@@ -17,7 +17,11 @@ await build({
   legalComments: 'none'
 });
 await build({
-  entryPoints: { webview: 'src/webview/main.tsx', statistics: 'src/webview/statistics.tsx' },
+  entryPoints: {
+    webview: 'src/webview/main.tsx',
+    scenes: 'src/webview/scenes.tsx',
+    statistics: 'src/webview/statistics.tsx'
+  },
   outdir: 'dist',
   bundle: true,
   platform: 'browser',

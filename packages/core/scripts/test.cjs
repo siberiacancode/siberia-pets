@@ -58,7 +58,7 @@ assert.deepEqual(
   [],
   'Unused assets'
 );
-const { catalog } = core.createCatalog((file) => file);
+const { catalog, byId } = core.createCatalog((file) => file);
 
 // Reference shadows remain centered, use three pixel rows, and shrink in the air.
 assert.equal(core.sceneShadowColor('winter-forest', 'light'), 'rgba(70,100,170,0.28)');
@@ -623,12 +623,46 @@ function animationSeconds(file) {
   assert(milliseconds > 0, `Animation has no duration: ${file}`);
   return milliseconds / 1000;
 }
+// The replacement sheets have their own canvas, baseline and gesture timing.
+for (const key of [
+  'deno:green',
+  'dinosaur:t-rex',
+  'dinosaur:triceratops',
+  'chicken:brown',
+  'chicken:gray',
+  'chicken:white',
+  'corgi:default',
+  'dog:red'
+]) {
+  const species = byId.get(`animals:${key}`);
+  const { states } = species.behavior;
+  assert.deepEqual(species.geometry, { width: 100, height: 100, footY: 94 }, key);
+  assert.equal(states.swipe.reactionDuration, animationSeconds(species.frames.happy), key);
+  assert(
+    states.sitIdle.next.some((choice) => choice.state === 'lie'),
+    key
+  );
+  assert.equal(states.lie.sprite, 'sleep', key);
+  for (const action of ['idle', 'walk', 'run', 'happy', 'sleep', 'held', 'fall', 'with_ball']) {
+    const file = species.frames[action];
+    assert.match(file, new RegExp(`^animals/[^/]+/[^/]+/${action}\\.gif$`));
+    const gif = fs.readFileSync(path.join(ASSETS, file));
+    assert.equal(gif.readUInt16LE(6), species.geometry.width, file);
+    assert.equal(gif.readUInt16LE(8), species.geometry.height, file);
+  }
+}
+
 const interactionActions = ['held', 'fall', 'with_ball'];
 for (const species of catalog.filter((entry) => entry.id.startsWith('anime:'))) {
   const [, id] = species.id.split(':');
   const { frames } = species;
   for (const action of [...basicActions, ...interactionActions])
-    assert.equal(frames[action], `anime/${id}/${action}.gif`);
+    assert.equal(
+      frames[action],
+      id === 'akita-inu'
+        ? `animals/dog/akita-inu/${action}.gif`
+        : `anime/${id}/default/${action}.gif`
+    );
   const happySeconds = animationSeconds(frames.happy);
   const expected = { idle: 5, walk: 10, run: 4, sleep: 20, happy: happySeconds };
   const start = initialFrame({ id: 'timing', species: species.id }, species, 1000, 64, () => 0.5);

@@ -108,7 +108,8 @@ function createPickupStates(
 export function createAnimalBehavior(
   name: string,
   frames: Partial<Record<string, string>>,
-  pokemon = false
+  pokemon = false,
+  happyDuration = 0.68
 ): Behavior {
   const key = name.toLowerCase().replace(/[-_ ]/g, '');
   const sheet = !pokemon && Boolean(frames.sleep && frames.happy);
@@ -171,7 +172,7 @@ export function createAnimalBehavior(
               ? 1.6
               : 1,
       duration: [duration, duration],
-      ...(animation === 'happy' ? { reactionDuration: 0.68 } : {}),
+      ...(animation === 'happy' ? { reactionDuration: happyDuration } : {}),
       next: weights(transitions[state] ?? transitions.sitIdle ?? simpleTransitions.sitIdle),
       atWall: motion === 'climb' || animation === 'wallgrab',
       elevated: /climb|wall|jump/i.test(state),

@@ -130,7 +130,7 @@ def scenes(b, base):
 
 
 def cover(b, base):
-    pets = [(li.anime('luffy'), .28, 96, False), (li.animal('dog', 'white'), .44, 48, True), (li.poke('pikachu'), .58, 52, False),
+    pets = [(li.anime('luffy'), .28, 96, False), (li.animal('dog', 'samoyed'), .44, 48, True), (li.poke('pikachu'), .58, 52, False),
             (li.poke('charizard'), .74, 112, True)]
     return page(f"<h1>Pixel pets <em>for Orca</em></h1>"
                 f"<div class='sub'>They walk, play and chase the ball while you work.</div>"

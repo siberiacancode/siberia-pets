@@ -9,7 +9,7 @@ Work from the Siberia Pets repository root. Read `packages/core/src/anime-data.t
 
 ## Preserve the model
 
-Inspect [the Naruto atlas](assets/reference.png) for the base grid, compact proportions, deliberate pixel clusters, dark plum outlines and restrained colors. Use the user's reference for identity. For an existing pet, use its own original GIFs as the primary model. Inspect `packages/assets/anime/vlad/` for an example of a complete set.
+Inspect [the Naruto atlas](assets/reference.png) for the base grid, compact proportions, deliberate pixel clusters, dark plum outlines and restrained colors. Use the user's reference for identity. For an existing pet, use its own original GIFs as the primary model. Inspect `packages/assets/anime/vlad/default/` for an example of a complete set.
 
 At **80×80** measure the visible height, head width, crown to chin, eye line, chin to clothing hem and hem to soles. Include these proportions and the character's own features in the image prompt. Measure bulky hats, hair and accessories separately. A matching total height can hide a smaller head and much longer legs. Compare the same pet at identical scale in idle and in each new action.
 
@@ -43,7 +43,7 @@ For existing pets, change only the requested actions. Build a separate reference
 ```sh
 skill=.agents/skills/anime-pet-maker
 work=$(mktemp -d)
-node "$skill/scripts/interaction-template.cjs" packages/assets/anime/vlad "$work/template.png"
+node "$skill/scripts/interaction-template.cjs" packages/assets/anime/vlad/default "$work/template.png"
 ```
 
 Inspect the template and supply it to ImageGen as the model and grid for the three new actions. Use the original color palette for GIF export where practical. Keep the existing five GIFs unchanged when adding interactions.
@@ -65,7 +65,7 @@ swift -module-cache-path "$work/cache" "$skill/scripts/extract-atlas.swift" "$wo
 
 ## Integrate and test
 
-Copy only approved runtime GIFs to `packages/assets/anime/<id>/`. Keep source art and previews temporary unless requested. Add a new entry using `...animeSprites('<id>')` in `packages/core/src/anime-data.ts`, with the requested `name` and `behavior`. Preserve spelling, case and saved IDs (`anime:<id>:default`). Follow a neighboring Anime entry for speed and weights. Keep the existing provenance notices and record new artwork in `packages/assets/licenses/`.
+Copy only approved runtime GIFs to `packages/assets/anime/<id>/default/`. Keep source art and previews temporary unless requested. Add a new entry using `...animeSprites('<id>')` in `packages/core/src/anime-data.ts`, with the requested `name` and `behavior`. Preserve spelling, case and saved IDs (`anime:<id>:default`). Follow a neighboring Anime entry for speed and weights. Keep the existing provenance notices and record new artwork in `packages/assets/licenses/`.
 
 Only idle, walk, run, sleep and happy receive autonomous weights. Idle lasts 5 seconds, walk 10, run 4 and sleep 20. Set `happyDuration` to one cycle in seconds, measured from the actual GIF. The shared graph in `packages/core/src/behavior-data.ts` maps pickup to `held`, release to `dropped` using `fall.gif`, and pursuit to `chase` using `run.gif`. On contact, enter `idleWithBall` immediately and loop `with_ball.gif` for four 750 ms cycles (3 seconds) before idle. All eight GIFs loop. Keep physics, ball ownership and rendering in the shared engine.
 

@@ -153,7 +153,8 @@ export const sequences: Record<string, Partial<Record<string, string[]>>> = {
     idleWithBall: ['walkRight', 'walkLeft', 'runLeft', 'runRight']
   },
   chicken: {
-    sitIdle: ['walkRight', 'runRight', 'swipe'],
+    sitIdle: ['walkRight', 'runRight', 'swipe', 'lie'],
+    lie: ['walkRight', 'runRight'],
     walkRight: ['walkLeft', 'runLeft'],
     runRight: ['walkLeft', 'runLeft'],
     walkLeft: ['sitIdle'],
@@ -189,7 +190,8 @@ export const sequences: Record<string, Partial<Record<string, string[]>>> = {
     idleWithBall: ['walkRight', 'walkLeft', 'runLeft', 'runRight']
   },
   deno: {
-    sitIdle: ['walkRight', 'runRight'],
+    sitIdle: ['walkRight', 'runRight', 'lie'],
+    lie: ['walkRight', 'runRight'],
     walkRight: ['walkLeft', 'runLeft'],
     runRight: ['walkLeft', 'runLeft'],
     walkLeft: ['sitIdle', 'walkRight', 'runRight'],

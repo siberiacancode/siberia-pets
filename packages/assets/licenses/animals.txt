@@ -15,3 +15,8 @@ Both front and hind paws now meet the wall in each frame.
 
 The original Akita Inu and Labrador animations remain in use.
 See akita-inu.txt and labrador.txt for their sources.
+
+December 2026 replacement sprites supplied by Dmitry Babin:
+dinos-soft-02-gif (Brachiosaurus, T-Rex, Triceratops), hens-soft-02-gif
+(brown, gray, white), corgi-v4.1-gifs-100 (Corgi) and red-v3-gifs-100
+(Cocker Spaniel). The original 100 x 100 GIFs retain their frame timing.

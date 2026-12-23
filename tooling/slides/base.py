@@ -22,16 +22,16 @@ def url(p):
 
 
 def poke(name, variant='default', state='idle'):
-    hit = next(A.glob(f'pokemon/gen*/{name}/{variant}_{state}_8fps.gif'))
+    hit = next(A.glob(f'pokemon/gen*/{name}/{variant}/{state}.gif'))
     return hit.as_uri()
 
 
 def anime(name, state='idle'):
-    return url(f'anime/{name}/{state}.gif')
+    return url(f'anime/{name}/default/{state}.gif')
 
 
 def animal(kind, color, state='idle'):
-    return url(f'animals/{kind}/{color}_{state}_8fps.gif')
+    return url(f'animals/{kind}/{color}/{state}.gif')
 
 
 # ---------- shared pieces ----------
@@ -192,7 +192,7 @@ def nav_row(ic, label):
 def hero():
     pets = [
         (anime('naruto'), .14, 46, False),
-        (animal('dog', 'white'), .36, 24, True),
+        (animal('dog', 'samoyed'), .36, 24, True),
         (poke('pikachu'), .58, 26, False),
         (poke('charizard'), .82, 52, True),
     ]
@@ -251,7 +251,7 @@ def settings():
                 + setting_row('Play with ball', toggle(True))
                 + setting_row('React to agent activity', toggle(True), last=True))
     pets = [(anime('luffy'), .16, 42, False), (poke('eevee'), .4, 24, True), (anime('makima'), .62, 44, False), (poke('charizard'), .85, 46, True)]
-    pets2 = [(anime('naruto'), .22, 42, True), (animal('dog', 'white'), .5, 22, False), (poke('pikachu'), .78, 24, False)]
+    pets2 = [(anime('naruto'), .22, 42, True), (animal('dog', 'samoyed'), .5, 22, False), (poke('pikachu'), .78, 24, False)]
     label = lambda t: f"<div class='ui muted' style='font-size:13px;margin:0 2px 10px'>{t}</div>"
     preview = (f"<div style='position:absolute;left:56px;top:56px;width:404px'>{label('With title and buttons')}{pets_toolbar('gear')}<div style='height:6px'></div>"
                f"{scene('winter-forest', 'dark', 404, 172, pets)}<div style='height:44px'></div>"
@@ -288,8 +288,8 @@ def catalog():
            f"<div style='display:flex;gap:4px;margin-bottom:8px'>{tabs}</div>{rows}</div>")
     strip = ''.join(
         f"<div style='position:relative;width:76px;height:76px'>{sprite(s, 46, 'position:absolute;left:38px;bottom:8px;', flip)}</div>"
-        for s, flip in [(animal('dog', 'white'), False), (animal('dog', 'akita'), True), (poke('pikachu', 'shiny'), False), (poke('charizard', 'shiny'), True)])
-    side_pets = [(anime('gojo'), .2, 44, False), (animal('dog', 'white'), .45, 22, True), (poke('gengar'), .72, 32, True)]
+        for s, flip in [(animal('dog', 'samoyed'), False), (animal('dog', 'labrador'), True), (poke('pikachu', 'shiny'), False), (poke('charizard', 'shiny'), True)])
+    side_pets = [(anime('gojo'), .2, 44, False), (animal('dog', 'samoyed'), .45, 22, True), (poke('gengar'), .72, 32, True)]
     side = (f"<div style='position:absolute;left:44px;top:58px;width:420px'>{pets_toolbar('plus')}<div style='height:6px'></div>"
             f"{scene('magic-forest', 'dark', 420, 170, side_pets)}"
             f"<div class='ui muted' style='font-size:13px;margin:34px 4px 10px'>Characters, colours and shiny variants</div>"

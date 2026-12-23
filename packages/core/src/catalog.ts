@@ -85,6 +85,21 @@ function displayName(value: string) {
   return value.replace(/[_-]/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
+// Saved IDs also drive behavior and shared links. Only the on-disk folders change.
+const ANIMAL_FOLDERS: Record<string, string> = {
+  'deno/green': 'dinosaur/brachiosaurus',
+  'corgi/default': 'dog/corgi',
+  'dog/akita': 'dog/labrador',
+  'dog/red': 'dog/cocker-spaniel',
+  'dog/black': 'dog/border-collie',
+  'dog/brown': 'dog/beagle',
+  'dog/white': 'dog/samoyed',
+  'red-panda/default': 'panda/red',
+  'panda/black': 'panda/giant',
+  'horse/magical': 'horse/unicorn',
+  'horse/warrior': 'horse/flame'
+};
+
 /** Path of a sprite inside packages/assets. */
 export function spritePath(
   pack: Exclude<Species['pack'], 'anime'>,
@@ -93,8 +108,10 @@ export function spritePath(
   generation: number,
   state: string
 ) {
-  const folder = pack === 'animals' ? `animals/${name}` : `pokemon/gen${generation}/${name}`;
-  return `${folder}/${variant}_${state}_8fps.gif`;
+  const key = `${name}/${variant}`;
+  if (pack === 'pokemon') return `pokemon/gen${generation}/${key}/${state}.gif`;
+  if (name === 'totoro') return `anime/totoro/default/${state}.gif`;
+  return `animals/${ANIMAL_FOLDERS[key] ?? key}/${state}.gif`;
 }
 
 /** Every sprite path the catalog uses. */
@@ -117,7 +134,15 @@ export function createCatalog(resolve: (path: string) => string) {
     const frames: Record<string, string> = {};
     for (const state of states.split(' '))
       frames[state] = resolve(spritePath(pack, name, variant, generation, state));
-    const hasAnimalSheet = pack === 'animals' && Boolean(frames.sleep);
+    const largeSheet =
+      pack === 'animals' &&
+      (['chicken', 'corgi', 'deno', 'dinosaur'].includes(name) ||
+        (name === 'dog' && variant === 'red'));
+    const geometry = largeSheet
+      ? { width: 100, height: 100, footY: 94 }
+      : pack === 'animals' && frames.sleep
+        ? { width: 64, height: 64, footY: 60 }
+        : undefined;
     return {
       id,
       ...(ANIMAL_LABELS[id] ?? {
@@ -126,11 +151,16 @@ export function createCatalog(resolve: (path: string) => string) {
       }),
       pack: isTotoro ? 'anime' : pack,
       renderScale: pack === 'pokemon' ? 0.9 : isTotoro ? 1.8 : 0.84,
-      ...(hasAnimalSheet ? { geometry: { width: 64, height: 64, footY: 60 } } : {}),
+      ...(geometry ? { geometry } : {}),
       generation,
       ...(dexId == null ? {} : { dexId }),
       frames,
-      behavior: createAnimalBehavior(name, frames, pack === 'pokemon'),
+      behavior: createAnimalBehavior(
+        name,
+        frames,
+        pack === 'pokemon',
+        largeSheet ? 1.01 : undefined
+      ),
       idle: frames.idle,
       walk: frames.walk
     };

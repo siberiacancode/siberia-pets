@@ -19,7 +19,7 @@ W, H = 1600, 640
 def banner():
     pets = [
         (li.anime('makima'), .3, 108, False),
-        (li.animal('dog', 'white'), .5, 54, True),
+        (li.animal('dog', 'samoyed'), .5, 54, True),
         (li.poke('charizard'), .7, 124, True),
     ]
     logo = (li.ROOT / 'packages/assets/branding/icon.png').as_uri()

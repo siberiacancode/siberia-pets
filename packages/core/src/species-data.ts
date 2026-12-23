@@ -1,6 +1,6 @@
-// Generated from the sprite folders in packages/assets. Each row: pack, name, variant, generation,
+// Catalog keys are stable across asset moves. Each row: pack, name, variant, generation,
 // National Pokédex number (Pokémon only), and the animation states it has.
-// A state's sprite is packages/assets/<pack>[/gen<generation>]/<name>/<variant>_<state>_8fps.gif.
+// spritePath resolves keys to <pack>[/genN]/<species>/<variant>/<state>.gif.
 export type SpeciesRow = readonly [
   pack: 'animals' | 'pokemon',
   name: string,

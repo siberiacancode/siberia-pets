@@ -20,7 +20,7 @@ li.ICONS.update({
     'chevr': "<path d='m9 6 6 6-6 6'/>",
     'chevl': "<path d='m15 6-6 6 6 6'/>",
 })
-ROSTER = [(li.anime('luffy'), .16, 48, False), (li.animal('dog', 'white'), .38, 24, True), (li.poke('pikachu'), .6, 28, False), (li.anime('gojo'), .84, 48, True)]
+ROSTER = [(li.anime('luffy'), .16, 48, False), (li.animal('dog', 'samoyed'), .38, 24, True), (li.poke('pikachu'), .6, 28, False), (li.anime('gojo'), .84, 48, True)]
 SIDE = 380
 
 
@@ -140,6 +140,6 @@ def settings():
               f"<div style='padding:18px 28px'>{search}<div style='display:flex;gap:24px;margin-top:10px'>{nav}<div style='flex:1'>{rows}</div></div></div>")
     side = (f"<div style='height:35px;display:flex;align-items:center;padding:0 20px'>{ui('EXPLORER', 11, C['muted'], extra='letter-spacing:.04em')}</div>"
             f"<div>{tree()}</div><div style='flex:1'></div>{section('OUTLINE')}{section('TIMELINE')}"
-            f"{section('PETS', True, True)}{li.scene('winter-forest', 'dark', SIDE, 230, [(li.anime('makima'), .22, 48, True), (li.animal('dog', 'white'), .5, 24, False), (li.poke('eevee'), .78, 26, False)], radius=0)}"
+            f"{section('PETS', True, True)}{li.scene('winter-forest', 'dark', SIDE, 230, [(li.anime('makima'), .22, 48, True), (li.animal('dog', 'samoyed'), .5, 24, False), (li.poke('eevee'), .78, 26, False)], radius=0)}"
             f"<div style='height:64px'></div>")
     return window(editor, side, left=160, width=1280)

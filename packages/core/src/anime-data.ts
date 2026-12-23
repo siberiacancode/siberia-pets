@@ -1,5 +1,5 @@
 function animeSprites(id: string) {
-  const folder = `anime/${id}`;
+  const folder = id === 'akita-inu' ? 'animals/dog/akita-inu' : `anime/${id}/default`;
   return {
     id,
     frameWidth: 80,

@@ -4,13 +4,11 @@ import {
   advanceBall,
   BALL_RADII,
   ballGeometry,
-  bodyPose,
   canPickUp,
   cheer,
   crispSize,
   dropPet,
   facing,
-  footOffset,
   initialFrame,
   moveHeldPet,
   MOVEMENT_SPEEDS,
@@ -21,7 +19,10 @@ import {
   SCENE_HEIGHTS,
   sceneLayout,
   sceneShadowColor,
+  snapPixel,
   sprite,
+  spriteBox,
+  spritePosition,
   step
 } from '@siberia-pets/core';
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -102,6 +103,13 @@ export const Scene = ({
 }: Props) => {
   const { byId, scenes } = assets;
   const boxRef = useRef<HTMLDivElement>(null);
+  const [ratio, setRatio] = useState(() => window.devicePixelRatio || 1);
+  useLayoutEffect(() => {
+    const screen = window.matchMedia(`(resolution: ${ratio}dppx)`);
+    const update = () => setRatio(window.devicePixelRatio || 1);
+    screen.addEventListener('change', update);
+    return () => screen.removeEventListener('change', update);
+  }, [ratio]);
   const [width, setWidth] = useState(240);
   useLayoutEffect(() => {
     const el = boxRef.current;
@@ -117,7 +125,7 @@ export const Scene = ({
   // twice their normal size, so a tall section doesn't make them huge.
   const height = Math.max(available, 40);
   const scale = Math.min(height / SCENE_HEIGHTS.normal, MAX_SCALE);
-  const size = crispSize(PET_SIZES[settings.petSize] * scale, window.devicePixelRatio || 1);
+  const size = crispSize(PET_SIZES[settings.petSize] * scale, ratio);
   const radius = Math.max(2, Math.round(BALL_RADII[settings.petSize] * scale));
   const scene = scenes.find((s) => s.id === settings.scene) ?? scenes[0];
   const layers = scene[mode];
@@ -164,10 +172,11 @@ export const Scene = ({
     ground,
     size,
     radius,
+    ratio,
     settings,
     reduced
   });
-  liveRef.current = { width, height, ground, size, radius, settings, reduced };
+  liveRef.current = { width, height, ground, size, radius, ratio, settings, reduced };
 
   const visible = pets.filter((p) => byId.has(p.species));
   for (const p of visible) {
@@ -229,17 +238,12 @@ export const Scene = ({
   const paint = (n: Nodes, f: Frame, species: Species, seconds = 0) => {
     n.bodyTime = n.bodyState === f.state ? n.bodyTime + Math.min(0.1, Math.max(0, seconds)) : 0;
     n.bodyState = f.state;
-    const renderScale = species.renderScale ?? 1;
-    const pose = bodyPose(
-      species.behavior.states[f.state]?.bodyMotion ?? 'none',
-      n.bodyTime,
-      liveRef.current.size * renderScale,
-      liveRef.current.reduced
-    );
-    if (n.root) n.root.style.transform = `translate(${f.x}px, ${-f.y}px)`;
+    const live = liveRef.current;
+    const position = spritePosition(f, species, live.size, live.ratio, n.bodyTime, live.reduced);
+    if (n.root) n.root.style.transform = `translate(${position.x}px, ${position.y}px)`;
     if (n.shadow) {
       const shadow = petShadowGeometry(species, liveRef.current.size, f.y);
-      n.shadow.style.transform = `translateX(${Math.round(f.x)}px)`;
+      n.shadow.style.transform = `translateX(${position.x}px)`;
       n.shadow.style.width = `${shadow.width}px`;
       n.shadow.style.left = `${shadow.left}px`;
       n.shadow.style.opacity = String(shadow.opacity);
@@ -250,8 +254,7 @@ export const Scene = ({
         n.uri = uri;
         n.img.src = uri;
       }
-      n.img.style.transformOrigin = `50% ${species.geometry ? (species.geometry.footY / species.geometry.height) * 100 : 100}%`;
-      n.img.style.transform = `translateY(${pose.offsetY}px) scaleX(${facing(f, species) * renderScale}) scaleY(${pose.scaleY * renderScale})`;
+      n.img.style.transform = `scaleX(${facing(f, species)})`;
     }
   };
 
@@ -459,7 +462,7 @@ export const Scene = ({
           key={p.id}
           ref={bind(p.id, 'root')}
           style={{
-            bottom: ground - sink,
+            bottom: snapPixel(ground - sink, ratio),
             width: size,
             height: size,
             touchAction: 'none',
@@ -535,10 +538,8 @@ export const Scene = ({
           <img
             ref={bind(p.id, 'img')}
             style={{
-              width: size,
-              height: size,
-              position: 'relative',
-              top: footOffset(byId.get(p.species)!, size)
+              position: 'absolute',
+              ...spriteBox(byId.get(p.species)!, size, ratio)
             }}
             alt={byId.get(p.species)!.name}
             className='pixelated'

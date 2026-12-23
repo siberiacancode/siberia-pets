@@ -573,16 +573,29 @@ console.log(`All ${catalog.length} behavior graphs and special animal abilities 
 assert.equal(core.cheer({ ...animeSeed, direction: -1 }, naruto).direction, -1);
 assert.equal(sprite({ ...seed, state: pokemon.behavior.chase, direction: -1 }, pokemon), 'left');
 
-// Should reproduce running lift and squash, walking bounce, and slower resting breath.
-assert.equal(core.bodyPose('run', 0.1, 100).offsetY, -3);
-assert.equal(core.bodyPose('run', 0.1, 100).scaleY, 1.015);
-assert.equal(core.bodyPose('walk', 0.125, 100).offsetY, -1.5);
-assert.equal(core.bodyPose('breathe', 1.5, 100).scaleY, 0.985);
-assert.equal(core.bodyPose('sleep', 2, 100).scaleY, 0.985);
-assert.deepEqual(core.bodyPose('run', 0.11, 64), core.bodyPose('run', 0.51, 64));
-// Should disable every extra pose for reduced motion and leave climbing artwork still.
-for (const kind of ['breathe', 'none', 'run', 'sleep', 'walk'])
-  assert.deepEqual(core.bodyPose(kind, 0.1, 64, true), { offsetY: 0, scaleY: 1 });
+// Keep the stride without stretching the GIF or moving resting animals.
+assert.equal(core.bodyLift('run', 0.1, 100), 3);
+assert.equal(core.bodyLift('walk', 0.125, 100), 1.5);
+for (const kind of ['breathe', 'none', 'sleep']) assert.equal(core.bodyLift(kind, 1.5, 100), 0);
+for (const kind of ['run', 'walk']) assert.equal(core.bodyLift(kind, 0.1, 64, true), 0);
+
+for (const ratio of [1, 1.25, 1.5, 2]) {
+  for (const species of [byId.get('animals:corgi:default'), naruto, totoro, catalogPokemon]) {
+    for (const wanted of [20, 32, 44, 64, 128]) {
+      const size = crispSize(wanted, ratio);
+      const box = core.spriteBox(species, size, ratio);
+      const frame = Object.freeze({ x: 23.41, y: 7.72, state: 'run' });
+      const position = core.spritePosition(frame, species, size, ratio, 0.1);
+      for (const value of [...Object.values(box), ...Object.values(position)])
+        assert(Math.abs(value * ratio - Math.round(value * ratio)) < 1e-8, species.id);
+      assert.equal(box.width, box.height);
+      assert(Math.abs(box.width - size * species.renderScale) * ratio <= 0.50001);
+      const anchor = species.geometry ? species.geometry.footY / species.geometry.height : 1;
+      const feet = box.top + box.height * anchor;
+      assert(Math.abs(feet - (size * anchor + core.footOffset(species, size))) * ratio <= 0.50001);
+    }
+  }
+}
 assert.equal(animal.behavior.states.climbWallLeft.bodyMotion, 'none');
 assert.equal(naruto.behavior.states.run.bodyMotion, 'run');
 assert.equal(naruto.behavior.states.happy.bodyMotion, 'none');

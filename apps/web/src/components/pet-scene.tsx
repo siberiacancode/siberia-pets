@@ -7,12 +7,13 @@ import {
   ballGeometry,
   canPickUp,
   crispSize,
-  footOffset,
   PET_SIZES,
   petShadowGeometry,
   SCENE_HEIGHTS,
   sceneLayout,
-  sceneShadowColor
+  sceneShadowColor,
+  snapPixel,
+  spriteBox
 } from '@siberia-pets/core';
 import { useEffect, useRef, useState } from 'react';
 
@@ -106,8 +107,13 @@ export const PetScene = ({ config }: { config: WidgetConfig }) => {
     const observer = new ResizeObserver(measure);
     measure();
     observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
+    const screen = window.matchMedia(`(resolution: ${ratio}dppx)`);
+    screen.addEventListener('change', measure);
+    return () => {
+      observer.disconnect();
+      screen.removeEventListener('change', measure);
+    };
+  }, [ratio]);
 
   const radius = Math.max(2, Math.round(BALL_RADII[config.size] * scale));
   const scene = usePetScene({ config, rootRef, width, height, ground, scale, ratio, radius });
@@ -169,19 +175,14 @@ export const PetScene = ({ config }: { config: WidgetConfig }) => {
             data-draggable={config.throwPets && canPickUp(species)}
             data-pet={pet.id}
             disabled={!config.petOnClick && !config.throwPets}
-            style={{ bottom: ground - sink, width: size, height: size }}
+            style={{ bottom: snapPixel(ground - sink, ratio), width: size, height: size }}
             type='button'
           >
             <img
-              style={{
-                width: size,
-                height: size,
-                top: footOffset(species, size),
-                transformOrigin: `50% ${species.geometry ? (species.geometry.footY / species.geometry.height) * 100 : 100}%`
-              }}
               alt={species.name}
               draggable={false}
               src={species.idle}
+              style={spriteBox(species, size, ratio)}
             />
           </button>
         );

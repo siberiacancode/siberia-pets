@@ -3,7 +3,6 @@ import type { MouseEvent, PointerEvent, RefObject } from 'react';
 
 import {
   advanceBall,
-  bodyPose,
   canPickUp,
   cheer,
   crispSize,
@@ -16,6 +15,7 @@ import {
   petShadowGeometry,
   pickUp,
   sprite,
+  spritePosition,
   step
 } from '@siberia-pets/core';
 import { useCallback, useEffect, useRef } from 'react';
@@ -114,16 +114,25 @@ export const usePetScene = ({
 
   useEffect(() => {
     const element = rootRef.current;
-    if (!element) return;
+    // Wait for the first measurement before spawning in a narrow widget.
+    if (!element || element.clientWidth !== width || element.clientHeight !== height) return;
     const frames = framesRef.current;
-    frames.clear();
+    const active = new Set(config.pets.map((pet) => pet.id));
+    for (const id of frames.keys()) if (!active.has(id)) frames.delete(id);
     petDragRef.current = null;
     ballDragRef.current = null;
     showBall(null);
     const nodes = config.pets.map((pet) => {
       const species = byId.get(pet.species)!;
       const size = crispSize(PET_SIZES[config.size] * scale, ratio);
-      frames.set(pet.id, initialFrame(pet, species, width, size));
+      // Resizing or moving between monitors must not respawn the pet or leave it held.
+      const current = frames.get(pet.id);
+      frames.set(
+        pet.id,
+        current?.species === pet.species
+          ? dropPet(current, species)
+          : initialFrame(pet, species, width, size)
+      );
       return {
         pet,
         species,
@@ -166,25 +175,19 @@ export const usePetScene = ({
           if (caught) showBall(null);
           entry.time = entry.state === frame.state ? entry.time + seconds : 0;
           entry.state = frame.state;
-          const pose = bodyPose(
-            entry.species.behavior.states[frame.state]?.bodyMotion ?? 'none',
-            entry.time,
-            entry.size * (entry.species.renderScale ?? 1),
-            false
-          );
+          const position = spritePosition(frame, entry.species, entry.size, ratio, entry.time);
           if (entry.shadow) {
             const shadow = petShadowGeometry(entry.species, entry.size, frame.y);
-            entry.shadow.style.transform = `translateX(${frame.x}px)`;
+            entry.shadow.style.transform = `translateX(${position.x}px)`;
             entry.shadow.style.width = `${shadow.width}px`;
             entry.shadow.style.left = `${shadow.left}px`;
             entry.shadow.style.opacity = String(shadow.opacity);
           }
-          entry.node.style.transform = `translate(${frame.x}px, ${-frame.y}px)`;
+          entry.node.style.transform = `translate(${position.x}px, ${position.y}px)`;
           const image = entry.node.querySelector('img')!;
           const uri = sprite(frame, entry.species);
           if (image.getAttribute('src') !== uri) image.src = uri;
-          const scale = entry.species.renderScale ?? 1;
-          image.style.transform = `translateY(${pose.offsetY}px) scale(${facing(frame, entry.species) * scale}, ${pose.scaleY * scale})`;
+          image.style.transform = `scaleX(${facing(frame, entry.species)})`;
         }
       }
       request = requestAnimationFrame(animate);

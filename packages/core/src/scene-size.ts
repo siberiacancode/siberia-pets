@@ -1,3 +1,7 @@
+import type { Species } from './catalog';
+
+import { footOffset } from './catalog';
+
 /** Scene heights in px; pets and the ball scale with the scene so proportions stay the same. */
 export const SCENE_HEIGHTS = { compact: 80, normal: 104, tall: 136 } as const;
 /** Pet sizes in px at the normal scene height. */
@@ -13,4 +17,21 @@ const SPRITE_PX = 32;
 export function crispSize(wanted: number, ratio: number) {
   const k = Math.max(0.5, Math.round(((wanted * ratio) / SPRITE_PX) * 4) / 4);
   return (k * SPRITE_PX) / ratio;
+}
+
+/** Snap only the displayed coordinates. The engine keeps fractional positions. */
+export function snapPixel(value: number, ratio: number) {
+  return Math.round(value * ratio) / ratio;
+}
+
+/** Size the image itself, keeping its feet on the same baseline as the unscaled hit box. */
+export function spriteBox(species: Species, size: number, ratio: number) {
+  const width = snapPixel(size * (species.renderScale ?? 1), ratio);
+  const anchor = species.geometry ? species.geometry.footY / species.geometry.height : 1;
+  return {
+    width,
+    height: width,
+    left: snapPixel((size - width) / 2, ratio),
+    top: snapPixel(footOffset(species, size) + (size - width) * anchor, ratio)
+  };
 }

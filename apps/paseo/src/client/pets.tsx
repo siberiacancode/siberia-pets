@@ -8,13 +8,11 @@ import {
   advanceBall,
   BALL_RADII,
   ballGeometry,
-  bodyPose,
   canPickUp,
   cheer,
-  crispSize as crispPixels,
+  crispSize,
   dropPet,
   facing,
-  footOffset,
   initialFrame,
   moveHeldPet,
   MOVEMENT_SPEEDS,
@@ -27,12 +25,15 @@ import {
   sceneHeight,
   sceneLayout,
   sceneShadowColor,
+  snapPixel,
   sprite,
+  spriteBox,
+  spritePosition,
   step
 } from '@siberia-pets/core';
 import { useInterval } from '@siberiacancode/reactuse';
 import { memo, useEffect, useRef, useState } from 'react';
-import { Animated, PixelRatio, Pressable, Text, View } from 'react-native';
+import { Animated, Pressable, Text, useWindowDimensions, View } from 'react-native';
 
 import { petProgressSettings } from '../shared/pet-progress';
 import { petsStore } from '../stores/pets.store';
@@ -51,10 +52,8 @@ import { IconButton } from './ui';
 import { useSurface } from './use-surface';
 
 interface Visual {
-  bodyScale: Animated.Value;
   bodyState: string;
   bodyTime: number;
-  bodyY: Animated.Value;
   flip: Animated.Value;
   shadowOpacity: Animated.Value;
   shadowWidth: Animated.Value;
@@ -73,9 +72,8 @@ const Creature = memo(
     size,
     ground,
     onGreet,
-    name,
-    anchor,
-    renderScale,
+    species,
+    ratio,
     pickup
   }: {
     pickup?: {
@@ -83,9 +81,8 @@ const Creature = memo(
       move: (event: GestureResponderEvent) => void;
       end: () => void;
     };
-    name: string;
-    anchor: number;
-    renderScale: number;
+    species: Species;
+    ratio: number;
     onGreet: () => void;
     visual: Visual;
     size: number;
@@ -120,23 +117,18 @@ const Creature = memo(
         onStartShouldSetResponder={pickup ? () => true : undefined}
       >
         <Pressable
-          accessibilityLabel={`Greet ${name}`}
+          accessibilityLabel={`Greet ${species.name}`}
           accessibilityRole='button'
           pointerEvents={pickup ? 'none' : 'auto'}
+          style={{ width: size, height: size }}
           onPress={onGreet}
         >
           <Animated.Image
             style={[
               {
-                width: size,
-                height: size,
-                transformOrigin: `50% ${anchor * 100}%`,
-                transform: [
-                  { translateY: visual.bodyY },
-                  { scale: renderScale },
-                  { scaleX: visual.flip },
-                  { scaleY: visual.bodyScale }
-                ]
+                position: 'absolute',
+                ...spriteBox(species, size, ratio),
+                transform: [{ scaleX: visual.flip }]
               },
               PIXELATED
             ]}
@@ -148,9 +140,6 @@ const Creature = memo(
     );
   }
 );
-/** Sprites are 32 px pixel art: scale them without smoothing, like VS Code Pokémon does. */
-/** Rounds a sprite size to whole screen pixels so pixel edges stay crisp (see crispSize in core). */
-const crispSize = (wanted: number, ratio = PixelRatio.get()) => crispPixels(wanted, ratio);
 /** Pixel steps keep the contact shadow crisp; it stays on the ground during a jump. */
 const Shadow = memo(
   ({
@@ -250,7 +239,8 @@ export const Pets = (
   const [width, setWidth] = useState(160);
   const height = sceneHeight(SCENE_HEIGHTS[settings.sceneHeight], width);
   const scale = height / SCENE_HEIGHTS.normal;
-  const size = crispSize(PET_SIZES[settings.petSize] * scale);
+  const ratio = useWindowDimensions().scale || 1;
+  const size = crispSize(PET_SIZES[settings.petSize] * scale, ratio);
   const actualMode = useSceneMode(theme.colors.surface0);
   const mode = settings.sceneTheme === 'auto' ? actualMode : settings.sceneTheme;
   const scene = backgrounds.find((b) => b.id === settings.scene) ?? backgrounds[0];
@@ -277,15 +267,13 @@ export const Pets = (
           framesRef.current.set(p.id, f);
           const shadow = petShadowGeometry(byId.get(p.species)!, size, f.y);
           visualsRef.current.set(p.id, {
-            bodyY: new Animated.Value(0),
-            bodyScale: new Animated.Value(1),
             bodyState: f.state,
             bodyTime: 0,
-            shadowX: new Animated.Value(Math.round(f.x) + shadow.left),
+            shadowX: new Animated.Value(snapPixel(f.x, ratio) + shadow.left),
             shadowWidth: new Animated.Value(shadow.width),
             shadowOpacity: new Animated.Value(shadow.opacity),
-            x: new Animated.Value(f.x),
-            y: new Animated.Value(-f.y),
+            x: new Animated.Value(snapPixel(f.x, ratio)),
+            y: new Animated.Value(snapPixel(-f.y, ratio)),
             flip: new Animated.Value(facing(f, byId.get(p.species)!)),
             uri: sprite(f, byId.get(p.species)!)
           });
@@ -302,7 +290,7 @@ export const Pets = (
     // The animation registry is reconciled before publishing its visible IDs.
     // eslint-disable-next-line react/set-state-in-effect
     setVisible(ids);
-  }, [roster, width, size]);
+  }, [roster, width, size, ratio]);
   function hideBall() {
     dragRef.current = null;
     ballRef.current = null;
@@ -367,21 +355,13 @@ export const Pets = (
       v.bodyTime =
         v.bodyState === next.frame.state ? v.bodyTime + Math.min(0.1, Math.max(0, seconds)) : 0;
       v.bodyState = next.frame.state;
-      const renderScale = species.renderScale ?? 1;
-      const pose = bodyPose(
-        species.behavior.states[next.frame.state]?.bodyMotion ?? 'none',
-        v.bodyTime,
-        size * renderScale,
-        reduced
-      );
-      v.bodyY.setValue(pose.offsetY);
-      v.bodyScale.setValue(pose.scaleY);
+      const position = spritePosition(next.frame, species, size, ratio, v.bodyTime, reduced);
       const shadow = petShadowGeometry(species, size, next.frame.y);
-      v.shadowX.setValue(Math.round(next.frame.x) + shadow.left);
+      v.shadowX.setValue(position.x + shadow.left);
       v.shadowWidth.setValue(shadow.width);
       v.shadowOpacity.setValue(shadow.opacity);
-      v.x.setValue(next.frame.x);
-      v.y.setValue(-next.frame.y);
+      v.x.setValue(position.x);
+      v.y.setValue(position.y);
       v.flip.setValue(facing(next.frame, species));
       const uri = sprite(next.frame, species);
       if (uri !== v.uri) {
@@ -584,13 +564,6 @@ export const Pets = (
             return visual ? (
               <Creature
                 key={id}
-                anchor={(() => {
-                  const geometry = byId.get(framesRef.current.get(id)!.species)!.geometry;
-                  return geometry ? geometry.footY / geometry.height : 1;
-                })()}
-                ground={
-                  ground - sink - footOffset(byId.get(framesRef.current.get(id)!.species)!, size)
-                }
                 pickup={
                   settings.throwPets && canPickUp(byId.get(framesRef.current.get(id)!.species)!)
                     ? {
@@ -649,9 +622,10 @@ export const Pets = (
                       }
                     : undefined
                 }
-                name={byId.get(framesRef.current.get(id)!.species)!.name}
-                renderScale={byId.get(framesRef.current.get(id)!.species)!.renderScale ?? 1}
+                ground={snapPixel(ground - sink, ratio)}
+                ratio={ratio}
                 size={size}
+                species={byId.get(framesRef.current.get(id)!.species)!}
                 visual={visual}
                 onGreet={() => {
                   if (!settings.petOnClick) return;

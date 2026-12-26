@@ -185,7 +185,11 @@ const Shadow = memo(
 );
 
 export const Pets = (
-  props: PluginSidebarItemProps & { openSettings: () => void; placement: 'footer' | 'header' }
+  props: PluginSidebarItemProps & {
+    openSettings: () => void;
+    openStatistics: () => void;
+    placement: 'footer' | 'header';
+  }
 ) => {
   const footer = props.placement === 'footer';
   const { doc, update, ready } = useSurface(props.theme);
@@ -403,7 +407,7 @@ export const Pets = (
     {
       name: 'ChartColumn',
       label: 'Pet stats',
-      action: () => props.openScreen({ screenId: 'statistics' })
+      action: props.openStatistics
     },
     { name: 'Settings', label: 'Settings', action: props.openSettings }
   ];

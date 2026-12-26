@@ -8,7 +8,7 @@ require('./test-statistics.cjs');
 assert(!fs.existsSync('src/screens/catalog.tsx'));
 const sidebar = fs.readFileSync('src/client/pets.tsx', 'utf8');
 assert(sidebar.includes('openPopover(CatalogPopover)'));
-assert.match(sidebar, /openScreen\(\{ screenId: 'statistics' \}\)/);
+assert(sidebar.includes('action: props.openStatistics'));
 const manifest = JSON.parse(fs.readFileSync('paseo-plugin.json', 'utf8'));
 assert.equal(manifest.id, 'paseo-pets', 'The Paseo plugin id must stay paseo-pets');
 for (const file of [manifest.icon, ...manifest.media])

@@ -31,6 +31,64 @@ async function client(modules) {
   return entry.exports;
 }
 
+test('Pet stats opens once across rapid clicks and commands, then reopens after close', async () => {
+  let unmount;
+  const loadingSettings = () => ({ status: 'loading' });
+  const mount = (effect) => (unmount = effect());
+  const contribute = await client({
+    '@getpaseo/plugin/client': { useSettings: loadingSettings },
+    '@getpaseo/plugin/client/ui': {},
+    '@siberiacancode/reactuse': { createStore: () => ({}) },
+    'react-native': {},
+    react: {
+      ...require('react'),
+      useLayoutEffect: mount
+    }
+  });
+  let screen;
+  let sidebar;
+  let command;
+  contribute({
+    addScreen: (item) => (screen = item),
+    addSidebarHeaderItem: (item) => (sidebar = item),
+    addCommandCenterItem: (item) => (command = item),
+    addSidebarFooterItem() {},
+    addSettingsScreen() {}
+  });
+  const props = { host: { id: 'test' } };
+  const opened = [];
+  const openScreen = (route) => opened.push(route);
+  assert.throws(
+    () =>
+      command.onSelect({
+        openScreen: () => {
+          throw new Error('unavailable');
+        }
+      }),
+    /unavailable/
+  );
+  command.onSelect({ openScreen });
+  assert.equal(opened[0].screenId, screen.id);
+  screen.Component(props);
+  command.onSelect({ openScreen });
+  assert.equal(opened.length, 1, 'The command must not stack an open screen');
+  unmount();
+  const toolbar = (currentScreen) =>
+    sidebar.Component({ ...props, currentScreen, openScreen }).props.openStatistics;
+  toolbar(opened[0])();
+  assert.equal(opened.length, 1, 'Respect the current Paseo route');
+  const press = toolbar(null);
+  press();
+  press();
+  press();
+  command.onSelect({ openScreen });
+  assert.equal(opened.length, 2, 'Only one navigation before the next mount');
+  assert.equal(opened[1].screenId, 'statistics');
+  screen.Component(props);
+  press();
+  assert.equal(opened.length, 2, 'A stale button cannot stack a mounted screen');
+});
+
 test('Statistics opens without the sidebar, ranks pets, and keeps the selected profile by ID', async () => {
   const cat = { species: 'animals:cat:ginger', joinedAt: Date.now(), sleepMs: 0 };
   const pets = [
@@ -89,6 +147,7 @@ test('Statistics opens without the sidebar, ranks pets, and keeps the selected p
     },
     react: {
       ...require('react'),
+      useLayoutEffect() {},
       useState(initial) {
         const values = state;
         const slot = index++;

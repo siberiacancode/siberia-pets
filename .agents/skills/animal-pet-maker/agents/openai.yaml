@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Animal Pet Maker'
+  short_description: 'Rig pixel animals and compare eight animation loops'
+  default_prompt: 'Use $animal-pet-maker to build and preview a layered 100px animal for Siberia Pets.'

@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Siberia Pets · Сравнение анимаций</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        --text: #f6f5fc;
+        --dim: #a6a8c0;
+        --line: #343547;
+        --panel: #1b1c2a;
+        --orange: #ffab69;
+      }
+      body {
+        margin: 0;
+        background: #10111b;
+        color: var(--text);
+        font:
+          15px -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          sans-serif;
+      }
+      button,
+      a {
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      button {
+        border: 0;
+        background: none;
+        font-weight: 550;
+        padding: 9px 14px;
+        border-radius: 8px;
+        transition: background 0.15s;
+      }
+      button:hover,
+      a:hover {
+        background: #ffffff10;
+        color: white;
+      }
+      button[aria-pressed='true'] {
+        color: white;
+        background: #39394e;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--orange);
+        outline-offset: 3px;
+      }
+      main,
+      header {
+        width: min(1152px, 94%);
+        margin: auto;
+      }
+      header,
+      .row,
+      .group,
+      .toolbar,
+      footer,
+      nav,
+      .brand,
+      .controls {
+        display: flex;
+        align-items: center;
+      }
+      header,
+      .row,
+      footer {
+        justify-content: space-between;
+      }
+      header {
+        height: 74px;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 28px;
+      }
+      .brand {
+        font-size: 19px;
+        font-weight: 750;
+        letter-spacing: -0.5px;
+        gap: 12px;
+      }
+      .brand span {
+        border-left: 1px solid #44445b;
+        padding-left: 16px;
+        margin-left: 4px;
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: 0;
+        color: var(--dim);
+      }
+      nav,
+      .group {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        padding: 4px;
+        border-radius: 12px;
+        gap: 2px;
+        color: var(--dim);
+        font-size: 14px;
+      }
+      h1 {
+        font-size: clamp(26px, 3vw, 38px);
+        letter-spacing: -1.4px;
+        margin: 0;
+        font-weight: 730;
+      }
+      .toolbar {
+        gap: 10px;
+      }
+      .row {
+        margin-bottom: 20px;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      .stage {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      article {
+        border-radius: 18px;
+        border: 1px solid #474961;
+        background: var(--panel);
+        overflow: hidden;
+      }
+      article:last-child {
+        border-color: #9c654b;
+      }
+      canvas {
+        image-rendering: pixelated;
+        display: block;
+      }
+      .world {
+        position: relative;
+        isolation: isolate;
+        height: clamp(300px, 37vh, 420px);
+        overflow: hidden;
+      }
+      .bg {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+      }
+      .grid .world {
+        background: repeating-conic-gradient(#292a3c 0 25%, #252536 0 50%) 0 0/24px 24px;
+      }
+      .grid .bg {
+        display: none;
+      }
+      .grid .world:after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 15%;
+        border-bottom: 1px dashed #babbd18c;
+        z-index: -1;
+      }
+      .pet,
+      .shade {
+        position: absolute;
+        left: 50%;
+        bottom: 15%;
+      }
+      .pet {
+        pointer-events: none;
+      }
+      .shade {
+        background: #19112866;
+        height: 10px;
+        transform: translate(-50%, 50%);
+        z-index: -1;
+        clip-path: polygon(
+          0 30%,
+          12% 30%,
+          12% 0,
+          88% 0,
+          88% 30%,
+          100% 30%,
+          100% 70%,
+          88% 70%,
+          88% 100%,
+          12% 100%,
+          12% 70%,
+          0 70%
+        );
+      }
+      .grid .shade {
+        display: none;
+      }
+      .rowhead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #1a1b29;
+        padding: 15px 20px;
+        gap: 6px;
+      }
+      .rowhead strong {
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .rowhead strong:before {
+        content: '';
+        width: 8px;
+        height: 8px;
+        border-radius: 2px;
+        background: #a6a9c5;
+      }
+      article:last-child strong:before {
+        background: var(--orange);
+      }
+      code,
+      output {
+        font:
+          13px ui-monospace,
+          Menlo,
+          monospace;
+        color: var(--dim);
+        font-variant-numeric: tabular-nums;
+      }
+      .controls {
+        margin: 16px 0 28px;
+        background: var(--panel);
+        padding: 12px 16px;
+        gap: 12px;
+        border: 1px solid var(--line);
+        border-radius: 15px;
+      }
+      .controls button {
+        display: grid;
+        place-items: center;
+      }
+      svg {
+        width: 18px;
+        height: 18px;
+        fill: currentColor;
+      }
+      #play {
+        background: var(--orange);
+        color: #28180e;
+        width: 42px;
+        height: 42px;
+        padding: 0;
+        border-radius: 50%;
+      }
+      #play:hover {
+        background: #ffc492;
+      }
+      input {
+        min-width: 40px;
+        flex: 1;
+        accent-color: var(--orange);
+        cursor: pointer;
+      }
+      output {
+        min-width: 75px;
+        text-align: center;
+        color: #e4e3f2;
+      }
+      #speed {
+        font-variant-numeric: tabular-nums;
+        width: 74px;
+        background: #2c2d40;
+      }
+      h2 {
+        font-size: 19px;
+        letter-spacing: -0.35px;
+        margin: 0;
+      }
+      small,
+      footer {
+        color: var(--dim);
+        font-size: 13px;
+      }
+      #cards {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        gap: 10px;
+      }
+      #cards button {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        padding: 6px 2px 13px;
+        border-radius: 14px;
+        font-size: 14px;
+        min-width: 0;
+      }
+      #cards button:hover {
+        border-color: #797d91;
+      }
+      #cards button[aria-pressed='true'] {
+        border-color: var(--orange);
+        color: var(--orange);
+        background: #30242a;
+      }
+      #cards canvas {
+        width: min(78px, 93%);
+        height: auto;
+        margin: 0 auto 8px;
+      }
+      footer {
+        padding: 21px 0;
+        border-top: 1px solid var(--line);
+        margin: 28px 0 8px;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      footer a {
+        color: var(--orange);
+        padding: 7px;
+      }
+      footer div {
+        display: flex;
+        gap: 12px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 800px) {
+        #cards {
+          grid-template-columns: repeat(4, 1fr);
+        }
+        .world {
+          height: 265px;
+        }
+        .rowhead {
+          padding: 12px;
+          flex-wrap: wrap;
+        }
+        .brand span {
+          display: none;
+        }
+        .stage {
+          gap: 8px;
+        }
+        .controls {
+          gap: 4px;
+          padding: 10px 6px;
+        }
+        button {
+          padding: 8px 10px;
+        }
+        .controls button {
+          padding: 6px;
+        }
+        #speed {
+          width: 54px;
+        }
+        .brand {
+          gap: 4px;
+          font-size: 16px;
+        }
+        nav,
+        .group {
+          font-size: 13px;
+        }
+        .row {
+          margin-bottom: 13px;
+        }
+        header {
+          margin-bottom: 16px;
+        }
+      }
+      @media (max-width: 530px) {
+        .world {
+          height: 188px;
+        }
+        .rowhead strong {
+          font-size: 13px;
+        }
+        .rowhead code {
+          font-size: 10px;
+        }
+        .toolbar {
+          width: 100%;
+          justify-content: space-between;
+        }
+        #cards {
+          gap: 6px;
+        }
+        #cards button {
+          font-size: 12px;
+        }
+        .rowhead {
+          padding: 10px;
+          gap: 5px;
+        }
+        .brand canvas {
+          width: 28px;
+        }
+        .controls {
+          margin: 12px 0 20px;
+        }
+        small {
+          font-size: 11px;
+        }
+        output {
+          font-size: 12px;
+          min-width: 56px;
+        }
+        #play {
+          width: 34px;
+          height: 34px;
+        }
+        #hint {
+          display: none;
+        }
+        header {
+          height: 62px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <canvas id="logo" width="38" height="38"></canvas>Siberia Pets<span>Мастерская</span>
+      </div>
+      <nav>
+        <button id="compare" aria-pressed="true">Сравнение</button
+        ><button id="parts" aria-pressed="false">Слои</button>
+      </nav>
+    </header>
+    <main>
+      <div class="row">
+        <h1 id="title"></h1>
+        <div class="toolbar">
+          <div class="group" id="sizes">
+            <button data-size="64">64 px</button><button data-size="100">100 px</button
+            ><button data-size="200" aria-pressed="true">200 px</button>
+          </div>
+          <div class="group">
+            <button id="sky" aria-pressed="true">Лес</button
+            ><button id="grid" aria-pressed="false">Сетка</button>
+          </div>
+        </div>
+      </div>
+      <div class="stage"></div>
+      <div class="controls">
+        <button id="prev" aria-label="Назад">
+          <svg viewBox="0 0 20 20"><path d="M3 3h2v14H3zM17 3 6 10l11 7z" /></svg>
+        </button>
+        <button id="play" aria-label="Пауза">
+          <svg viewBox="0 0 20 20"><path id="icon" d="M4 3h4v14H4zM12 3h4v14h-4z" /></svg>
+        </button>
+        <button id="next" aria-label="Вперёд">
+          <svg viewBox="0 0 20 20"><path d="M15 3h2v14h-2zM3 3l11 7-11 7z" /></svg>
+        </button>
+        <input type="range" min="1" value="1" id="frame" aria-label="Фаза или слой" /><output
+          id="count"
+        ></output>
+        <button id="speed" aria-label="Скорость">1×</button>
+      </div>
+      <div class="row">
+        <h2 id="heading">Анимации</h2>
+        <small id="hint">Пробел — пауза · ← → по кадрам</small>
+      </div>
+      <div id="cards"></div>
+      <footer>
+        <span id="info"></span>
+        <div>
+          <a href="atlas.png" target="_blank">Атлас ↗</a><a id="download" download>Скачать GIF ↓</a>
+        </div>
+      </footer>
+    </main>
+    <script>
+      const data = '__PET_DATA__';
+      const $ = (s) => document.querySelector(s);
+      const labels = ['Покой', 'Шаг', 'Бег', 'Радость', 'В руках', 'Падение', 'С мячом', 'Сон'];
+      const title = $('#title'),
+        slider = $('#frame'),
+        play = $('#play'),
+        speed = $('#speed');
+      document.title = title.textContent = data.title;
+      const pressed = (el, b) => el.setAttribute('aria-pressed', String(b));
+      const panels = [0, 1].map(() => {
+        const el = document.createElement('article');
+        el.innerHTML =
+          '<div class="rowhead"><strong></strong><code></code></div><div class="world"><canvas width="250" height="150" class="bg"></canvas><div class="shade"></div><canvas class="pet"></canvas></div>';
+        $('.stage').append(el);
+        return {
+          el,
+          canvas: el.querySelector('.pet'),
+          label: el.querySelector('strong'),
+          meta: el.querySelector('code')
+        };
+      });
+      function forest(c) {
+        const g = c.getContext('2d');
+        let seed = 873;
+        const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        const rect = (x, y, w, h, col) => {
+          g.fillStyle = col;
+          g.fillRect(Math.floor(x), Math.floor(y), Math.floor(w), Math.floor(h));
+        };
+        const grad = g.createLinearGradient(0, 0, 0, 125);
+        ['#282558', '#514590', '#a26db3', '#ffab8b', '#ffda99'].forEach((col, i) =>
+          grad.addColorStop(i / 4, col)
+        );
+        rect(0, 0, 250, 150, grad);
+        for (let i = 0; i < 80; i++) {
+          const x = rand() * 250,
+            y = rand() * 65;
+          rect(x, y, 1, 1, '#fff6df99');
+          if (i % 10 === 0) {
+            rect(x - 1, y, 3, 1, '#fff1c8');
+            rect(x, y - 1, 1, 3, '#fff1c8');
+          }
+        }
+        for (let y = -12; y <= 12; y++) {
+          const r = Math.round(Math.sqrt(152 - y * y));
+          rect(193 - r, 37 + y, 2 * r, 1, '#ffe7af');
+        }
+        for (const [x, y] of [
+          [4, 43],
+          [172, 44],
+          [22, 66],
+          [210, 63],
+          [85, 32]
+        ]) {
+          for (let i = 0; i < 13; i++)
+            rect(x + rand() * 42, y - rand() * 5, rand() * 21, 2, '#ffb0ac65');
+        }
+        function pine(x, y, h, col) {
+          rect(x - 1, y - h, 3, h, col);
+          for (let j = 0; j < 5; j++) {
+            const top = y - h + j * h * 0.14;
+            for (let k = 0; k < h * 0.31; k += 2) {
+              const r = Math.round(k * (0.38 + j * 0.065));
+              rect(x - r, top + k, 2 * r + 1, 2, col);
+            }
+          }
+        }
+        for (let j = 0; j < 3; j++) {
+          const col = ['#806197', '#554c87', '#343761'][j];
+          for (let x = 0; x < 250; x += 2) {
+            const y = 76 + j * 14 + Math.sin(x * 0.057 + j * 3) * 8 + Math.cos(x * 0.031) * 6;
+            rect(x, y, 2, 130 - y, col);
+            if (rand() > 0.36) pine(x, y + 3, 4 + rand() * (j + 1) * 6, col);
+          }
+        }
+        for (const x of [3, 20, 36, 221, 233, 248]) pine(x, 128, 42 + rand() * 55, '#1a2545');
+        rect(0, 126, 250, 24, '#17192e');
+        rect(0, 125, 250, 7, '#30555a');
+        rect(0, 125, 250, 2, '#76aa86');
+        for (let i = 0; i < 340; i++) {
+          let x = rand() * 250;
+          rect(x, 125 - rand() * 3, 1, 4, rand() < 0.4 ? '#6caa7a' : '#478977');
+          rect(x, 128 + rand() * 22, 2 + rand() * 5, 2, rand() < 0.5 ? '#24354a' : '#193042');
+        }
+        for (let i = 0; i < 48; i++) {
+          let x = rand() * 250,
+            y = rand() * 38 + 76;
+          rect(x, y, 1, 1, '#ffda88');
+        }
+        for (let i = 0; i < 16; i++) {
+          const x = rand() < 0.5 ? rand() * 60 : 190 + rand() * 60,
+            y = 123 - rand() * 5;
+          rect(x, y, 1, 6, '#80b574');
+          rect(x - 1, y, 3, 2, i % 2 ? '#ffbf6b' : '#f599ae');
+        }
+      }
+      panels.forEach((p) => forest(p.el.querySelector('.bg')));
+      let action = 0,
+        layerMode = false,
+        layer = 0,
+        playing = true,
+        elapsed = 0,
+        rate = 1,
+        requested = 200,
+        last = performance.now();
+      const load = async (src) => {
+        const img = new Image();
+        img.src = src;
+        await img.decode();
+        return img;
+      };
+      const total = (a) => a.reduce((x, y) => x + y, 0);
+      function locate(ms, time) {
+        let t = time % total(ms);
+        for (let i = 0; i < ms.length; i++) {
+          if (t < ms[i]) return i;
+          t -= ms[i];
+        }
+        return 0;
+      }
+      function draw(canvas, img, size, idx) {
+        if (canvas.width !== size || canvas.height !== size) canvas.width = canvas.height = size;
+        const g = canvas.getContext('2d');
+        g.clearRect(0, 0, size, size);
+        g.drawImage(img, 0, idx * size, size, size, 0, 0, size, size);
+      }
+      function resize() {
+        for (const [i, p] of panels.entries()) {
+          const w = p.el.querySelector('.world');
+          const size = Math.min(
+            requested,
+            Math.floor(w.clientWidth * 0.96),
+            Math.floor(w.clientHeight * 0.86)
+          );
+          const bottom = Math.round(w.clientHeight * 0.15);
+          Object.assign(p.canvas.style, {
+            width: size + 'px',
+            height: size + 'px',
+            marginLeft: -Math.round(size / 2) + 'px',
+            bottom: bottom - Math.round(size * (i || layerMode ? 0.06 : 0.0625)) + 'px'
+          });
+          p.el.querySelector('.shade').style.width = Math.round(size * 0.55) + 'px';
+        }
+      }
+      function pause(value) {
+        playing = !value;
+        play.setAttribute('aria-label', playing ? 'Пауза' : 'Играть');
+        $('#icon').setAttribute('d', playing ? 'M4 3h4v14H4zM12 3h4v14h-4z' : 'M5 2l13 8-13 8z');
+      }
+      function paint() {
+        const a = data.actions[action];
+        const i = layerMode ? layer : locate(a.ms, elapsed);
+        const count = layerMode ? data.layers.length : a.ms.length;
+        const phase = i % count;
+        slider.value = phase + 1;
+        $('#count').textContent = phase + 1 + ' / ' + count;
+        const old = locate(a.oldMs, elapsed);
+        draw(
+          panels[0].canvas,
+          layerMode ? data.actions[0].sheet : a.source,
+          layerMode ? 100 : a.oldSize,
+          layerMode ? 0 : old
+        );
+        draw(panels[1].canvas, layerMode ? data.layers[i].img : a.sheet, 100, layerMode ? 0 : i);
+        panels[0].meta.textContent = layerMode
+          ? '100 × 100'
+          : a.oldSize + ' × ' + a.oldSize + ' · ' + (old + 1) + ' / ' + a.oldMs.length;
+        panels[1].meta.textContent = layerMode
+          ? data.layers[i].name
+          : '100 × 100 · ' + (phase + 1) + ' / ' + count;
+        if (layerMode)
+          document.querySelectorAll('#cards button').forEach((b, j) => pressed(b, i === j));
+      }
+      function choose(index) {
+        if (layerMode) layer = index;
+        else {
+          action = index;
+          elapsed = 0;
+        }
+        const a = data.actions[action];
+        slider.max = layerMode ? data.layers.length : a.ms.length;
+        $('#download').href = a.name + '.gif';
+        $('#info').textContent = layerMode
+          ? 'Сборка эталона · 0 отличающихся пикселей'
+          : labels[action] +
+            ' · ' +
+            a.name +
+            '.gif · ' +
+            (total(a.ms.slice(0, a.count)) / 1000).toLocaleString('ru') +
+            ' с за цикл';
+        document.querySelectorAll('#cards button').forEach((b, j) => pressed(b, index === j));
+        paint();
+      }
+      function mode(parts) {
+        layerMode = parts;
+        pressed($('#parts'), parts);
+        pressed($('#compare'), !parts);
+        panels[0].label.textContent = parts ? 'Эталон' : 'Оригинал';
+        panels[1].label.textContent = parts ? 'Сборка' : 'Прототип';
+        $('#heading').textContent = parts ? 'Порядок сборки' : 'Анимации';
+        play.hidden = speed.hidden = $('#download').hidden = parts;
+        $('#hint').textContent = parts ? '← → по слоям' : 'Пробел — пауза · ← → по кадрам';
+        $('#cards').replaceChildren();
+        const list = parts ? data.layers : data.actions;
+        list.forEach((v, i) => {
+          const b = document.createElement('button'),
+            c = document.createElement('canvas');
+          draw(c, parts ? v.img : v.sheet, 100, parts ? 0 : [0, 3, 4, 5, 4, 1, 0, 4][i]);
+          b.append(c, parts ? v.name : labels[i]);
+          b.onclick = () => choose(i);
+          $('#cards').append(b);
+        });
+        resize();
+        choose(parts ? list.length - 1 : action);
+      }
+      function seek(n) {
+        const a = data.actions[action],
+          len = layerMode ? data.layers.length : a.ms.length;
+        const i = (n + len) % len;
+        if (layerMode) layer = i;
+        else {
+          pause(true);
+          elapsed = total(a.ms.slice(0, i));
+        }
+        paint();
+      }
+      async function start() {
+        await Promise.all([
+          ...data.actions.map(async (a) => {
+            a.source = await load(a.old);
+            a.sheet = await load(a.frames);
+          }),
+          ...data.layers.map(async (l) => (l.img = await load(l.url)))
+        ]);
+        draw($('#logo'), data.actions[0].sheet, 100, 0);
+        $('#logo').style.width = '38px';
+        $('#logo').style.height = '38px';
+        $('#compare').onclick = () => mode(false);
+        $('#parts').onclick = () => mode(true);
+        for (const b of document.querySelectorAll('[data-size]'))
+          b.onclick = () => {
+            requested = +b.dataset.size;
+            document.querySelectorAll('[data-size]').forEach((x) => pressed(x, x === b));
+            resize();
+          };
+        for (const b of [$('#sky'), $('#grid')])
+          b.onclick = () => {
+            document.body.classList.toggle('grid', b.id === 'grid');
+            pressed($('#sky'), b.id === 'sky');
+            pressed($('#grid'), b.id === 'grid');
+          };
+        play.onclick = () => pause(playing);
+        speed.onclick = () => {
+          rate = rate === 1 ? 0.5 : rate === 0.5 ? 0.25 : 1;
+          speed.textContent = String(rate).replace('.', ',') + '×';
+        };
+        slider.oninput = () => seek(+slider.value - 1);
+        $('#prev').onclick = () => seek(+slider.value - 2);
+        $('#next').onclick = () => seek(+slider.value);
+        window.onkeydown = (e) => {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            e.preventDefault();
+            seek(+slider.value - (e.key === 'ArrowRight' ? 0 : 2));
+          } else if (e.code === 'Space' && !layerMode) {
+            e.preventDefault();
+            pause(playing);
+          }
+        };
+        window.onresize = resize;
+        mode(false);
+        function tick(t) {
+          if (playing && !layerMode) {
+            const a = data.actions[action],
+              from = elapsed;
+            elapsed += Math.max(0, t - last) * rate;
+            if (
+              locate(a.ms, from) !== locate(a.ms, elapsed) ||
+              locate(a.oldMs, from) !== locate(a.oldMs, elapsed)
+            )
+              paint();
+          }
+          last = t;
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }
+      start();
+    </script>
+  </body>
+</html>
